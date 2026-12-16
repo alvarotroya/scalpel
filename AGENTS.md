@@ -30,8 +30,11 @@ for 16 px) by `pnpm icons`. Do not hand-edit the PNGs.
   `package.json`.
 - `pnpm dlx web-ext@10 lint --warnings-as-errors --source-dir .output/firefox-mv3` is the Firefox
   pre-flight. `web-ext` stays a `dlx` call, never a dependency.
+- `pnpm test:e2e:firefox` builds `.output-e2e/firefox-mv3` and runs the smoke
+  specs in Firefox (needs Firefox 138+ installed; geckodriver is fetched on
+  first use unless `GECKODRIVER_PATH` points at one).
 - CI (`.github/workflows/ci.yml`) runs `typecheck`, `lint`, `unit`, `build`
-  (both zips and `web-ext lint`) and `e2e` as separate jobs, all required.
+  (both zips and `web-ext lint`), `e2e` and `e2e-firefox` as separate jobs.
 
 ## End-to-end tests
 
@@ -43,6 +46,15 @@ in `tests/e2e/fixtures.ts` opens a page on a local server, then the popup in
 another tab pointed at it, and asserts on the real tab URL. Tests select by
 role, label or `data-testid` only; they are the behaviour contract for any
 refactor.
+
+`tests/e2e/smoke/` holds the core flows written against `ScalpelDriver`
+(`tests/e2e/driver/driver.ts`), so they run in both browsers: Playwright drives
+Chromium, WebdriverIO drives Firefox through geckodriver. Playwright's own
+Firefox cannot load an extension, and Firefox keeps WebDriver out of extension
+pages unless geckodriver runs with `--allow-system-access`. The Firefox build
+gets no `key`; the extension's UUID is pinned with the
+`extensions.webextensions.uuids` pref instead. Add a driver method only when a
+smoke spec needs it; everything else stays a Chromium-only Playwright spec.
 
 ## The URL model invariant
 

@@ -9,4 +9,9 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: { trace: 'retain-on-failure', screenshot: 'only-on-failure' },
+  projects: [
+    { name: 'chromium' },
+    // Firefox runs the smoke specs only, through WebDriver (tests/e2e/driver/webdriver.ts).
+    { name: 'firefox', testDir: 'tests/e2e/smoke' },
+  ],
 });

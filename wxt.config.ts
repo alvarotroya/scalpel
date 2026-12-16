@@ -28,8 +28,8 @@ export default defineConfig({
       "Split the current tab's URL into its parts. Copy, edit, insert, reorder or delete one part and navigate to the result.",
     // `tabs` only in the end-to-end build: it lets popup.html?tabId=N run in a tab.
     permissions: ['activeTab', 'storage', ...(e2e ? (['tabs'] as const) : [])],
-    // A fixed key gives the end-to-end build a known extension id.
-    ...(e2e ? { key: readFileSync('tests/e2e/extension-key.txt', 'utf8').trim() } : {}),
+    // A fixed key gives the Chromium end-to-end build a known extension id (Firefox pins its UUID by pref).
+    ...(e2e && browser !== 'firefox' ? { key: readFileSync('tests/e2e/extension-key.txt', 'utf8').trim() } : {}),
     commands: {
       _execute_action: {
         suggested_key: { default: 'Ctrl+Shift+U', mac: 'Command+Shift+U' },

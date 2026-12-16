@@ -1,0 +1,4 @@
+allowBuilds:
+  # Their install scripts download a driver binary; the Firefox E2E harness fetches geckodriver on first use instead.
+  edgedriver: false
+  geckodriver: false

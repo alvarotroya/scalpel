@@ -48,43 +48,49 @@ export const test = base.extend<Fixtures, { serverPort: number }>({
   ],
   site: async ({ serverPort }, use) => use(`http://localhost:${serverPort}`),
   context: async ({}, use) => {
-    const context = await chromium.launchPersistentContext('', {
-      channel: 'chromium',
-      headless: process.env.HEADED !== '1',
-      args: [`--disable-extensions-except=${extensionPath}`, `--load-extension=${extensionPath}`],
-    });
-    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    const context = await launchExtensionContext();
     await use(context);
     await context.close();
   },
   extensionId: async ({}, use) => use(extensionId),
-  openPopup: async ({ context }, use) => {
-    await use(async (url) => {
-      const target = await context.newPage();
-      await target.goto(url);
-      const popup = await context.newPage();
-      // Load an extension page first to look up the target's tab id.
-      await popup.goto(`chrome-extension://${extensionId}/popup.html`);
-      const tabId = await popup.evaluate(async (want) => {
-        const tabs = await chrome.tabs.query({});
-        return tabs.find((t) => t.url === want)?.id;
-      }, target.url());
-      if (!tabId) throw new Error(`No tab found for ${target.url()}`);
-      await popup.goto(`chrome-extension://${extensionId}/popup.html?tabId=${tabId}`);
-      await popup.bringToFront();
-      await urlBar(popup).getByRole('button').first().waitFor();
-      return { popup, target };
-    });
-  },
-  openOptions: async ({ context }, use) => {
-    await use(async () => {
-      const page = await context.newPage();
-      await page.goto(`chrome-extension://${extensionId}/options.html`);
-      await page.getByRole('radiogroup', { name: 'Theme' }).getByRole('radio').first().waitFor();
-      return page;
-    });
-  },
+  openPopup: async ({ context }, use) => use((url) => openPopupIn(context, url)),
+  openOptions: async ({ context }, use) => use(() => openOptionsIn(context)),
 });
+
+/** Chromium with the end-to-end build loaded, clipboard access granted. */
+export async function launchExtensionContext(): Promise<BrowserContext> {
+  const context = await chromium.launchPersistentContext('', {
+    channel: 'chromium',
+    headless: process.env.HEADED !== '1',
+    args: [`--disable-extensions-except=${extensionPath}`, `--load-extension=${extensionPath}`],
+  });
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  return context;
+}
+
+export async function openPopupIn(context: BrowserContext, url: string): Promise<Opened> {
+  const target = await context.newPage();
+  await target.goto(url);
+  const popup = await context.newPage();
+  // Load an extension page first to look up the target's tab id.
+  await popup.goto(`chrome-extension://${extensionId}/popup.html`);
+  const tabId = await popup.evaluate(async (want) => {
+    const tabs = await chrome.tabs.query({});
+    return tabs.find((t) => t.url === want)?.id;
+  }, target.url());
+  if (!tabId) throw new Error(`No tab found for ${target.url()}`);
+  await popup.goto(`chrome-extension://${extensionId}/popup.html?tabId=${tabId}`);
+  await popup.bringToFront();
+  await urlBar(popup).getByRole('button').first().waitFor();
+  return { popup, target };
+}
+
+export async function openOptionsIn(context: BrowserContext): Promise<Page> {
+  const page = await context.newPage();
+  await page.goto(`chrome-extension://${extensionId}/options.html`);
+  await page.getByRole('radiogroup', { name: 'Theme' }).getByRole('radio').first().waitFor();
+  return page;
+}
 
 export const expect = test.expect;
 
