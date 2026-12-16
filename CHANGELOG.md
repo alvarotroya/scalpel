@@ -5,6 +5,21 @@ All notable changes to this project are recorded here. The project uses
 writes each entry from the Conventional Commits merged to `main`; do not edit
 the generated sections by hand.
 
+## [1.2.0](https://github.com/alvarotroya/scalpel/compare/v1.1.0...v1.2.0) (2026-12-16)
+
+
+### Bug Fixes
+
+* **firefox:** read-only schemes and no innerHTML in the date popover ([#39](https://github.com/alvarotroya/scalpel/issues/39)) ([69ecf63](https://github.com/alvarotroya/scalpel/commit/69ecf63f37a3e2c3d5d915d49e31cf41cfe8f42b))
+* **popup:** a refused navigation puts the tab's real URL back in the popup ([#61](https://github.com/alvarotroya/scalpel/issues/61)) ([09c3784](https://github.com/alvarotroya/scalpel/commit/09c3784a2111c971c7bd7cfe825ab7755235a4d7))
+* **popup:** a settings change no longer drops an edit in progress ([#69](https://github.com/alvarotroya/scalpel/issues/69)) ([2372aa5](https://github.com/alvarotroya/scalpel/commit/2372aa5b463a17634ac1729f730c286025250fff)), refs [#66](https://github.com/alvarotroya/scalpel/issues/66)
+* **popup:** date picker ranges use local time, and Escape closes it from any field ([#59](https://github.com/alvarotroya/scalpel/issues/59)) ([48e2659](https://github.com/alvarotroya/scalpel/commit/48e265905b8a7ec4865da559eacf02f2614b5227))
+* **popup:** draw the settings button as an SVG icon instead of the ⚙ character ([#68](https://github.com/alvarotroya/scalpel/issues/68)) ([4db7104](https://github.com/alvarotroya/scalpel/commit/4db7104418f76408247925900c4aff5d86033a79))
+* **popup:** Enter on an unchanged fragment no longer navigates ([#57](https://github.com/alvarotroya/scalpel/issues/57)) ([47960ba](https://github.com/alvarotroya/scalpel/commit/47960bad79b79527387f4d1c5e809541cd259475))
+* **popup:** keys act on the focused part, not on the last selected one ([#53](https://github.com/alvarotroya/scalpel/issues/53)) ([f58f35f](https://github.com/alvarotroya/scalpel/commit/f58f35f255145f142d4b70b7378ec7d13952a56a))
+* **popup:** scroll the rows of a long URL instead of cutting them off ([#55](https://github.com/alvarotroya/scalpel/issues/55)) ([98037e9](https://github.com/alvarotroya/scalpel/commit/98037e96d11e494e9b8cd45b3ddb4d3b9b806106))
+* **url:** keep about: and data: URLs intact and build edits the browser keeps as they are ([#44](https://github.com/alvarotroya/scalpel/issues/44)) ([1a3001f](https://github.com/alvarotroya/scalpel/commit/1a3001f2ad69cc605ac54804c8972adac8dba159))
+
 ## [1.1.0](https://github.com/alvarotroya/scalpel/compare/v1.0.0...v1.1.0) (2026-12-16)
 
 
