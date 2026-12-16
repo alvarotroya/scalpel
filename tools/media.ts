@@ -20,12 +20,15 @@ if (!origin) throw new Error('vite preview did not report a URL');
 
 const browser = await chromium.launch();
 
+/** Every picture is taken in this theme; the settings shot switches to a light one for contrast. */
+const MEDIA_THEME = 'gruvbox';
+
 /** Opens the demo in a media layout and waits for the popup to render. */
 async function openDemo(
   page: Page,
   { media, sample }: { media: 'store' | 'social'; sample: number },
 ): Promise<FrameLocator> {
-  await page.goto(`${origin}/demo/?media=${media}&sample=${sample}`);
+  await page.goto(`${origin}/demo/?media=${media}&sample=${sample}&theme=${MEDIA_THEME}`);
   const popup = page.frameLocator('#popup-frame');
   await popup.getByRole('group', { name: 'URL of this tab' }).getByRole('button').first().waitFor();
   // Let the iframe settle at its final height.
@@ -74,7 +77,7 @@ async function storeScreenshots(): Promise<void> {
   await popup.getByRole('button', { name: 'Open settings' }).click();
   const options = page.frameLocator('#options-frame');
   await options.getByRole('radiogroup', { name: 'Theme' }).getByRole('radio').first().waitFor();
-  await options.getByTestId('theme-gruvbox').check({ force: true });
+  await options.getByTestId('theme-paper').check({ force: true });
   await page.waitForTimeout(300);
   await shot(page, '5-settings.png');
   await page.context().close();
@@ -90,13 +93,13 @@ async function socialPreview(): Promise<void> {
 
 /**
  * The Chrome Web Store's small promo tile, 440 x 280: icon, name, tagline and
- * a URL coloured the way the popup colours it (Graphite theme). Too small for
+ * a URL coloured the way the popup colours it (Gruvbox Dark). Too small for
  * a readable screenshot of the popup, so it is drawn on its own.
  */
 async function promoTile(): Promise<void> {
-  const graphite = THEMES.find((t) => t.id === 'graphite');
-  if (!graphite) throw new Error('no graphite theme');
-  const p = graphite.palette;
+  const theme = THEMES.find((t) => t.id === MEDIA_THEME);
+  if (!theme) throw new Error(`no ${MEDIA_THEME} theme`);
+  const p = theme.palette;
   const icon = readFileSync(path.join(root, 'tools/icon.svg'), 'utf8');
   const part = (color: string, text: string) => `<span style="color:${color}">${text}</span>`;
   const punct = (text: string) => part(p.surface2, text);
@@ -116,15 +119,15 @@ async function promoTile(): Promise<void> {
 <style>
   body { margin: 0; width: 440px; height: 280px; box-sizing: border-box; padding: 34px 32px;
     display: flex; flex-direction: column; justify-content: center; gap: 22px;
-    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #11111b;
-    background: linear-gradient(160deg, #cba6f7 0%, #89b4fa 100%); }
+    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: ${p.text};
+    background: linear-gradient(160deg, ${p.mantle} 0%, ${p.crust} 100%); }
   header { display: flex; align-items: center; gap: 18px; }
   header svg { width: 84px; height: 84px; flex: none; }
   h1 { margin: 0; font-size: 44px; line-height: 1; }
-  p { margin: 6px 0 0; font-size: 16px; line-height: 1.3; }
-  .url { padding: 12px 16px; border-radius: 12px; background: ${p.mantle};
+  p { margin: 6px 0 0; font-size: 16px; line-height: 1.3; color: ${p.muted}; }
+  .url { padding: 12px 16px; border-radius: 12px; background: ${p.base}; border: 1px solid ${p.surface1};
     font: 500 17px ui-monospace, 'SF Mono', Menlo, monospace; white-space: nowrap;
-    box-shadow: 0 10px 30px rgb(17 17 27 / 0.3); }
+    box-shadow: 0 10px 30px rgb(0 0 0 / 0.4); }
 </style>
 <header>${icon}<div><h1>Scalpel</h1><p>Edit one part of a URL<br>without retyping the rest.</p></div></header>
 <div class="url">${url}</div>`);

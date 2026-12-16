@@ -184,6 +184,9 @@ const media = params.get('media');
 if (media) document.body.dataset.media = media;
 const picked = SAMPLES[Number(params.get('sample'))];
 if (picked) tabUrl = picked.url;
+// `?theme=<id>` starts the popup in that theme.
+const theme = params.get('theme');
+if (theme) stored.settings = { theme };
 
 renderSamples();
 showTab();

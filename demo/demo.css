@@ -148,12 +148,18 @@ button[aria-pressed="true"] {
   display: none;
 }
 body[data-media] {
+  --bg: #1d2021;
+  --fg: #ebdbb2;
+  --muted: #bdae93;
+  --panel: #282828;
+  --line: #504945;
+  --accent: #fabd2f;
   max-width: none;
   min-height: 100vh;
   box-sizing: border-box;
   margin: 0;
   padding: 40px 0 0;
-  background: linear-gradient(160deg, #cba6f7 0%, #89b4fa 100%);
+  background: linear-gradient(160deg, #32302f 0%, #1d2021 100%);
 }
 body[data-media] .intro,
 body[data-media] main > section:not(.browser) {
@@ -162,7 +168,7 @@ body[data-media] main > section:not(.browser) {
 body[data-media] .browser {
   width: 880px;
   margin: 0 auto;
-  box-shadow: 0 24px 60px rgb(17 17 27 / 0.35);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.5);
 }
 body[data-media] .options {
   inset: 40px 120px;
@@ -175,7 +181,7 @@ body[data-media="social"] .media-title {
   flex-direction: column;
   align-items: center;
   margin-bottom: 24px;
-  color: #11111b;
+  color: #fbf1c7;
 }
 body[data-media="social"] .media-title strong {
   font-size: 56px;
@@ -183,4 +189,5 @@ body[data-media="social"] .media-title strong {
 }
 body[data-media="social"] .media-title span {
   font-size: 24px;
+  color: #d5c4a1;
 }
