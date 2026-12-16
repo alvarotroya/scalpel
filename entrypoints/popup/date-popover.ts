@@ -5,6 +5,7 @@
 
 import type { DateInfo } from '../../src/core/date-detect';
 import type { Token } from '../../src/core/url-tokens';
+import { icon, type IconName } from '../../src/ui/icons';
 import { el } from './dom';
 // Side-effect import: registers <calendar-date> and <calendar-month>.
 import '../../vendor/cally/cally.js';
@@ -104,6 +105,16 @@ const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
+/** A calendar arrow for Cally's `previous` / `next` slot. */
+function chevron(name: IconName, label: string, slot: string): Element {
+  const svg = icon(name).firstElementChild;
+  if (!svg) throw new Error(`icon ${name} is empty`);
+  svg.removeAttribute('aria-hidden');
+  svg.setAttribute('aria-label', label);
+  svg.setAttribute('slot', slot);
+  return svg;
+}
+
 /**
  * Builds the popover. `onPick` runs after `input.value` holds a commit-ready
  * string; it should finish the parent edit with a commit.
@@ -119,43 +130,55 @@ export function buildDateTimePopover(
   const kind = dateInfo.kind;
   const ranges = quickRangesFor(dateInfo);
   const { date: initDate, time: initTime } = splitDateTime(token.text, kind);
-  const chev = (dir: 'Previous' | 'Next') =>
-    `<svg aria-label="${dir}" slot="${dir === 'Previous' ? 'previous' : 'next'}" viewBox="0 0 24 24" ` +
-    `fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">` +
-    `<path d="${dir === 'Previous' ? 'M15 18l-6-6 6-6' : 'M9 18l6-6-6-6'}"/></svg>`;
-  const tzLabel = dateInfo.kind === 'datetime' && dateInfo.tz ? ` &middot; ${dateInfo.tz}` : '';
-  popover.innerHTML =
-    `<div class="gf-left">` +
-    `<div class="gf-lb">Quick</div>` +
-    ranges.map((r, i) => `<button type="button" class="gf-range" data-index="${i}">${r.label}</button>`).join('') +
-    `</div>` +
-    `<div class="gf-right">` +
-    `<div class="gf-lb">Absolute</div>` +
-    `<div class="gf-fields">` +
-    `<label class="gf-field">` +
-    `<span class="gf-field-lb">Date</span>` +
-    `<input class="gf-date" type="text" inputmode="numeric" autocomplete="off" value="${initDate}" placeholder="YYYY-MM-DD">` +
-    `</label>` +
-    (kind === 'datetime'
-      ? `<label class="gf-field">` +
-        `<span class="gf-field-lb">Time${tzLabel}</span>` +
-        `<input class="gf-time" type="text" inputmode="numeric" autocomplete="off" value="${initTime}" placeholder="HH:MM">` +
-        `</label>`
-      : '') +
-    `</div>` +
-    `<calendar-date value="${initDate}">` +
-    chev('Previous') +
-    chev('Next') +
-    `<calendar-month></calendar-month>` +
-    `</calendar-date>` +
-    `<div class="gf-preview" aria-live="polite"></div>` +
-    `</div>`;
 
-  const dateField = popover.querySelector<HTMLInputElement>('.gf-date');
-  const timeField = popover.querySelector<HTMLInputElement>('.gf-time');
-  const cal = popover.querySelector<HTMLElement & { value: string }>('calendar-date');
-  const preview = popover.querySelector<HTMLDivElement>('.gf-preview');
-  if (!dateField || !cal || !preview) throw new Error('date popover markup is incomplete');
+  const left = el('div', 'gf-left');
+  left.append(el('div', 'gf-lb', 'Quick'));
+  for (const range of ranges) {
+    const btn = el('button', 'gf-range', range.label);
+    btn.type = 'button';
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      input.value = range.value();
+      onPick();
+    });
+    left.append(btn);
+  }
+
+  const field = (label: string, className: string, value: string, placeholder: string) => {
+    const wrap = el('label', 'gf-field');
+    const box = el('input', className);
+    box.type = 'text';
+    box.inputMode = 'numeric';
+    box.autocomplete = 'off';
+    box.value = value;
+    box.placeholder = placeholder;
+    wrap.append(el('span', 'gf-field-lb', label), box);
+    return { wrap, box };
+  };
+  const fields = el('div', 'gf-fields');
+  const date = field('Date', 'gf-date', initDate, 'YYYY-MM-DD');
+  fields.append(date.wrap);
+  let timeField: HTMLInputElement | null = null;
+  if (kind === 'datetime') {
+    const tz = dateInfo.tz ? ` · ${dateInfo.tz}` : '';
+    const time = field(`Time${tz}`, 'gf-time', initTime, 'HH:MM');
+    fields.append(time.wrap);
+    timeField = time.box;
+  }
+
+  const cal = document.createElement('calendar-date') as HTMLElement & { value: string };
+  cal.setAttribute('value', initDate);
+  cal.append(chevron('chevronLeft', 'Previous', 'previous'), chevron('chevronRight', 'Next', 'next'));
+  cal.append(document.createElement('calendar-month'));
+
+  const preview = el('div', 'gf-preview');
+  preview.setAttribute('aria-live', 'polite');
+
+  const right = el('div', 'gf-right');
+  right.append(el('div', 'gf-lb', 'Absolute'), fields, cal, preview);
+  popover.append(left, right);
+
+  const dateField = date.box;
 
   // mousedown preventDefault keeps the parent input from losing focus when the
   // user clicks anywhere in the popover (blur would finish the edit as a cancel).
@@ -208,16 +231,6 @@ export function buildDateTimePopover(
     input.value = v;
     onPick();
   };
-
-  for (const btn of popover.querySelectorAll<HTMLButtonElement>('.gf-range')) {
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const range = ranges[Number(btn.dataset.index)];
-      if (!range) return;
-      input.value = range.value();
-      onPick();
-    });
-  }
 
   // focusday (keyboard or hover in the calendar) updates the Date field;
   // change (a click on a day) commits.

@@ -73,6 +73,8 @@ const ICONS = {
   // variant; same tall SVG for weight.
   cut: [DELETE, stroked(path('M20 4v16'), path('M4 12h12'), path('M11 7l5 5-5 5'))],
   plus: [stroked(path('M12 5v14M5 12h14'))],
+  chevronLeft: [stroked(path('M15 18l-6-6 6-6'))],
+  chevronRight: [stroked(path('M9 18l6-6-6-6'))],
   // Lucide "calendar". Used on query values that parse as an ISO date, so
   // the user can reach the picker without opening the text edit first.
   calendar: [

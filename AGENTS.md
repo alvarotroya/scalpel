@@ -28,7 +28,7 @@ for 16 px) by `pnpm icons`. Do not hand-edit the PNGs.
   `pnpm zip` / `pnpm zip:firefox` write the store zips (Firefox also gets the
   sources zip). The manifest comes from `wxt.config.ts`; its version from
   `package.json`.
-- `pnpm dlx web-ext@10 lint --source-dir .output/firefox-mv3` is the Firefox
+- `pnpm dlx web-ext@10 lint --warnings-as-errors --source-dir .output/firefox-mv3` is the Firefox
   pre-flight. `web-ext` stays a `dlx` call, never a dependency.
 - CI (`.github/workflows/ci.yml`) runs `typecheck`, `lint`, `unit`, `build`
   (both zips and `web-ext lint`) and `e2e` as separate jobs, all required.
@@ -122,10 +122,12 @@ build gets around that with `tabs` and `?tabId=` (see above).
 
 ## Restricted schemes
 
-`chrome://`, `chrome-extension://`, `about:`, `view-source:`, `devtools:`,
-`edge:`, `opera:`, `brave:`, `moz-extension:` and `resource:` can be read but
-not navigated by an extension (see `RESTRICTED_SCHEMES` in `src/core/restricted.ts`). On
-those pages the popup only offers Copy and shows a notice above the bar.
+Browser pages (`chrome:`, `about:`, `edge:`, `moz-extension:`, ...) and
+`data:`, `javascript:` and `blob:` URLs can be read but not navigated by an
+extension; Firefox also refuses `file:` and `jar:`. `src/core/restricted.ts`
+holds the list, and `isRestrictedUrl` takes the browser (the popup passes
+`import.meta.env.FIREFOX`). On those pages the popup only offers Copy and shows
+a notice above the bar.
 
 ## Cross-browser manifest
 

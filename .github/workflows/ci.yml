@@ -55,7 +55,7 @@ jobs:
       # Firefox: the add-on zip plus the sources zip AMO asks for.
       - run: pnpm zip:firefox
       - name: Lint the Firefox build
-        run: pnpm dlx web-ext@10 lint --source-dir .output/firefox-mv3
+        run: pnpm dlx web-ext@10 lint --warnings-as-errors --source-dir .output/firefox-mv3
       # The Pages demo builds the same popup source; catch a break before main.
       - run: pnpm build:demo
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

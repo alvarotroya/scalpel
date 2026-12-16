@@ -177,7 +177,7 @@ function loadCurrentTab(app: App): void {
       showEmptyState('Scalpel works on web pages.\nSwitch to an http or https tab.');
       return;
     }
-    state.restricted = isRestrictedUrl(tab.url);
+    state.restricted = isRestrictedUrl(tab.url, import.meta.env.FIREFOX ? 'firefox' : 'chrome');
     state.model = parseUrl(tab.url);
     if (!state.model) {
       setNotice(notice, "Couldn't parse this URL.", 'error');
@@ -185,7 +185,7 @@ function loadCurrentTab(app: App): void {
       return;
     }
     if (state.restricted) {
-      setNotice(notice, `${schemeOf(tab.url)}:// pages are read-only. Parts are still copyable.`);
+      setNotice(notice, `Extensions can't change ${schemeOf(tab.url)}: pages. Parts are still copyable.`);
     } else {
       setNotice(notice, null);
     }

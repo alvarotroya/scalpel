@@ -2,7 +2,7 @@ import { clearClipboard, clipboard, expect, test, urlBar } from './fixtures';
 
 test('a chrome:// page is read-only but copyable', async ({ openPopup }) => {
   const { popup } = await openPopup('chrome://version/');
-  await expect(popup.getByRole('note')).toHaveText('chrome:// pages are read-only. Parts are still copyable.');
+  await expect(popup.getByRole('note')).toHaveText("Extensions can't change chrome: pages. Parts are still copyable.");
   await expect(popup.getByRole('button', { name: 'Edit full URL' })).toHaveCount(0);
   await expect(popup.getByRole('list', { name: 'Parameters' }).getByRole('listitem')).toHaveCount(0);
 
