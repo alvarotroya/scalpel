@@ -101,8 +101,8 @@ Also:
 - **Untouched bytes stay as they are.** `%20` stays `%20`, `a,b` stays `a,b`,
   a bare `debug` stays bare, and a trailing slash is kept.
 - **Insert and reorder.** *Add segment* and *Add parameter* append a part;
-  hovering the gap between two rows shows *Insert here*; the grip on the left
-  of a row drags it to a new place.
+  clicking the divider between two rows (or its *Insert here* button) inserts
+  one there; the grip on the left of a row drags it to a new place.
 - **Whole URL.** Copy URL and Edit full URL sit next to the bar.
 - **Read-only pages.** On pages extensions may not navigate (`chrome://`,
   `about:`, `view-source:` and similar) every part can still be copied.
@@ -158,18 +158,21 @@ Open any web page and press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>U</kbd>
 icon. Take this URL as an example:
 
 ```
-https://shop.example.com/eu/catalog/shoes?sort=price_desc&from=2026-07-01&token=eyJhbGciOi…
+https://travel.example.com/hotels/lisbon?checkin=2027-03-12&adults=2&sort=price&ref=newsletter
 ```
 
-1. **Change a parameter.** Double-click `price_desc`, type `rating` and press
-   <kbd>Enter</kbd>. The tab loads `…?sort=rating&…`. <kbd>Escape</kbd>
+1. **Change a parameter.** Double-click `price`, type `rating` and press
+   <kbd>Enter</kbd>. The tab loads `…&sort=rating&…`. <kbd>Escape</kbd>
    cancels instead.
-2. **Pick a date.** Click the calendar button next to `from = 2026-07-01` and
-   click another day, or choose *+7 days*. The tab loads the new date.
-3. **Read a token.** Hover the `token` value and choose *Copy decoded*. The
-   clipboard holds the JWT's header and payload as formatted JSON.
-4. **Drop a part.** Click the trash button on the `eu` row. The tab loads
-   `https://shop.example.com/catalog/shoes?…`.
+2. **Pick a date.** Click the calendar button next to `checkin = 2027-03-12`
+   and click another day, or choose *+7 days*. The tab loads the new date.
+3. **Insert a parameter.** Click the divider between the `adults` and `sort`
+   rows, type `children` and press <kbd>Enter</kbd>, then edit its value.
+4. **Drop a part.** Click the trash button on the `ref` row. The tab loads
+   the same URL without `&ref=newsletter`.
+
+On a value such as a JWT, the *Copy decoded* row button copies its header and
+payload as formatted JSON.
 
 A single click on a part copies it. The shortcut and the click actions can be
 changed; see [Reference](#reference).
@@ -188,7 +191,7 @@ changed; see [Reference](#reference).
 | Trim URL after here | path, query and fragment parts | Navigates to the URL up to the end of this part. |
 | Delete | path segments and parameters | Removes the part and navigates. |
 | Add segment / Add parameter | below the path and query rows | Appends a part and opens it for editing. |
-| Insert here | the gap between two rows | Inserts a part at that place. |
+| Insert here | the divider between two rows | Inserts a part at that place. |
 | Drag | the grip at the left of a row | Moves a path segment or query parameter. |
 | Copy URL / Edit full URL | next to the bar | The whole URL. |
 

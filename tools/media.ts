@@ -37,6 +37,7 @@ async function newPage(b: Browser, width: number, height: number, video?: string
   const context = await b.newContext({
     viewport: { width, height },
     colorScheme: 'dark',
+    permissions: ['clipboard-read', 'clipboard-write'],
     ...(video ? { recordVideo: { dir: video, size: { width, height } } } : {}),
   });
   return context.newPage();
@@ -53,15 +54,17 @@ async function storeScreenshots(): Promise<void> {
   let popup = await openDemo(page, { media: 'store', sample: 0 });
   await popup
     .getByTestId('row-param')
-    .filter({ hasText: '2026-07-01' })
+    .filter({ hasText: '2027-03-12' })
     .getByRole('button', { name: 'Pick a date' })
     .click();
   await popup.getByTestId('date-popover').waitFor();
   await shot(page, '2-date-picker.png');
 
   popup = await openDemo(page, { media: 'store', sample: 2 });
-  await popup.getByTestId('row-param').first().getByRole('button', { name: /^value of token/ }).hover();
-  await popup.getByTestId('part-tray').getByRole('menuitem', { name: 'Copy decoded' }).hover();
+  const tokenRow = popup.getByTestId('row-param').filter({ hasText: 'id_token' });
+  await tokenRow.hover();
+  await tokenRow.getByRole('button', { name: 'Copy decoded' }).click();
+  await popup.getByText('Copied!').waitFor();
   await shot(page, '3-copy-decoded.png');
 
   popup = await openDemo(page, { media: 'store', sample: 1 });
@@ -71,7 +74,7 @@ async function storeScreenshots(): Promise<void> {
   await popup.getByRole('button', { name: 'Open settings' }).click();
   const options = page.frameLocator('#options-frame');
   await options.getByRole('radiogroup', { name: 'Theme' }).getByRole('radio').first().waitFor();
-  await options.getByTestId('theme-catppuccin-latte').check({ force: true });
+  await options.getByTestId('theme-gruvbox').check({ force: true });
   await page.waitForTimeout(300);
   await shot(page, '5-settings.png');
   await page.context().close();
@@ -130,44 +133,71 @@ async function promoTile(): Promise<void> {
   await page.context().close();
 }
 
-/** A short, realistic session: change a sort order, pick a date, drop a tracking parameter. */
+/**
+ * A short, realistic session: change a value, pick a date, insert a parameter
+ * by clicking the divider, drop a tracking parameter, resize the popup.
+ */
 async function demoGif(): Promise<void> {
   const videoDir = mkdtempSync(path.join(tmpdir(), 'scalpel-video-'));
   const page = await newPage(browser, 1280, 800, videoDir);
   const popup = await openDemo(page, { media: 'store', sample: 0 });
   const pause = (ms: number) => page.waitForTimeout(ms);
+  const param = (text: string) => popup.getByTestId('row-param').filter({ hasText: text });
+  const typeAndEnter = async (label: string, text: string) => {
+    const input = popup.getByRole('textbox', { name: label });
+    await input.waitFor();
+    await pause(400);
+    await input.pressSequentially(text, { delay: 110 });
+    await pause(400);
+    await input.press('Enter');
+  };
   const started = Date.now();
-  await pause(1800);
+  await pause(1200);
 
-  const sortRow = popup.getByTestId('row-param').filter({ hasText: 'price_desc' });
+  const sortRow = param('price');
   await sortRow.hover();
   await pause(400);
   await sortRow.getByRole('button', { name: 'Edit', exact: true }).click();
-  const input = popup.getByRole('textbox', { name: 'Edit value of sort' });
-  await pause(500);
-  await input.pressSequentially('rating', { delay: 120 });
-  await pause(500);
-  await input.press('Enter');
-  await pause(2200);
+  await typeAndEnter('Edit value of sort', 'rating');
+  await pause(1400);
 
-  const fromRow = popup.getByTestId('row-param').filter({ hasText: '2026-07-01' });
-  await fromRow.getByRole('button', { name: 'Pick a date' }).click();
-  await pause(1800);
-  await popup.getByTestId('date-popover').getByRole('button', { name: 'July 15', exact: true }).click();
-  await pause(2000);
+  await param('2027-03-15').getByRole('button', { name: 'Pick a date' }).click();
+  await pause(1300);
+  await popup.getByTestId('date-popover').getByRole('button', { name: 'March 17', exact: true }).click();
+  await pause(1400);
 
-  const pathRow = popup.getByTestId('row-seg').filter({ hasText: 'eu' });
-  await pathRow.hover();
+  const gap = param('adults').locator('xpath=following-sibling::*[@data-testid="insert-gap"][1]');
+  await gap.hover({ position: { x: 30, y: 4 } });
+  await pause(600);
+  await gap.click({ position: { x: 30, y: 4 } });
+  await typeAndEnter('Edit name of parameter 5', 'children');
+  await pause(800);
+  await param('children').getByRole('button', { name: 'Edit', exact: true }).click();
+  await typeAndEnter('Edit value of children', '1');
+  await pause(1400);
+
+  const refRow = param('newsletter');
+  await refRow.hover();
   await pause(500);
-  await pathRow.getByRole('button', { name: 'Delete' }).click();
-  await pause(2500);
+  await refRow.getByRole('button', { name: 'Delete' }).click();
+  await pause(1400);
+
+  const grip = await popup.getByTestId('resize-grip').boundingBox();
+  if (!grip) throw new Error('no resize grip');
+  const x = grip.x + grip.width / 2;
+  const y = grip.y + grip.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x - 220, y + 60, { steps: 25 });
+  await page.mouse.up();
+  await pause(1400);
   const seconds = (Date.now() - started) / 1000;
 
   await page.context().close();
   const [video] = readdirSync(videoDir).filter((f) => f.endsWith('.webm'));
   if (!video) throw new Error('Playwright wrote no video');
   const gif = path.join(mediaDir, 'demo.gif');
-  // Skip the page load before `started`; 10 fps, 880 px wide, one shared palette.
+  // Skip the page load before `started`; 8 fps, 800 px wide, one shared palette.
   const total = Number(
     execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', path.join(videoDir, video)])
       .toString()
@@ -182,7 +212,7 @@ async function demoGif(): Promise<void> {
     '-i',
     path.join(videoDir, video),
     '-vf',
-    'fps=10,scale=880:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle',
+    'fps=8,scale=800:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=80:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle',
     '-loop',
     '0',
     gif,

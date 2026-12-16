@@ -4,22 +4,23 @@
 
 const SAMPLES: { label: string; url: string }[] = [
   {
-    label: 'Search with a date range',
-    url: 'https://shop.example.com/eu/catalog/shoes?q=running%20shoes&sort=price_desc&from=2026-07-01&to=2026-09-30#reviews',
+    label: 'Hotel search with dates',
+    url: 'https://travel.example.com/hotels/lisbon?q=old%20town&checkin=2027-03-12&checkout=2027-03-15&adults=2&sort=price&ref=newsletter',
   },
   {
     label: 'Single-page app route',
-    url: 'https://app.example.com/#/projects/42/issues?status=open&assignee=me',
+    url: 'https://board.example.io/#/teams/platform/sprints/31?view=kanban&assignee=me',
   },
   {
-    label: 'Tokens and nested URLs',
+    label: 'Sign-in callback with a JWT',
     url:
-      'https://api.example.com:8443/v2/auth/callback?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI0MiIsIm5hbWUiOiJBZGEifQ.c2lnbmF0dXJl' +
-      '&state=eyJyZXR1cm4iOiIvZGFzaGJvYXJkIn0&next=https%3A%2F%2Fapp.example.com%2Fdash%3Ftab%3Dspend',
+      'https://tasks.example.net/auth/callback?id_token=eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6IjIwMjYtMTEifQ' +
+      '.eyJzdWIiOiJ1XzgxMjEiLCJlbWFpbCI6Im1hcmlhQGV4YW1wbGUubmV0IiwiYXVkIjoidGFza3Mtd2ViIiwiZXhwIjoxNzk3NDY1NjAwfQ.c2lnbmF0dXJlLWJ5dGVz' +
+      '&state=eyJyZXR1cm5UbyI6Ii9pbmJveD9maWx0ZXI9YXNzaWduZWQifQ&next=https%3A%2F%2Ftasks.example.net%2Finbox%3Ffilter%3Dassigned',
   },
   {
-    label: 'Tracking parameters',
-    url: 'https://news.example.org/2026/12/16/story-title?utm_source=newsletter&utm_medium=email&utm_campaign=winter&fbclid=abc123&debug',
+    label: 'API docs with tracking',
+    url: 'https://docs.example.dev/api/v3/reference/payments/refunds?lang=python&utm_source=newsletter&utm_medium=email&utm_campaign=v3-launch#request-body',
   },
 ];
 
@@ -123,14 +124,14 @@ function openPopup(): void {
       if (!doc || !app) return;
       // A browser sizes a popup to its document, up to 800 x 600; the resize
       // grip sets the document's size (html.sized).
-      const fit = () => {
+      const fitFrame = () => {
         frame.style.height = `${Math.min(600, doc.body.offsetHeight)}px`;
         frame.style.width = doc.documentElement.classList.contains('sized') ? `${doc.body.offsetWidth}px` : '';
       };
-      const observer = new ResizeObserver(fit);
+      const observer = new ResizeObserver(fitFrame);
       observer.observe(app);
       observer.observe(doc.body);
-      fit();
+      fitFrame();
     },
     { once: true },
   );
