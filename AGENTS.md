@@ -35,8 +35,8 @@ for 16 px) by `pnpm icons`. Do not hand-edit the PNGs.
   `pnpm zip` / `pnpm zip:firefox` write the store zips (Firefox also gets the
   sources zip). The manifest comes from `wxt.config.ts`; its version from
   `package.json`. `tools/check-sources-zip.sh` rebuilds the Firefox zip from
-  the sources zip and fails unless it is byte-identical (CI's `build` job runs
-  it); `SOURCE_BUILD.md`, inside the sources zip, is the reviewers' guide.
+  the sources zip and fails unless its files are identical (CI's `build` job
+  runs it; the zip bytes themselves vary with Node's zlib); `SOURCE_BUILD.md`, inside the sources zip, is the reviewers' guide.
 - `pnpm dlx web-ext@10 lint --warnings-as-errors --source-dir .output/firefox-mv3` is the Firefox
   pre-flight. `web-ext` stays a `dlx` call, never a dependency.
 - `pnpm test:e2e:firefox` builds `.output-e2e/firefox-mv3` and runs the smoke

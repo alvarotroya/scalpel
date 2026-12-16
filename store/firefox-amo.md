@@ -14,7 +14,8 @@ listing text is in [README.md](README.md).
 - Source code: **Yes**, the package is bundled and minified. Upload
   `scalpel-<version>-sources.zip` from the same release. It contains
   [SOURCE_BUILD.md](../SOURCE_BUILD.md) with the build steps, and it rebuilds
-  the add-on byte for byte (CI checks this with `tools/check-sources-zip.sh`).
+  the add-on with identical files (CI checks this with
+  `tools/check-sources-zip.sh`).
 
 Before uploading, `pnpm dlx web-ext@10 lint --warnings-as-errors
 --source-dir .output/firefox-mv3` must report no errors or warnings (CI runs

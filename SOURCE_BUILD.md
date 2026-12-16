@@ -1,8 +1,10 @@
 # Building Scalpel from source
 
 For add-on reviewers: how to rebuild the Firefox package from the sources zip
-(`scalpel-<version>-sources.zip`). The result is byte-identical to the
-submitted `scalpel-<version>-firefox.zip`.
+(`scalpel-<version>-sources.zip`). Every file in the result is identical to
+the one in the submitted `scalpel-<version>-firefox.zip`. The zip files
+themselves can differ by a few bytes, because the compression depends on the
+Node.js version.
 
 ## Requirements
 
@@ -21,8 +23,16 @@ pnpm zip:firefox
 ```
 
 The package is written to `.output/scalpel-<version>-firefox.zip`, and the
-unpacked build to `.output/firefox-mv3/`. Compare it with the submitted file,
-for example with `sha256sum` on both zips.
+unpacked build to `.output/firefox-mv3/`. To compare it with the submitted
+file:
+
+```sh
+mkdir submitted && unzip -q scalpel-<version>-firefox.zip -d submitted
+diff -r submitted .output/firefox-mv3
+```
+
+The release's CI log ("List the Firefox build's files with their SHA-256")
+also lists every file with its checksum.
 
 ## What the build does
 

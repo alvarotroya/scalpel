@@ -27,7 +27,7 @@ pnpm test:coverage   # the same, with a coverage report for src/core
 pnpm test:e2e    # end-to-end tests (Playwright, Chromium)
 pnpm test:e2e:firefox   # smoke specs in Firefox (WebdriverIO, needs Firefox 138+)
 pnpm zip && pnpm zip:firefox
-tools/check-sources-zip.sh   # the sources zip rebuilds the Firefox zip byte for byte
+tools/check-sources-zip.sh   # the sources zip rebuilds the Firefox add-on file for file
 pnpm dlx web-ext@10 lint --warnings-as-errors --source-dir .output/firefox-mv3
 ```
 
