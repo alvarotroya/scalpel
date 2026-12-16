@@ -89,7 +89,8 @@ export interface UrlModel {
   trailingSlash: boolean;
   /**
    * The path does not start with `/`: `about:config`, `mailto:a@b.c`,
-   * `data:text/html,hi`. buildUrl then adds no leading `/`.
+   * `data:text/html,hi`. It is then one segment, and buildUrl adds no
+   * leading `/`.
    */
   opaquePath: boolean;
   entries: Entry[];
@@ -166,6 +167,9 @@ function parsePath(pathname: string): Pick<UrlModel, 'segments' | 'trailingSlash
   // An empty path segment is real (`/a//b`) and is preserved, so this keeps
   // every `/` the URL had. Only a trailing one is lifted out into a flag.
   if (pathname === '') return { segments: [], trailingSlash: false };
+  // An opaque path (`about:config`, `data:text/html,hi`) is not hierarchical:
+  // it is one segment, `/` and all.
+  if (!pathname.startsWith('/')) return { segments: [{ raw: pathname, text: safeDecode(pathname) }], trailingSlash: false };
   const parts = pathname.startsWith('/') ? pathname.slice(1).split('/') : pathname.split('/');
   let trailingSlash = false;
   if (parts.length > 0 && parts[parts.length - 1] === '') {

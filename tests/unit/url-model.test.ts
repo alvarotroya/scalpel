@@ -92,7 +92,8 @@ test('an opaque path splits into the scheme and its segments', () => {
   assert.equal(model.opaquePath, true);
   assert.deepEqual(originParts(model), [{ role: 'scheme', raw: 'about:' }]);
   assert.equal(hostOf(model), '');
-  assert.equal(edit('data:text/html,hi', m => setSegment(m, 1, 'plain')), 'data:text/plain');
+  assert.deepEqual(parseUrl('data:text/html,hi')!.segments, [{ raw: 'text/html,hi', text: 'text/html,hi' }]);
+  assert.equal(edit('mailto:a@b.example?subject=hi', m => setSegment(m, 0, 'c@d.example')), 'mailto:c@d.example?subject=hi');
 });
 
 test('emptying the query drops a `?` the URL arrived with', () => {
