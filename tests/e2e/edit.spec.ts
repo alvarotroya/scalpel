@@ -54,6 +54,17 @@ test.describe('edit navigates the tab', () => {
     await expect(target).toHaveURL(`${site}/page#bottom`);
   });
 
+  test('Enter on an unchanged fragment leaves the tab alone', async ({ openPopup, site }) => {
+    const url = `${site}/page#100%25`;
+    const { popup, target } = await openPopup(url);
+    await urlBar(popup).getByRole('button', { name: /^fragment: / }).dblclick();
+    const input = popup.getByRole('textbox', { name: 'Edit fragment' });
+    await expect(input).toHaveValue('#100%');
+    await input.press('Enter');
+    await expect(input).toHaveCount(0);
+    await expect(target).toHaveURL(url);
+  });
+
   test('fragment route segment and parameter', async ({ openPopup, site }) => {
     const { popup, target } = await openPopup(`${site}/app#/users/42?tab=profile`);
     await editRow(popup, 'row-hashseg', '42', '7');

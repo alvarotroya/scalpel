@@ -140,6 +140,8 @@ export function editPart(
     input.value = t.role === 'hash' ? `#${t.text}` : t.text;
     input.size = Math.max(4, Math.min(80, input.value.length + 1));
   }
+  // What the user starts from (a fragment shows its `#`); Enter on it unchanged is a no-op.
+  const initialText = input.value;
   input.setAttribute('aria-label', `Edit ${accessibleName(state.tok, t)}`);
   if (host.dataset.fk) input.dataset.fk = host.dataset.fk;
   host.replaceWith(input);
@@ -161,7 +163,7 @@ export function editPart(
     const unchangedPlaceholder = !!fresh && input.value === fresh.placeholder;
     const outcome = decideEditOutcome({
       go: go && !unchangedPlaceholder,
-      initialText: t.text,
+      initialText,
       inputText: input.value,
       dateInfo,
       pickerOpen: !!popover,
