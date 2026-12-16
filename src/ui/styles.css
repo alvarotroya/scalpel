@@ -214,6 +214,8 @@ body {
   white-space: nowrap;
   vertical-align: middle;
 }
+/* A long value shrinks before the parameter name does. */
+.prow .pt.r-key, .prow .pt.r-hashkey { flex-shrink: 0; max-width: 40%; }
 .prow-eq { color: var(--surface2); }
 .prow-sep { color: var(--surface2); font-weight: 400; }
 .prow-path { gap: 2px; }
