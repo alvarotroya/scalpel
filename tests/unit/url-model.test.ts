@@ -68,11 +68,39 @@ for (const url of [
   'https://example.com/a//b',
   'https://example.com:8443/p?x=1#frag',
   'https://user:pw@example.com/p?x=1',
+  // A bare `?` or `#` survives.
+  'https://example.com/?',
+  'https://example.com/a#',
+  'https://example.com/a?#',
+  'https://example.com/#/users?',
+  // An opaque path gets no leading `/`.
+  'about:blank',
+  'about:config',
+  'mailto:a@b.example',
+  'data:text/html,hi',
+  'javascript:void(0)',
+  'view-source:https://example.com/a',
+  'blob:https://example.com/0b6f',
 ]) {
   test(`round trips unchanged: ${url}`, () => {
     assert.equal(buildUrl(parseUrl(url)!), url);
   });
 }
+
+test('an opaque path splits into the scheme and its segments', () => {
+  const model = parseUrl('about:config')!;
+  assert.equal(model.opaquePath, true);
+  assert.deepEqual(originParts(model), [{ role: 'scheme', raw: 'about:' }]);
+  assert.equal(hostOf(model), '');
+  assert.equal(edit('data:text/html,hi', m => setSegment(m, 1, 'plain')), 'data:text/plain');
+});
+
+test('emptying the query drops a `?` the URL arrived with', () => {
+  assert.equal(edit('https://example.com/?a=1', m => deleteEntry(m, 0)), 'https://example.com/');
+  assert.equal(edit('https://example.com/?a=1&b', m => clearEntries(m)), 'https://example.com/');
+  assert.equal(edit('https://example.com/#/x?a=1', m => deleteHashEntry(m, 0)), 'https://example.com/#/x');
+  assert.equal(edit('https://example.com/a?', m => setSegment(m, 0, 'b')), 'https://example.com/b?');
+});
 
 test('parseUrl returns null for a non-URL', () => {
   assert.equal(parseUrl('not a url'), null);

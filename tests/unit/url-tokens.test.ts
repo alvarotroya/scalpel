@@ -73,6 +73,10 @@ for (const url of [
   'https://example.com:8443/p?x=1#frag',
   'https://user:pw@example.com/p?x=1',
   'http://[::1]:8080/p?x=1',
+  'https://example.com/a?#',
+  'https://example.com/#/users?',
+  'about:config',
+  'data:text/html,hi',
 ]) {
   test(`tokens tile the text and the text is the input: ${url}`, () => {
     const result = tokenize(url);
@@ -103,6 +107,11 @@ test('user info is its own token', () => {
   const { tokens } = tokenizeOk('https://user:pw@example.com/p');
   assert.deepEqual(roles(tokens), ['scheme', 'userinfo', 'host', 'sep', 'seg']);
   assert.equal(tokens[1]!.raw, 'user:pw@');
+});
+
+test('an opaque path has no leading separator', () => {
+  const { tokens } = tokenizeOk('about:config');
+  assert.deepEqual(roles(tokens), ['scheme', 'seg']);
 });
 
 test('a root path is a single separator', () => {

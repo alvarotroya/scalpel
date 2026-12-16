@@ -127,20 +127,21 @@ export function tokenizeModel(model: UrlModel): Tokenized {
   for (const { role, raw } of originParts(model)) push(role, raw, 'origin');
 
   // Path. An empty path is still a `/`, and an empty segment (`/a//b`) is a
-  // real, zero-width token so its index stays right.
+  // real, zero-width token so its index stays right. An opaque path
+  // (`about:config`) has no leading `/`.
   if (model.segments.length === 0) {
-    push('sep', '/', 'path');
+    if (!model.opaquePath) push('sep', '/', 'path');
   } else {
     model.segments.forEach((seg, index) => {
-      push('sep', '/', 'path');
+      if (index > 0 || !model.opaquePath) push('sep', '/', 'path');
       push('seg', seg.raw, 'path', { text: seg.text, index });
     });
     if (model.trailingSlash) push('sep', '/', 'path');
   }
 
-  // Query. A bare flag has a key and nothing else.
+  // Query. A bare flag has a key and nothing else; a bare `?` is only its mark.
+  if (model.hasQuery) push('qmark', '?', 'query');
   if (model.entries.length > 0) {
-    push('qmark', '?', 'query');
     model.entries.forEach((entry, index) => {
       if (index > 0) push('amp', '&', 'query');
       push('key', entry.rawKey, 'query', { text: entry.key, index });
@@ -159,8 +160,8 @@ export function tokenizeModel(model: UrlModel): Tokenized {
       push('hashseg', seg.raw, 'hash', { text: seg.text, index });
     });
     if (hr.trailingSlash && hr.segments.length > 0) push('hashsep', '/', 'hash');
+    if (hr.hasQuery) push('hashqmark', '?', 'hash');
     if (hr.entries.length > 0) {
-      push('hashqmark', '?', 'hash');
       hr.entries.forEach((entry, index) => {
         if (index > 0) push('hashamp', '&', 'hash');
         push('hashkey', entry.rawKey, 'hash', { text: entry.key, index });
