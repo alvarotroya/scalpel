@@ -36,7 +36,18 @@ function createApp(): App {
       }
     },
     navigate(url) {
-      navigateTab(url, () => toast.error(CANNOT_EDIT));
+      navigateTab(
+        url,
+        () => {
+          // The edit is already in the model; show the URL the tab is really on.
+          toast.error(CANNOT_EDIT);
+          state.model = parseUrl(state.tabUrl) ?? state.model;
+          app.render();
+        },
+        () => {
+          state.tabUrl = url;
+        },
+      );
     },
   };
   return app;
@@ -181,6 +192,7 @@ function loadCurrentTab(app: App): void {
       return;
     }
     state.restricted = isRestrictedUrl(tab.url, import.meta.env.FIREFOX ? 'firefox' : 'chrome');
+    state.tabUrl = tab.url;
     state.model = parseUrl(tab.url);
     if (!state.model) {
       setNotice(notice, "Couldn't parse this URL.", 'error');

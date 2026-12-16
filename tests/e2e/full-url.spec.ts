@@ -38,3 +38,15 @@ test('Escape leaves the full-URL input without navigating', async ({ openPopup, 
   await expect(urlBar(popup)).toHaveText(url);
   await expect(target).toHaveURL(url);
 });
+
+test('a navigation the browser refuses puts the real URL back', async ({ openPopup, site }) => {
+  const url = `${site}/a?x=1`;
+  const { popup, target } = await openPopup(url);
+  await popup.getByRole('button', { name: 'Edit full URL' }).click();
+  const input = popup.getByRole('textbox', { name: 'Edit full URL' });
+  await input.fill('javascript:void(0)');
+  await input.press('Enter');
+  await expect(popup.getByRole('status').filter({ hasText: "Can't" })).toBeVisible();
+  await expect(urlBar(popup)).toHaveText(url);
+  await expect(target).toHaveURL(url);
+});

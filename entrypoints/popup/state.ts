@@ -22,6 +22,8 @@ export interface Editing {
 
 export interface PopupState {
   model: UrlModel | null;
+  /** The last URL the tab was on or accepted; a refused navigation goes back to it. */
+  tabUrl: string;
   settings: Settings;
   tok: Tokenized;
   /** The part that is selected, by token id. */
@@ -34,6 +36,7 @@ export interface PopupState {
 export function createState(): PopupState {
   return {
     model: null,
+    tabUrl: '',
     settings: DEFAULT_SETTINGS,
     tok: { text: '', tokens: [] },
     activeId: null,

@@ -18,8 +18,8 @@ export function withTargetTab(callback: (tab: chrome.tabs.Tab | undefined) => vo
   chrome.tabs.query({ active: true, currentWindow: true }, ([tab]) => callback(tab));
 }
 
-/** Navigates the target tab to `url`; `onError` runs when that is refused. */
-export function navigateTab(url: string, onError: () => void): void {
+/** Navigates the target tab to `url`; `onError` runs when that is refused, `onDone` when it is accepted. */
+export function navigateTab(url: string, onError: () => void, onDone: () => void = () => {}): void {
   withTargetTab((tab) => {
     if (chrome.runtime.lastError || tab?.id === undefined) {
       onError();
@@ -27,6 +27,7 @@ export function navigateTab(url: string, onError: () => void): void {
     }
     chrome.tabs.update(tab.id, { url }, () => {
       if (chrome.runtime.lastError) onError();
+      else onDone();
     });
   });
 }
