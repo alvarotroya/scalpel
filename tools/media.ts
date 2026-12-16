@@ -3,11 +3,12 @@
 // needs ffmpeg for the GIF. Not part of CI: the outputs are committed.
 
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readdirSync, rmSync, statSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { type Browser, chromium, type FrameLocator, type Page } from '@playwright/test';
 import { preview } from 'vite';
+import { THEMES } from '../src/ui/themes.ts';
 
 const root = path.resolve(import.meta.dirname, '..');
 const screenshots = path.join(root, 'store/screenshots');
@@ -84,6 +85,51 @@ async function socialPreview(): Promise<void> {
   await page.context().close();
 }
 
+/**
+ * The Chrome Web Store's small promo tile, 440 x 280: icon, name, tagline and
+ * a URL coloured the way the popup colours it (Graphite theme). Too small for
+ * a readable screenshot of the popup, so it is drawn on its own.
+ */
+async function promoTile(): Promise<void> {
+  const graphite = THEMES.find((t) => t.id === 'graphite');
+  if (!graphite) throw new Error('no graphite theme');
+  const p = graphite.palette;
+  const icon = readFileSync(path.join(root, 'tools/icon.svg'), 'utf8');
+  const part = (color: string, text: string) => `<span style="color:${color}">${text}</span>`;
+  const punct = (text: string) => part(p.surface2, text);
+  const url = [
+    part(p.mauve, 'example.com'),
+    punct('/'),
+    part(p.peach, 'users'),
+    punct('/'),
+    part(p.peach, '42'),
+    punct('?'),
+    part(p.blue, 'tab'),
+    punct('='),
+    part(p.green, 'posts'),
+  ].join('');
+  const page = await newPage(browser, 440, 280);
+  await page.setContent(`<!doctype html>
+<style>
+  body { margin: 0; width: 440px; height: 280px; box-sizing: border-box; padding: 34px 32px;
+    display: flex; flex-direction: column; justify-content: center; gap: 22px;
+    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #11111b;
+    background: linear-gradient(160deg, #cba6f7 0%, #89b4fa 100%); }
+  header { display: flex; align-items: center; gap: 18px; }
+  header svg { width: 84px; height: 84px; flex: none; }
+  h1 { margin: 0; font-size: 44px; line-height: 1; }
+  p { margin: 6px 0 0; font-size: 16px; line-height: 1.3; }
+  .url { padding: 12px 16px; border-radius: 12px; background: ${p.mantle};
+    font: 500 17px ui-monospace, 'SF Mono', Menlo, monospace; white-space: nowrap;
+    box-shadow: 0 10px 30px rgb(17 17 27 / 0.3); }
+</style>
+<header>${icon}<div><h1>Scalpel</h1><p>Edit one part of a URL<br>without retyping the rest.</p></div></header>
+<div class="url">${url}</div>`);
+  mkdirSync(screenshots, { recursive: true });
+  await page.screenshot({ path: path.join(root, 'store/promo-tile-440x280.png') });
+  await page.context().close();
+}
+
 /** A short, realistic session: change a sort order, pick a date, drop a tracking parameter. */
 async function demoGif(): Promise<void> {
   const videoDir = mkdtempSync(path.join(tmpdir(), 'scalpel-video-'));
@@ -148,6 +194,7 @@ async function demoGif(): Promise<void> {
 try {
   await storeScreenshots();
   await socialPreview();
+  await promoTile();
   await demoGif();
 } finally {
   await browser.close();

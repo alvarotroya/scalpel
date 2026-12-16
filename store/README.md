@@ -1,7 +1,8 @@
 # Store listing
 
 Text and images for the Chrome Web Store and addons.mozilla.org. Not shipped
-in the extension.
+in the extension. The store-specific fields and answers are in
+[chrome-web-store.md](chrome-web-store.md) and [firefox-amo.md](firefox-amo.md).
 
 ## Name
 
@@ -25,8 +26,9 @@ edit the whole URL at once.
 - Untouched parts keep their exact bytes: `%20` stays `%20`.
 - Date values get a calendar with quick ranges.
 - Copy decoded reads percent-encoding, base64, JSON, JWTs and nested URLs.
-- Pages the browser does not let extensions change (`chrome://` and similar)
-  are read-only, but every part can still be copied.
+- Pages the browser does not let extensions change (`chrome://`, `about:`
+  and similar) are read-only, but every part can still be copied.
+- Works in Chrome, Edge and Firefox (desktop and Android).
 - Nine themes plus System, custom CSS, and configurable click actions.
 - Keyboard shortcut: Ctrl+Shift+U (Cmd+Shift+U on macOS).
 
@@ -40,17 +42,11 @@ Developer Tools (Chrome Web Store), Web Development (AMO).
 
 ## Privacy
 
-Privacy policy: [PRIVACY.md](../PRIVACY.md).
-
-Single purpose (Chrome Web Store): view and edit the parts of the current
-tab's URL.
-
-Permission justifications:
-
-- `activeTab`: read the URL of the tab the user opened the popup on and
-  navigate that tab after an edit.
-- `storage`: keep the user's appearance and click settings.
+Privacy policy: <https://alvarotroya.github.io/scalpel/privacy.html>, rendered
+from [PRIVACY.md](../PRIVACY.md). The Chrome Web Store's privacy answers are in
+[chrome-web-store.md](chrome-web-store.md#privacy-practices-tab).
 
 ## Screenshots
 
-`screenshots/`, 1280 × 800, written by `pnpm media` from the demo build.
+`screenshots/`, 1280 × 800, and `promo-tile-440x280.png`, the Chrome Web
+Store's small promo tile. `pnpm media` writes both from the demo build.

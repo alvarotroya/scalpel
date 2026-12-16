@@ -176,6 +176,7 @@ fake in `demo/demo.ts`.
 
 `pnpm media` (`tools/media.ts`) builds the demo, serves it with `vite
 preview` and uses Playwright to write `store/screenshots/*.png` (1280 × 800),
+`store/promo-tile-440x280.png` (the Chrome Web Store promo tile),
 `docs/media/social-preview.png` (1280 × 640) and `docs/media/demo.gif`
 (about 13 s, under 3 MB; needs ffmpeg). The demo's `?media=store|social` and
 `?sample=N` parameters set up those layouts. Run it by hand after a visible
