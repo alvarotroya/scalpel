@@ -5,6 +5,21 @@ All notable changes to this project are recorded here. The project uses
 writes each entry from the Conventional Commits merged to `main`; do not edit
 the generated sections by hand.
 
+## [1.3.0](https://github.com/alvarotroya/scalpel/compare/v1.2.0...v1.3.0) (2026-12-16)
+
+
+### Features
+
+* **popup:** click the divider between two rows to insert there ([#74](https://github.com/alvarotroya/scalpel/issues/74)) ([6ba6b52](https://github.com/alvarotroya/scalpel/commit/6ba6b52feba882ecde336bd5c63935c60028d451))
+* **popup:** open without the hover tray by default, and add Copy decoded to the rows ([#73](https://github.com/alvarotroya/scalpel/issues/73)) ([a66f97f](https://github.com/alvarotroya/scalpel/commit/a66f97f2ec61c1eee7122daf316c661b889748ef))
+* **popup:** resize the popup with a grip in its corner ([#76](https://github.com/alvarotroya/scalpel/issues/76)) ([80f687f](https://github.com/alvarotroya/scalpel/commit/80f687f91e357fb3d7b6c66ff729ba33e202a9f5))
+
+
+### Bug Fixes
+
+* **popup:** keep a parameter's name readable next to a long value ([#78](https://github.com/alvarotroya/scalpel/issues/78)) ([fdfbe17](https://github.com/alvarotroya/scalpel/commit/fdfbe1792a065eebe305564460d11a95bcf20496))
+* **popup:** style the settings button like the other icon buttons ([#72](https://github.com/alvarotroya/scalpel/issues/72)) ([2b7bfef](https://github.com/alvarotroya/scalpel/commit/2b7bfefa1fb54da5f919ee8bc3a30c731f707e4d))
+
 ## [1.2.0](https://github.com/alvarotroya/scalpel/compare/v1.1.0...v1.2.0) (2026-12-16)
 
 
