@@ -213,7 +213,8 @@ function start(): void {
   onSettingsChanged(chrome, (next) => {
     app.state.settings = next;
     applyLook(next);
-    if (app.state.tok.tokens.length) app.render();
+    // Re-rendering would drop an open edit box; the next render picks the settings up.
+    if (app.state.tok.tokens.length && !app.state.editing) app.render();
   });
 }
 

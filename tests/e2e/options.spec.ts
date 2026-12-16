@@ -120,3 +120,17 @@ test('the settings button in the popup opens the options page', async ({ context
   await popup.getByRole('button', { name: 'Open settings' }).click();
   await opened;
 });
+
+test('a settings change keeps an edit in progress', async ({ openOptions, openPopup, site }) => {
+  const { popup, target } = await openPopup(`${site}/a?x=1`);
+  await popup.getByRole('button', { name: 'Add parameter' }).click();
+  const input = popup.getByRole('textbox', { name: 'Edit name of parameter 2' });
+  await expect(input).toBeVisible();
+  const options = await openOptions();
+  await options.getByTestId('theme-paper').check({ force: true });
+  await expect.poll(() => themeOf(popup)).toBe('paper');
+  await expect(input).toBeVisible();
+  await input.fill('y');
+  await input.press('Enter');
+  await expect(target).toHaveURL(`${site}/a?x=1&y=`);
+});
