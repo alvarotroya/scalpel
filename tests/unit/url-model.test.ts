@@ -28,6 +28,7 @@ import {
   setHost,
   BLANK_KEY,
   BLANK_SEGMENT,
+  DOT_SEGMENT,
   BLANK_HOST,
   BAD_HOST,
   FIXED_HOST,
@@ -100,6 +101,16 @@ test("a ' in a query value is escaped, as the browser would", () => {
   const built = edit('https://example.com/?q=1', m => setValue(m, 0, "it's"));
   assert.equal(built, 'https://example.com/?q=it%27s');
   assert.equal(new URL(built).href, built);
+});
+
+test('a . or .. path segment is refused, since the browser would resolve it away', () => {
+  for (const text of ['.', '..', '%2e', '%2E%2e', ' .. ']) {
+    const model = parseUrl('https://example.com/a/b')!;
+    assert.deepEqual(setSegment(model, 0, text), { ok: false, error: DOT_SEGMENT });
+    assert.deepEqual(insertSegment(model, 0, text), { ok: false, error: DOT_SEGMENT });
+    assert.equal(buildUrl(model), 'https://example.com/a/b');
+  }
+  assert.equal(edit('https://example.com/a/b', m => setSegment(m, 0, '...')), 'https://example.com/.../b');
 });
 
 test('emptying the query drops a `?` the URL arrived with', () => {

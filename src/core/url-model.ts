@@ -363,13 +363,23 @@ function inRange(list: readonly unknown[], index: number): boolean {
 
 export const BLANK_SEGMENT = 'Segment cannot be empty.';
 export const BLANK_KEY = 'Key cannot be empty.';
+export const DOT_SEGMENT = "A path segment can't be . or .., which the browser would resolve away.";
+
+/** A path segment from typed text, or the reason it is refused. */
+function pathSegment(model: UrlModel, text: string): Segment | string {
+  const trimmed = text.trim();
+  if (trimmed === '') return BLANK_SEGMENT;
+  // The URL parser resolves `.` and `..` (escaped or not) in a hierarchical path.
+  if (!model.opaquePath && /^(\.|%2e){1,2}$/i.test(trimmed)) return DOT_SEGMENT;
+  return { raw: encodeSegment(trimmed), text: trimmed };
+}
 
 /** Replace one path segment. A blank segment is rejected (F6). */
 export function setSegment(model: UrlModel, index: number, text: string): EditResult {
   if (!inRange(model.segments, index)) return reject(OUT_OF_RANGE);
-  const trimmed = text.trim();
-  if (trimmed === '') return reject(BLANK_SEGMENT);
-  model.segments[index] = { raw: encodeSegment(trimmed), text: trimmed };
+  const segment = pathSegment(model, text);
+  if (typeof segment === 'string') return reject(segment);
+  model.segments[index] = segment;
   return OK;
 }
 
@@ -381,18 +391,18 @@ export function deleteSegment(model: UrlModel, index: number): EditResult {
 
 /** Append a new path segment. A blank segment is rejected, as Add already did. */
 export function addSegment(model: UrlModel, text: string): EditResult {
-  const trimmed = text.trim();
-  if (trimmed === '') return reject(BLANK_SEGMENT);
-  model.segments.push({ raw: encodeSegment(trimmed), text: trimmed });
+  const segment = pathSegment(model, text);
+  if (typeof segment === 'string') return reject(segment);
+  model.segments.push(segment);
   return OK;
 }
 
 /** Insert a new path segment at `index`, pushing the rest right. Blank is rejected. */
 export function insertSegment(model: UrlModel, index: number, text: string): EditResult {
-  const trimmed = text.trim();
-  if (trimmed === '') return reject(BLANK_SEGMENT);
+  const segment = pathSegment(model, text);
+  if (typeof segment === 'string') return reject(segment);
   const i = Math.max(0, Math.min(index, model.segments.length));
-  model.segments.splice(i, 0, { raw: encodeSegment(trimmed), text: trimmed });
+  model.segments.splice(i, 0, segment);
   return OK;
 }
 
