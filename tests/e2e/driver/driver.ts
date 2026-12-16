@@ -25,6 +25,8 @@ export interface ScalpelDriver {
   popupTheme(): Promise<string | undefined>;
   /** Opens the options page and picks a theme by its id. */
   chooseTheme(id: string): Promise<void>;
+  /** A PNG of the page in front, for failure reports. */
+  screenshot(): Promise<Buffer>;
   close(): Promise<void>;
 }
 

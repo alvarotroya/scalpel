@@ -121,6 +121,10 @@ export class WebDriverDriver implements ScalpelDriver {
     return handle;
   }
 
+  async screenshot() {
+    return Buffer.from(await this.b.takeScreenshot(), 'base64');
+  }
+
   async close() {
     await this.b.deleteSession();
   }

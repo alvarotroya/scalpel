@@ -66,6 +66,10 @@ export class PlaywrightDriver implements ScalpelDriver {
     await options.getByText('Saved.').waitFor();
   }
 
+  async screenshot() {
+    return this.popup.screenshot();
+  }
+
   async close() {
     await this.context.close();
   }
