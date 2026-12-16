@@ -72,6 +72,7 @@ body {
   transition: background 0.1s, color 0.1s;
 }
 .pop-head .head-btn:hover { background: var(--surface0); color: var(--text); }
+.pop-head .head-btn svg { width: 16px; height: 16px; display: block; }
 
 /* --- Inline notice: thin line above the bar, e.g. "chrome:// - read-only" --- */
 .notice {

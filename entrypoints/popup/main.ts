@@ -5,6 +5,7 @@ import '../../src/ui/styles.css';
 import { DEFAULT_SETTINGS } from '../../src/core/settings';
 import { isRestrictedUrl, schemeOf } from '../../src/core/restricted';
 import { parseUrl } from '../../src/core/url-model';
+import { icon } from '../../src/ui/icons';
 import { tokenizeModel } from '../../src/core/url-tokens';
 import { loadSettings, onSettingsChanged } from '../../src/browser/storage';
 import { navigateTab, openOptionsPage, withTargetTab } from '../../src/browser/tabs';
@@ -201,7 +202,10 @@ function loadCurrentTab(app: App): void {
 function start(): void {
   const app = createApp();
   applyLook(DEFAULT_SETTINGS);
-  document.getElementById('open-settings')?.addEventListener('click', () => {
+  const settingsButton = document.getElementById('open-settings');
+  // An SVG, not the ⚙ character, which some systems draw as a colour emoji.
+  settingsButton?.append(icon('settings'));
+  settingsButton?.addEventListener('click', () => {
     if (openOptionsPage()) window.close();
   });
   loadSettings(chrome).then((loaded) => {
