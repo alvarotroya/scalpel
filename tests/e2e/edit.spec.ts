@@ -125,6 +125,14 @@ test.describe('delete navigates the tab', () => {
     await expect(target).toHaveURL(`${site}/a/c`);
   });
 
+  test('Backspace on the last part keeps focus in the bar', async ({ openPopup, site }) => {
+    const { popup, target } = await openPopup(`${site}/a/b`);
+    await urlBar(popup).getByRole('button', { name: 'path segment 2: b' }).focus();
+    await popup.keyboard.press('Backspace');
+    await expect(target).toHaveURL(`${site}/a`);
+    await expect(urlBar(popup).getByRole('button', { name: 'path segment 1: a' })).toBeFocused();
+  });
+
   test('Trim URL after here drops everything after the part', async ({ openPopup, site }) => {
     const { popup, target } = await openPopup(`${site}/api/v2/users?id=42#top`);
     await row(popup, 'row-seg', 'v2').getByRole('button', { name: 'Trim URL after here' }).click();
@@ -143,4 +151,29 @@ test('arrow keys move between parts and Enter edits the focused one', async ({ o
   await input.fill('c');
   await input.press('Enter');
   await expect(target).toHaveURL(`${site}/a/c`);
+});
+
+test.describe('keys on a row button act on that button, not on the selected part', () => {
+  test('Delete on a Copy button deletes nothing', async ({ openPopup, site }) => {
+    const url = `${site}/a/b?x=1`;
+    const { popup, target } = await openPopup(url);
+    await urlBar(popup).getByRole('button', { name: 'path segment 1: a' }).focus();
+    await row(popup, 'row-param', '1').getByRole('button', { name: 'Copy', exact: true }).focus();
+    await popup.keyboard.press('Delete');
+    await popup.keyboard.press('Backspace');
+    await expect(urlBar(popup)).toHaveText(url);
+    await expect(target).toHaveURL(url);
+  });
+
+  test('Enter on Add parameter adds a parameter', async ({ openPopup, site }) => {
+    const { popup, target } = await openPopup(`${site}/a?x=1`);
+    await urlBar(popup).getByRole('button', { name: 'path segment 1: a' }).focus();
+    await popup.getByRole('button', { name: 'Add parameter' }).focus();
+    await popup.keyboard.press('Enter');
+    const input = popup.getByRole('textbox', { name: 'Edit name of parameter 2' });
+    await expect(input).toBeFocused();
+    await input.fill('y');
+    await input.press('Enter');
+    await expect(target).toHaveURL(`${site}/a?x=1&y=`);
+  });
 });

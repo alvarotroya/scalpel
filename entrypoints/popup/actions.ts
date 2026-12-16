@@ -65,6 +65,9 @@ export function copyWholeUrl(app: App): void {
 export function markActive(app: App): void {
   for (const node of document.querySelectorAll<HTMLElement>('.pt')) {
     node.classList.toggle('on', node.dataset.id === app.state.activeId);
+  }
+  // One tab stop for the bar (roving tabindex); a row's copy of the part is not one.
+  for (const node of document.querySelectorAll<HTMLElement>('#url-line .pt')) {
     node.tabIndex = node.dataset.id === app.state.activeId ? 0 : -1;
   }
 }
@@ -341,8 +344,16 @@ export function deletePart(app: App, t: Token): void {
   }
   // Re-render now: the popup does not watch the tab, so without this the
   // deleted row would stay until the popup is reopened.
+  const barParts = () => [...document.querySelectorAll<HTMLElement>('#url-line .pt')];
+  const focusedAt = barParts().indexOf(document.activeElement as HTMLElement);
   state.activeId = null;
   app.render();
+  // Deleting the last part leaves no part under the old focus key; keep the
+  // keyboard user in the bar on the part that took its place.
+  if (focusedAt !== -1 && !document.activeElement?.closest('.pt')) {
+    const parts = barParts();
+    parts[Math.min(focusedAt, parts.length - 1)]?.focus();
+  }
   app.navigate(buildUrl(model));
 }
 

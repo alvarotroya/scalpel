@@ -116,7 +116,10 @@ function bindContainer(app: App, container: HTMLElement, { arrows }: { arrows: b
   });
 
   container.addEventListener('keydown', (e) => {
-    if ((e.target as Element).tagName === 'INPUT') return;
+    // Keys act on the part that has focus. A row button, an edit box or the
+    // Add row handles its own keys.
+    const focused = (e.target as Element).closest<HTMLElement>('.pt');
+    if (!focused) return;
     if (arrows) {
       const list = parts(state.tok);
       const at = list.findIndex((t) => t.id === state.activeId);
@@ -147,7 +150,7 @@ function bindContainer(app: App, container: HTMLElement, { arrows }: { arrows: b
         return;
       }
     }
-    const t = tokenById(state.tok, state.activeId);
+    const t = tokenById(state.tok, focused.dataset.id);
     if (!t) return;
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
