@@ -24,8 +24,10 @@ pnpm typecheck   # tsc --noEmit, strict
 pnpm lint        # Biome
 pnpm test        # unit tests (Vitest)
 pnpm test:e2e    # end-to-end tests (Playwright, Chromium)
+pnpm test:e2e:firefox   # smoke specs in Firefox (WebdriverIO, needs Firefox 138+)
 pnpm zip && pnpm zip:firefox
-pnpm dlx web-ext@10 lint --source-dir .output/firefox-mv3
+tools/check-sources-zip.sh   # the sources zip rebuilds the Firefox zip byte for byte
+pnpm dlx web-ext@10 lint --warnings-as-errors --source-dir .output/firefox-mv3
 ```
 
 Run `pnpm exec playwright install chromium` once before the end-to-end tests.

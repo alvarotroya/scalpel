@@ -54,6 +54,8 @@ jobs:
       - run: pnpm zip
       # Firefox: the add-on zip plus the sources zip AMO asks for.
       - run: pnpm zip:firefox
+      - name: Rebuild the Firefox zip from the sources zip
+        run: tools/check-sources-zip.sh
       - name: Lint the Firefox build
         run: pnpm dlx web-ext@10 lint --warnings-as-errors --source-dir .output/firefox-mv3
       # The Pages demo builds the same popup source; catch a break before main.
