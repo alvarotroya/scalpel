@@ -1,0 +1,26 @@
+{"note":"edit one value, keep every other byte","url":"https://example.com/?q=hello%20world&tags=a,b&debug","edit":"setValue","args":[0,"hello there"],"expect":"https://example.com/?q=hello%20there&tags=a,b&debug"}
+{"note":"value with & and = is escaped","url":"https://example.com/?a=1","edit":"setValue","args":[0,"x&y=z"],"expect":"https://example.com/?a=x%26y%3Dz"}
+{"note":"value with + is escaped, space is %20","url":"https://example.com/?q=1","edit":"setValue","args":[0,"c++ tips"],"expect":"https://example.com/?q=c%2B%2B%20tips"}
+{"note":"rename a key","url":"https://example.com/?id=42","edit":"setKey","args":[0,"user"],"expect":"https://example.com/?user=42"}
+{"note":"blank key is refused","url":"https://example.com/?id=42","edit":"setKey","args":[0,"  "],"error":"Key cannot be empty."}
+{"note":"segment with a space","url":"https://example.com/a/b","edit":"setSegment","args":[1,"c d"],"expect":"https://example.com/a/c%20d"}
+{"note":"segment keeps @ readable","url":"https://example.com/u/x","edit":"setSegment","args":[1,"me@corp.com"],"expect":"https://example.com/u/me@corp.com"}
+{"note":"segment with / is escaped","url":"https://example.com/a/b","edit":"setSegment","args":[0,"x/y"],"expect":"https://example.com/x%2Fy/b"}
+{"note":"blank segment is refused","url":"https://example.com/a/b","edit":"setSegment","args":[0,""],"error":"Segment cannot be empty."}
+{"note":"delete a segment, keep the trailing slash","url":"https://example.com/a/b/c/","edit":"deleteSegment","args":[1],"expect":"https://example.com/a/c/"}
+{"note":"delete the last entry drops the ?","url":"https://example.com/p?a=1#f","edit":"deleteEntry","args":[0],"expect":"https://example.com/p#f"}
+{"note":"move an entry","url":"https://example.com/?a=1&b=2&c=3","edit":"moveEntry","args":[0,2],"expect":"https://example.com/?b=2&c=3&a=1"}
+{"note":"move a segment","url":"https://example.com/a/b/c","edit":"moveSegment","args":[2,0],"expect":"https://example.com/c/a/b"}
+{"note":"insert an entry","url":"https://example.com/?a=1&c=3","edit":"insertEntry","args":[1,"b","2"],"expect":"https://example.com/?a=1&b=2&c=3"}
+{"note":"add an entry to a URL without a query","url":"https://example.com/p#f","edit":"addEntry","args":["k","v"],"expect":"https://example.com/p?k=v#f"}
+{"note":"clear all entries","url":"https://example.com/p?a=1&b&c=3","edit":"clearEntries","args":[],"expect":"https://example.com/p"}
+{"note":"host drops the old port","url":"http://localhost:3000/a?x=1","edit":"setHost","args":["example.com"],"expect":"http://example.com/a?x=1"}
+{"note":"host with scheme switches scheme","url":"http://localhost:3000/a","edit":"setHost","args":["https://example.com"],"expect":"https://example.com/a"}
+{"note":"default port of the scheme is dropped","url":"https://example.com/a","edit":"setHost","args":["example.org:443"],"expect":"https://example.org/a"}
+{"note":"host with a path is refused","url":"https://example.com/a","edit":"setHost","args":["example.org/x"],"error":"Not a valid host: write it the way the address bar shows it, such as example.com, localhost:3000 or http://localhost:3000."}
+{"note":"hash-route segment","url":"https://app.example/#/users/42?tab=profile","edit":"setHashSegment","args":[1,"7"],"expect":"https://app.example/#/users/7?tab=profile"}
+{"note":"hash-route value","url":"https://app.example/#/users/42?tab=profile","edit":"setHashValue","args":[0,"posts"],"expect":"https://app.example/#/users/42?tab=posts"}
+{"note":"delete the last hash-route entry drops its ?","url":"https://app.example/#/x?a=1","edit":"deleteHashEntry","args":[0],"expect":"https://app.example/#/x"}
+{"note":"free-text fragment replaces a route","url":"https://app.example/#/users/42","edit":"setHash","args":["top"],"expect":"https://app.example/#top"}
+{"note":"empty fragment removes it","url":"https://example.com/p#top","edit":"setHash","args":[""],"expect":"https://example.com/p"}
+{"note":"editing the opaque path of a mailto: URL","url":"mailto:a@b.example?subject=hi","edit":"setSegment","args":[0,"c@d.example"],"expect":"mailto:c@d.example?subject=hi"}

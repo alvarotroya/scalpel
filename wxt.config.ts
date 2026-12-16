@@ -12,7 +12,7 @@ export default defineConfig({
   manifestVersion: 3,
   zip: {
     // Sources zip for AMO review: everything needed to rebuild, nothing generated.
-    excludeSources: ['.github/**', 'archive/**', 'demo/**', 'docs/**', 'store/**', 'tests/**', 'tools/**'],
+    excludeSources: ['.github/**', 'archive/**', 'coverage/**', 'demo/**', 'docs/**', 'store/**', 'tests/**', 'tools/**'],
   },
   hooks: {
     // Ship the licence and third-party notices inside every zip.

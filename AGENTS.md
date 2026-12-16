@@ -22,6 +22,13 @@ for 16 px) by `pnpm icons`. Do not hand-edit the PNGs.
 ## Commands
 
 - `pnpm typecheck`, `pnpm lint` (Biome), `pnpm test` (Vitest, `tests/unit/`).
+  `pnpm test:coverage` adds a coverage report for `src/core` with minimum
+  thresholds (CI's `unit` job runs it). `tests/fixtures/*.jsonl` is the golden
+  corpus: one URL or edit per line, checked by `tests/unit/corpus.test.ts`;
+  `pnpm test:golden` rewrites the expected tokens after a deliberate change.
+  `tests/unit/properties.test.ts` holds fast-check properties for `src/core`;
+  `FC_NUM_RUNS=20000 pnpm test` searches harder. A shrunk counterexample
+  becomes a corpus line.
 - `pnpm test:e2e` builds `.output-e2e/chrome-mv3` with `VITE_E2E=1` and runs
   Playwright over `tests/e2e/`.
 - `pnpm build` / `pnpm build:firefox` write `.output/<browser>-mv3`;
@@ -65,8 +72,12 @@ popup must not re-implement either. It stores the RAW text of every path segment
 key/value and re-encodes only the part an edit touches, so every untouched byte
 survives a parse -> build round trip: `%20` stays `%20`, `a,b` stays `a,b`, a
 bare `debug` stays bare, a trailing slash is kept. Decoding never throws - a
-malformed escape such as `%zz` falls back to the raw text. Any change here
-needs a case in `tests/unit/url-model.test.ts`.
+malformed escape such as `%zz` falls back to the raw text. An edit builds a
+URL the browser keeps as it is (`new URL(built).href === built`), so the tab
+lands where the popup says: that is why `'` is escaped in a query and `.` /
+`..` segments are refused. An opaque path (`about:config`, `data:...`) is one
+segment with no leading `/`. Any change here needs a case in
+`tests/unit/url-model.test.ts` or `tests/fixtures/`.
 
 Edit functions return `{ ok }` or `{ ok: false, error }` rather than throwing,
 so the popup can restore a rejected input and show the message.

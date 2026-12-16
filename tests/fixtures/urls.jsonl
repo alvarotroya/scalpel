@@ -1,0 +1,39 @@
+{"note":"plain https with query and fragment","url":"https://example.com/docs/guide?page=2#intro","tokens":["scheme https://","host example.com","sep /","seg docs","sep /","seg guide","qmark ?","key page","eq =","val 2","hash #intro"]}
+{"note":"root path","url":"https://example.com/","tokens":["scheme https://","host example.com","sep /"]}
+{"note":"trailing slash is kept","url":"https://example.com/docs/guide/","tokens":["scheme https://","host example.com","sep /","seg docs","sep /","seg guide","sep /"]}
+{"note":"empty segment is real","url":"https://example.com/a//b","tokens":["scheme https://","host example.com","sep /","seg a","sep /","seg ","sep /","seg b"]}
+{"note":"%20 stays %20, + stays +","url":"https://example.com/search?q=c%2B%2B+tips&x=a%20b","tokens":["scheme https://","host example.com","sep /","seg search","qmark ?","key q","eq =","val c%2B%2B+tips","amp &","key x","eq =","val a%20b"]}
+{"note":"bare flag and empty value","url":"https://example.com/?debug&empty=","tokens":["scheme https://","host example.com","sep /","qmark ?","key debug","amp &","key empty","eq =","val "]}
+{"note":"duplicate keys keep their order","url":"https://example.com/?tag=a&tag=b&tag=c","tokens":["scheme https://","host example.com","sep /","qmark ?","key tag","eq =","val a","amp &","key tag","eq =","val b","amp &","key tag","eq =","val c"]}
+{"note":"malformed escape falls back to raw","url":"https://example.com/files/report%zz.pdf?q=%zz","tokens":["scheme https://","host example.com","sep /","seg files","sep /","seg report%zz.pdf","qmark ?","key q","eq =","val %zz"]}
+{"note":"@ and : stay readable in a segment","url":"https://example.com/u/me@corp.com/a:b","tokens":["scheme https://","host example.com","sep /","seg u","sep /","seg me@corp.com","sep /","seg a:b"]}
+{"note":"commas and semicolons survive","url":"https://example.com/a;b,c?tags=a,b;c","tokens":["scheme https://","host example.com","sep /","seg a;b,c","qmark ?","key tags","eq =","val a,b;c"]}
+{"note":"nested URL in a value","url":"https://example.com/go?redirect=https://x.io/cb?a=1","tokens":["scheme https://","host example.com","sep /","seg go","qmark ?","key redirect","eq =","val https://x.io/cb?a=1"]}
+{"note":"encoded nested URL","url":"https://example.com/go?next=https%3A%2F%2Fapp.example%2Fdash%3Ftab%3D1%26r%3D90d","tokens":["scheme https://","host example.com","sep /","seg go","qmark ?","key next","eq =","val https%3A%2F%2Fapp.example%2Fdash%3Ftab%3D1%26r%3D90d"]}
+{"note":"port and user info","url":"https://user:pw@example.com:8443/p?x=1","tokens":["scheme https://","userinfo user:pw@","host example.com","port :8443","sep /","seg p","qmark ?","key x","eq =","val 1"]}
+{"note":"IPv6 host","url":"http://[::1]:8080/p?x=1","tokens":["scheme http://","host [::1]","port :8080","sep /","seg p","qmark ?","key x","eq =","val 1"]}
+{"note":"localhost with port","url":"http://localhost:3000/api/v1/users/42","tokens":["scheme http://","host localhost","port :3000","sep /","seg api","sep /","seg v1","sep /","seg users","sep /","seg 42"]}
+{"note":"upper-case scheme and host are normalised","url":"HTTPS://EXAMPLE.COM/A?B=C","tokens":["scheme https://","host example.com","sep /","seg A","qmark ?","key B","eq =","val C"]}
+{"note":"IDN host is punycoded","url":"https://bücher.example/regal","tokens":["scheme https://","host xn--bcher-kva.example","sep /","seg regal"]}
+{"note":"default port is dropped","url":"https://example.com:443/a","tokens":["scheme https://","host example.com","sep /","seg a"]}
+{"note":"SPA hash route","url":"https://app.example/#/users/42?tab=profile&sort=asc","tokens":["scheme https://","host app.example","sep /","hashprefix #/","hashseg users","hashsep /","hashseg 42","hashqmark ?","hashkey tab","hasheq =","hashval profile","hashamp &","hashkey sort","hasheq =","hashval asc"]}
+{"note":"hashbang route","url":"https://app.example/#!/inbox/7","tokens":["scheme https://","host app.example","sep /","hashprefix #!/","hashseg inbox","hashsep /","hashseg 7"]}
+{"note":"hash route with trailing slash","url":"https://app.example/#/settings/","tokens":["scheme https://","host app.example","sep /","hashprefix #/","hashseg settings","hashsep /"]}
+{"note":"plain fragment is not a route","url":"https://example.com/page#section-2","tokens":["scheme https://","host example.com","sep /","seg page","hash #section-2"]}
+{"note":"bare ? survives","url":"https://example.com/a?","tokens":["scheme https://","host example.com","sep /","seg a","qmark ?"]}
+{"note":"bare # survives","url":"https://example.com/a#","tokens":["scheme https://","host example.com","sep /","seg a","hash #"]}
+{"note":"bare ? in a hash route survives","url":"https://app.example/#/users?","tokens":["scheme https://","host app.example","sep /","hashprefix #/","hashseg users","hashqmark ?"]}
+{"note":"empty query chunks are dropped by design","url":"https://example.com/?a=1&&b=2&","built":"https://example.com/?a=1&b=2","tokens":["scheme https://","host example.com","sep /","qmark ?","key a","eq =","val 1","amp &","key b","eq =","val 2"]}
+{"note":"file URL","url":"file:///tmp/a%20b.html","tokens":["scheme file://","host ","sep /","seg tmp","sep /","seg a%20b.html"]}
+{"note":"opaque path: about:","url":"about:config","tokens":["scheme about:","seg config"]}
+{"note":"opaque path: about:blank","url":"about:blank","tokens":["scheme about:","seg blank"]}
+{"note":"opaque path: data:","url":"data:text/html,<b>hi</b>","tokens":["scheme data:","seg text/html,<b>hi</b>"]}
+{"note":"opaque path: mailto:","url":"mailto:a@b.example?subject=hi","tokens":["scheme mailto:","seg a@b.example","qmark ?","key subject","eq =","val hi"]}
+{"note":"opaque path: view-source:","url":"view-source:https://example.com/a?b=1","tokens":["scheme view-source:","seg https://example.com/a","qmark ?","key b","eq =","val 1"]}
+{"note":"opaque path: javascript:","url":"javascript:void(0)","tokens":["scheme javascript:","seg void(0)"]}
+{"note":"browser page","url":"chrome://settings/privacy","tokens":["scheme chrome://","host settings","sep /","seg privacy"]}
+{"note":"extension page","url":"moz-extension://5ca1be15-0000-4000-8000-00000000e2e0/popup.html?tabId=3","tokens":["scheme moz-extension://","host 5ca1be15-0000-4000-8000-00000000e2e0","sep /","seg popup.html","qmark ?","key tabId","eq =","val 3"]}
+{"note":"JWT in a value","url":"https://example.com/cb?id_token=eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig","tokens":["scheme https://","host example.com","sep /","seg cb","qmark ?","key id_token","eq =","val eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig"]}
+{"note":"ISO datetime value","url":"https://example.com/?from=2026-01-15T10:30:00Z&to=2026-01-16","tokens":["scheme https://","host example.com","sep /","qmark ?","key from","eq =","val 2026-01-15T10:30:00Z","amp &","key to","eq =","val 2026-01-16"]}
+{"note":"unicode in path and query","url":"https://example.com/caf%C3%A9?q=%E2%9C%93","tokens":["scheme https://","host example.com","sep /","seg caf%C3%A9","qmark ?","key q","eq =","val %E2%9C%93"]}
+{"note":"long analytics URL","url":"https://analytics.example.co.uk:8443/v2/reports/2026/q3/campaign%20roll-up/export?state=eyJ1c2VyIjoiYSJ9&filters=country%3Ade%2Ces%7Cdevice%3Amobile&from=2026-07-01&utm_source=newsletter&debug#panel-spend","tokens":["scheme https://","host analytics.example.co.uk","port :8443","sep /","seg v2","sep /","seg reports","sep /","seg 2026","sep /","seg q3","sep /","seg campaign%20roll-up","sep /","seg export","qmark ?","key state","eq =","val eyJ1c2VyIjoiYSJ9","amp &","key filters","eq =","val country%3Ade%2Ces%7Cdevice%3Amobile","amp &","key from","eq =","val 2026-07-01","amp &","key utm_source","eq =","val newsletter","amp &","key debug","hash #panel-spend"]}

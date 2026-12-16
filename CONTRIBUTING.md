@@ -22,7 +22,8 @@ Edge or Firefox.
 ```sh
 pnpm typecheck   # tsc --noEmit, strict
 pnpm lint        # Biome
-pnpm test        # unit tests (Vitest)
+pnpm test        # unit, corpus and property tests (Vitest)
+pnpm test:coverage   # the same, with a coverage report for src/core
 pnpm test:e2e    # end-to-end tests (Playwright, Chromium)
 pnpm test:e2e:firefox   # smoke specs in Firefox (WebdriverIO, needs Firefox 138+)
 pnpm zip && pnpm zip:firefox

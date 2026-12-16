@@ -24,13 +24,17 @@
     "dev:demo": "vite --config demo/vite.config.ts --open /demo/",
     "media": "pnpm build:demo && node tools/media.ts",
     "icons": "node tools/make-icons.ts",
-    "test:e2e:firefox": "VITE_E2E=1 wxt build -b firefox && playwright test --project=firefox"
+    "test:e2e:firefox": "VITE_E2E=1 wxt build -b firefox && playwright test --project=firefox",
+    "test:golden": "UPDATE_GOLDEN=1 vitest run tests/unit/corpus.test.ts",
+    "test:coverage": "vitest run --coverage"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
     "@playwright/test": "^1.66.0",
     "@types/chrome": "^0.3.10",
     "@types/node": "^26.6.12",
+    "@vitest/coverage-v8": "5.1.2",
+    "fast-check": "^4.11.0",
     "typescript": "^7.0.2",
     "vite": "8.4.4",
     "vitest": "^5.1.2",
