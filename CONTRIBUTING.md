@@ -93,6 +93,10 @@ Use [Conventional Commits](https://www.conventionalcommits.org/):
 Common types are `feat`, `fix`, `docs`, `test`, `refactor`, `build`, `ci` and
 `chore`. Keep each commit to one logical change.
 
+Pull requests are squash-merged, and the pull request title becomes the
+commit on `main` and the changelog entry. Give the title the same
+`type(scope): summary` form.
+
 ## Pull requests
 
 1. Open an issue first for anything larger than a small fix, so the approach

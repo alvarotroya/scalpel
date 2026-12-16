@@ -11,4 +11,4 @@
 - [ ] `pnpm typecheck`, `pnpm lint`, `pnpm test` and `pnpm test:e2e` pass
 - [ ] Changes to the URL model come with a case in `tests/unit/url-model.test.ts`
 - [ ] Behaviour changes come with a change in `tests/e2e/`
-- [ ] Commit messages follow Conventional Commits (they become the changelog)
+- [ ] The PR title follows Conventional Commits (it becomes the squashed commit and the changelog entry)
