@@ -20,12 +20,20 @@ export interface Gap {
   debounceMs: number;
 }
 
+/** A popup size the user dragged to, in CSS pixels. */
+export interface PopupSize {
+  width: number;
+  height: number;
+}
+
 export interface Settings {
   theme: string;
   iconStyle: IconStyle;
   customCss: string;
   clicks: Clicks;
   gap: Gap;
+  /** Null: the default (800 wide, as tall as the content). */
+  popupSize: PopupSize | null;
 }
 
 /** The ways copy and edit are reached in the bar: off (row buttons only),
@@ -43,7 +51,14 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = Object.freeze({
   customCss: '',
   clicks: Object.freeze({ single: 'copy', double: 'edit', triple: 'edit-full-url' }),
   gap: Object.freeze({ size: 8, debounceMs: 280 }),
+  popupSize: null,
 });
+
+/** Bounds for a resized popup. Chromium caps an action popup at 800 x 600. */
+export const POPUP_WIDTH_MIN = 480;
+export const POPUP_WIDTH_MAX = 800;
+export const POPUP_HEIGHT_MIN = 280;
+export const POPUP_HEIGHT_MAX = 600;
 
 /** Bounds for the hover-plus spacer between rows. `size` is the idle height
  *  in pixels - the taller it is, the easier to hit on the way past a row.
@@ -100,5 +115,19 @@ export function normalizeSettings(raw: unknown): Settings {
     size: clamp(rawGap.size, GAP_SIZE_MIN, GAP_SIZE_MAX, defGap.size),
     debounceMs: clamp(rawGap.debounceMs, GAP_DEBOUNCE_MIN, GAP_DEBOUNCE_MAX, defGap.debounceMs),
   };
-  return { theme, iconStyle, customCss, clicks, gap };
+  return { theme, iconStyle, customCss, clicks, gap, popupSize: normalizePopupSize(fields.popupSize) };
+}
+
+const clampInt = (v: unknown, lo: number, hi: number): number | null => {
+  const n = Number(v);
+  return Number.isFinite(n) ? Math.min(hi, Math.max(lo, Math.round(n))) : null;
+};
+
+/** A size within the popup bounds, or null when the value is not a size. */
+export function normalizePopupSize(raw: unknown): PopupSize | null {
+  const fields = fieldsOf(raw);
+  if (!fields) return null;
+  const width = clampInt(fields.width, POPUP_WIDTH_MIN, POPUP_WIDTH_MAX);
+  const height = clampInt(fields.height, POPUP_HEIGHT_MIN, POPUP_HEIGHT_MAX);
+  return width === null || height === null ? null : { width, height };
 }

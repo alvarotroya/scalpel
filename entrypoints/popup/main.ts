@@ -6,6 +6,7 @@ import { DEFAULT_SETTINGS } from '../../src/core/settings';
 import { isRestrictedUrl, schemeOf } from '../../src/core/restricted';
 import { parseUrl } from '../../src/core/url-model';
 import { icon } from '../../src/ui/icons';
+import { applyPopupSize, bindResizeGrip } from './resize';
 import { tokenizeModel } from '../../src/core/url-tokens';
 import { loadSettings, onSettingsChanged } from '../../src/browser/storage';
 import { navigateTab, openOptionsPage, withTargetTab } from '../../src/browser/tabs';
@@ -220,8 +221,10 @@ function start(): void {
   settingsButton?.addEventListener('click', () => {
     if (openOptionsPage()) window.close();
   });
+  bindResizeGrip(app, byId('resize-grip'));
   loadSettings(chrome).then((loaded) => {
     app.state.settings = loaded;
+    applyPopupSize(loaded.popupSize);
     applyLook(loaded);
     loadCurrentTab(app);
   });
@@ -229,6 +232,7 @@ function start(): void {
   onSettingsChanged(chrome, (next) => {
     app.state.settings = next;
     applyLook(next);
+    applyPopupSize(next.popupSize);
     // Re-rendering would drop an open edit box; the next render picks the settings up.
     if (app.state.tok.tokens.length && !app.state.editing) app.render();
   });

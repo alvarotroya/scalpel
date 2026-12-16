@@ -118,14 +118,19 @@ function openPopup(): void {
   frame.addEventListener(
     'load',
     () => {
-      const app = frame.contentDocument?.getElementById('app');
-      if (!app) return;
-      // A browser sizes a popup to its content, up to 600 px tall.
-      const fitHeight = () => {
-        frame.style.height = `${Math.min(600, app.offsetHeight)}px`;
+      const doc = frame.contentDocument;
+      const app = doc?.getElementById('app');
+      if (!doc || !app) return;
+      // A browser sizes a popup to its document, up to 800 x 600; the resize
+      // grip sets the document's size (html.sized).
+      const fit = () => {
+        frame.style.height = `${Math.min(600, doc.body.offsetHeight)}px`;
+        frame.style.width = doc.documentElement.classList.contains('sized') ? `${doc.body.offsetWidth}px` : '';
       };
-      new ResizeObserver(fitHeight).observe(app);
-      fitHeight();
+      const observer = new ResizeObserver(fit);
+      observer.observe(app);
+      observer.observe(doc.body);
+      fit();
     },
     { once: true },
   );

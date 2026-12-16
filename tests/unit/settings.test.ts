@@ -27,7 +27,7 @@ const DEFAULT_GAP = { size: 8, debounceMs: 280 };
 test('normalizeSettings keeps a valid theme, icon style, and custom CSS', () => {
   assert.deepEqual(
     normalizeSettings({ theme: 'midnight', iconStyle: 'hover', customCss: '/* hi */' }),
-    { theme: 'midnight', iconStyle: 'hover', customCss: '/* hi */', clicks: DEFAULT_CLICKS, gap: DEFAULT_GAP },
+    { theme: 'midnight', iconStyle: 'hover', customCss: '/* hi */', clicks: DEFAULT_CLICKS, gap: DEFAULT_GAP, popupSize: null },
   );
 });
 
@@ -48,7 +48,7 @@ test('normalizeSettings drops unknown fields such as a legacy groups list', () =
   const stored = { theme: 'paper', iconStyle: 'hover', groups: [['a.com', 'b.com']], extra: 42 };
   assert.deepEqual(
     normalizeSettings(stored),
-    { theme: 'paper', iconStyle: 'hover', customCss: '', clicks: DEFAULT_CLICKS, gap: DEFAULT_GAP },
+    { theme: 'paper', iconStyle: 'hover', customCss: '', clicks: DEFAULT_CLICKS, gap: DEFAULT_GAP, popupSize: null },
   );
 });
 
@@ -88,10 +88,18 @@ test('normalizeSettings truncates an oversized customCss at the cap', () => {
   assert.equal(clean.customCss.length, CUSTOM_CSS_MAX);
 });
 
+test('a popup size is clamped to the popup bounds; anything else is the default', () => {
+  assert.deepEqual(normalizeSettings({ popupSize: { width: 640.4, height: 420 } }).popupSize, { width: 640, height: 420 });
+  assert.deepEqual(normalizeSettings({ popupSize: { width: 100, height: 9999 } }).popupSize, { width: 480, height: 600 });
+  assert.equal(normalizeSettings({ popupSize: { width: 'wide', height: 400 } }).popupSize, null);
+  assert.equal(normalizeSettings({ popupSize: 'big' }).popupSize, null);
+  assert.equal(normalizeSettings({}).popupSize, null);
+});
+
 test('the defaults have no tray and are frozen', () => {
   assert.deepEqual(DEFAULT_SETTINGS, {
     theme: 'graphite', iconStyle: 'off', customCss: '',
-    clicks: DEFAULT_CLICKS, gap: DEFAULT_GAP,
+    clicks: DEFAULT_CLICKS, gap: DEFAULT_GAP, popupSize: null,
   });
   assert.ok(Object.isFrozen(DEFAULT_SETTINGS));
   assert.ok(Object.isFrozen(DEFAULT_SETTINGS.clicks));
@@ -137,6 +145,7 @@ const PICKED: Settings = {
   theme: 'tokyonight', iconStyle: 'hover', customCss: ':root { --mauve: hotpink; }',
   clicks: { single: 'copy', double: 'edit', triple: 'edit-full-url' },
   gap: DEFAULT_GAP,
+  popupSize: { width: 640, height: 420 },
 };
 
 test('settings round trip through sync', async () => {
@@ -194,7 +203,7 @@ test('loading with nothing stored, or no storage at all, gives the defaults', as
 test('saving cleans what it is given; legacy keys are dropped', async () => {
   const { chrome, stores } = fakeChrome();
   await saveSettings(chrome, { theme: 'midnight', iconStyle: 'menu', customCss: '', groups: [['a', 'b']], extra: true } as unknown as Settings);
-  assert.deepEqual(stores.sync[STORAGE_KEY], { theme: 'midnight', iconStyle: 'menu', customCss: '', clicks: DEFAULT_CLICKS, gap: DEFAULT_GAP });
+  assert.deepEqual(stores.sync[STORAGE_KEY], { theme: 'midnight', iconStyle: 'menu', customCss: '', clicks: DEFAULT_CLICKS, gap: DEFAULT_GAP, popupSize: null });
 });
 
 test('saving with no storage rejects', async () => {

@@ -171,6 +171,14 @@ on a tab with no readable URL Chromium would otherwise size the popup to the
 longest word. Narrower viewports (Firefox for Android, the demo on a phone) are
 handled by the media queries at the end of `src/ui/styles.css`.
 
+Browsers do not let the user drag an action popup's edge, so the grip in the
+bottom-right corner (`entrypoints/popup/resize.ts`) sets `--popup-w` /
+`--popup-h` on `<html>` and the browser sizes the popup to the document. The
+size is saved as `settings.popupSize` (clamped to 480-800 x 280-600; null is
+the default) and a double-click resets it. A resized popup carries
+`html.sized`, which the narrow-viewport rules skip, so a 480px desktop popup
+keeps the desktop layout; the grip is hidden on coarse pointers.
+
 ## Live demo
 
 `demo/` is the GitHub Pages site (`.github/workflows/pages.yml`, on every push

@@ -214,7 +214,7 @@ Each click count can be set to Copy, Edit, Edit full URL or Do nothing.
 <details>
 <summary><strong>Settings</strong></summary>
 
-Right-click the toolbar icon and choose **Options**, or click ⚙ in the popup.
+Right-click the toolbar icon and choose **Options**, or click the gear button in the popup.
 Every control saves when it changes.
 
 | Setting | Values | Default |
@@ -225,6 +225,7 @@ Every control saves when it changes.
 | Spacer height | 4–24 px | 8 px |
 | Reveal delay | 0–1000 ms before *Insert here* appears | 280 ms |
 | Custom CSS | up to 6000 characters, applied after the theme | empty |
+| Popup size | drag the grip in the popup's bottom-right corner, 480–800 × 280–600 px; double-click it to reset | 800 wide, as tall as the URL needs |
 
 Settings are kept in the browser's synced extension storage, or on the device
 when sync is not available.

@@ -19,15 +19,17 @@ html, body { height: auto; }
    via positionTray's flip-above logic; the date popover grows the popup
    when it has to (its flip-above tries above first, so it usually does
    not). */
-html { width: 800px; }
+html { width: var(--popup-w, 800px); }
 
 body {
   font-family: var(--ui-font);
   font-size: 16px;
   background: var(--base);
   color: var(--text);
-  width: 800px;
-  min-width: 800px;
+  /* --popup-w / --popup-h: the size dragged with the resize grip (resize.ts). */
+  width: var(--popup-w, 800px);
+  min-width: var(--popup-w, 800px);
+  height: var(--popup-h, auto);
   max-width: 100%;
   /* Chromium caps a popup at 600px tall and Firefox for Android shows it full
      screen: a long URL's rows must scroll. */
@@ -861,14 +863,34 @@ input.type-over {
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--surface1); border-radius: 3px; }
 
-/* --- Narrow viewports: keep 44px tap targets on a touch screen --- */
+/* --- Resize grip, bottom-right corner (entrypoints/popup/resize.ts) --- */
+.resize-grip {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  width: 16px;
+  height: 16px;
+  cursor: nwse-resize;
+  touch-action: none;
+  z-index: 30;
+  opacity: 0.55;
+  background:
+    linear-gradient(135deg, transparent 0 55%, var(--surface2) 55% 62%, transparent 62% 72%,
+      var(--surface2) 72% 79%, transparent 79%);
+}
+.resize-grip:hover { opacity: 1; }
+/* A touch screen shows the popup full screen (Firefox for Android): nothing to resize. */
+@media (pointer: coarse) { .resize-grip { display: none; } }
+
+/* --- Narrow viewports: keep 44px tap targets on a touch screen ---
+   Not for a popup the user resized below 600px on a desktop (html.sized). */
 @media (max-width: 599px) {
-  html { width: auto; }
-  body { width: auto; min-width: 0; }
-  #app { padding: 12px 12px 100px; }
-  #url-line { font-size: 17px; line-height: 1.6; padding: 12px 14px; }
-  .pt-btn { min-width: 44px; min-height: 44px; font-size: 17px; padding: 8px 10px; }
-  .pt-menu-item { padding: 14px 16px; font-size: 16px; }
+  :root:not(.sized) { width: auto; }
+  :root:not(.sized) body { width: auto; min-width: 0; }
+  :root:not(.sized) #app { padding: 12px 12px 100px; }
+  :root:not(.sized) #url-line { font-size: 17px; line-height: 1.6; padding: 12px 14px; }
+  :root:not(.sized) .pt-btn { min-width: 44px; min-height: 44px; font-size: 17px; padding: 8px 10px; }
+  :root:not(.sized) .pt-menu-item { padding: 14px 16px; font-size: 16px; }
 }
 
 /* ===== Options page =====
