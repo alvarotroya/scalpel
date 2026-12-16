@@ -29,7 +29,10 @@ body {
   width: 800px;
   min-width: 800px;
   max-width: 100%;
-  overflow: hidden;
+  /* Chromium caps a popup at 600px tall and Firefox for Android shows it full
+     screen: a long URL's rows must scroll. */
+  overflow-x: hidden;
+  overflow-y: auto;
   -webkit-font-smoothing: antialiased;
 }
 

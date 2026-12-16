@@ -73,3 +73,15 @@ test.describe('reorder by drag', () => {
     await expect(target).toHaveURL(`${site}/?b=2&c=3&a=1`);
   });
 });
+
+test('the rows of a long URL scroll in a popup at its maximum height', async ({ openPopup, site }) => {
+  const query = Array.from({ length: 14 }, (_, i) => `p${i}=${i}`).join('&');
+  const { popup } = await openPopup(`${site}/a/b/c?${query}`);
+  // Chromium's largest popup.
+  await popup.setViewportSize({ width: 800, height: 600 });
+  const last = row(popup, 'row-param', '13');
+  await expect(last).not.toBeInViewport();
+  await popup.mouse.move(400, 300);
+  await popup.mouse.wheel(0, 3000);
+  await expect(last).toBeInViewport();
+});
