@@ -59,20 +59,8 @@ body {
   text-transform: uppercase;
   color: var(--muted);
 }
-.pop-head .head-btn {
-  margin-left: auto;
-  background: transparent;
-  border: none;
-  color: var(--muted);
-  font-size: 15px;
-  cursor: pointer;
-  padding: 6px 9px;
-  border-radius: 8px;
-  line-height: 1;
-  transition: background 0.1s, color 0.1s;
-}
-.pop-head .head-btn:hover { background: var(--surface0); color: var(--text); }
-.pop-head .head-btn svg { width: 16px; height: 16px; display: block; }
+/* The settings button is a .row-btn like the bar's Copy and Edit; it only sits at the right. */
+.pop-head .head-btn { margin-left: auto; }
 
 /* --- Inline notice: thin line above the bar, e.g. "chrome:// - read-only" --- */
 .notice {
