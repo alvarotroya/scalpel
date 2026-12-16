@@ -30,7 +30,9 @@ export function encodeSegment(text: string): string {
 }
 
 export function encodeQueryPart(text: string): string {
-  return encodeWith(QUERY_KEEP, text);
+  // The URL parser escapes `'` in an http(s) query; left bare, the tab would
+  // end up at a different URL than the one built.
+  return encodeWith(QUERY_KEEP, text).replace(/'/g, '%27');
 }
 
 // --- Decoding ---
