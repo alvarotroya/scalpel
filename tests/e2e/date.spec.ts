@@ -1,6 +1,13 @@
+import type { Page } from '@playwright/test';
 import { expect, row, test } from './fixtures';
 
-const isoDay = (d: Date) => d.toISOString().slice(0, 10);
+/** Tomorrow's local date in the popup, as YYYY-MM-DD. */
+const localTomorrow = (popup: Page) =>
+  popup.evaluate(() => {
+    const d = new Date();
+    d.setDate(d.getDate() + 1);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  });
 
 test('a date value gets a calendar button that opens the picker', async ({ openPopup, site }) => {
   const { popup } = await openPopup(`${site}/?from=2026-01-15`);
@@ -35,10 +42,9 @@ test('clicking a day in the calendar navigates', async ({ openPopup, site }) => 
 test('a quick range sets the date relative to today', async ({ openPopup, site }) => {
   const { popup, target } = await openPopup(`${site}/?from=2026-01-15`);
   await row(popup, 'row-param', '2026-01-15').getByRole('button', { name: 'Pick a date' }).click();
-  const tomorrow = new Date();
-  tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
+  const tomorrow = await localTomorrow(popup);
   await popup.getByTestId('date-popover').getByRole('button', { name: 'Tomorrow' }).click();
-  await expect(target).toHaveURL(`${site}/?from=${isoDay(tomorrow)}`);
+  await expect(target).toHaveURL(`${site}/?from=${tomorrow}`);
 });
 
 test('a datetime keeps its timezone suffix when the time changes', async ({ openPopup, site }) => {
@@ -58,5 +64,17 @@ test('Escape closes the picker without navigating', async ({ openPopup, site }) 
   await row(popup, 'row-param', '2026-01-15').getByRole('button', { name: 'Pick a date' }).click();
   await popup.getByRole('textbox', { name: 'Edit value of from' }).press('Escape');
   await expect(popup.getByTestId('date-popover')).toHaveCount(0);
+  await expect(target).toHaveURL(url);
+});
+
+test('Escape in a picker field closes the picker without navigating', async ({ openPopup, site }) => {
+  const url = `${site}/?from=2026-01-15`;
+  const { popup, target } = await openPopup(url);
+  await row(popup, 'row-param', '2026-01-15').getByRole('button', { name: 'Pick a date' }).click();
+  const field = popup.getByTestId('date-popover').getByRole('textbox', { name: 'Date' });
+  await field.click();
+  await field.press('Escape');
+  await expect(popup.getByTestId('date-popover')).toHaveCount(0);
+  await expect(popup.getByRole('textbox', { name: /^Edit / })).toHaveCount(0);
   await expect(target).toHaveURL(url);
 });
