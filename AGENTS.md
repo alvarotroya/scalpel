@@ -111,7 +111,7 @@ the tab, and the next render reads the fresh URL back.
 
 ## Settings
 
-`src/core/settings.ts` normalises theme, icon style (`off`, `hover` or `menu`; `menu` is the
+`src/core/settings.ts` normalises theme, icon style (`off`, `hover` or `menu`; `off` is the
 default), click actions, gap (spacer) settings and custom CSS;
 `src/browser/storage.ts` keeps them in `chrome.storage.sync`, with a
 `storage.local` fallback. The storage object is

@@ -182,7 +182,7 @@ changed; see [Reference](#reference).
 | Action | Where | What it does |
 | --- | --- | --- |
 | Copy | every part | Copies the part as it is in the URL, escapes kept. |
-| Copy decoded | part menu, when the value decodes | Copies the decoded value: percent, base64, JSON, JWT or nested URL. |
+| Copy decoded | row button and part menu, when the part decodes | Copies the decoded value: percent, base64, JSON, JWT or nested URL. |
 | Copy URL until here | path, query and fragment parts | Copies the URL up to the end of this part. |
 | Edit | every part except scheme, port and user info | Replaces the part with an input; <kbd>Enter</kbd> navigates, <kbd>Escape</kbd> cancels. |
 | Trim URL after here | path, query and fragment parts | Navigates to the URL up to the end of this part. |
@@ -220,7 +220,7 @@ Every control saves when it changes.
 | Setting | Values | Default |
 | --- | --- | --- |
 | Theme | System or one of nine themes | Graphite |
-| Hover tray | Menu (labelled list), Icons, Off | Menu |
+| Hover tray | Off, Menu (labelled list), Icons | Off |
 | Click actions | Copy, Edit, Edit full URL or Do nothing, per click count | Copy / Edit / Edit full URL |
 | Spacer height | 4–24 px | 8 px |
 | Reveal delay | 0–1000 ms before *Insert here* appears | 280 ms |

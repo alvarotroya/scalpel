@@ -109,6 +109,14 @@ export function row(popup: Page, kind: string, text: string): Locator {
   return rows(popup, kind).filter({ has: popup.getByRole('button', { name: new RegExp(`: ${escapeRe(text)}$`) }) });
 }
 
+/** Sets the tray style the way the options page would; an open popup picks it up. */
+export async function setTrayStyle(page: Page, iconStyle: 'off' | 'hover' | 'menu'): Promise<void> {
+  await page.evaluate(async (style) => {
+    const { settings } = await chrome.storage.sync.get('settings');
+    await chrome.storage.sync.set({ settings: { ...(settings as object | undefined), iconStyle: style } });
+  }, iconStyle);
+}
+
 export async function clipboard(page: Page): Promise<string> {
   return page.evaluate(() => navigator.clipboard.readText());
 }

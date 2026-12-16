@@ -39,7 +39,7 @@ export const CLICK_ACTIONS: readonly ClickAction[] = Object.freeze(['copy', 'edi
 
 export const DEFAULT_SETTINGS: Readonly<Settings> = Object.freeze({
   theme: 'graphite',
-  iconStyle: 'menu',
+  iconStyle: 'off',
   customCss: '',
   clicks: Object.freeze({ single: 'copy', double: 'edit', triple: 'edit-full-url' }),
   gap: Object.freeze({ size: 8, debounceMs: 280 }),

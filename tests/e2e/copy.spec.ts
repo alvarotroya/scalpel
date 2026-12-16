@@ -1,4 +1,4 @@
-import { clearClipboard, clipboard, expect, row, test, urlBar } from './fixtures';
+import { clearClipboard, clipboard, expect, setTrayStyle, row, test, urlBar } from './fixtures';
 
 test('Copy URL copies the whole URL with its escapes kept', async ({ openPopup, site }) => {
   const url = `${site}/a%20b/c?q=x%2By&debug#top`;
@@ -41,6 +41,7 @@ test('the host row has no Copy URL until here', async ({ openPopup, site }) => {
 
 test('the tray menu copies the hovered part', async ({ openPopup, site }) => {
   const { popup } = await openPopup(`${site}/api/v2`);
+  await setTrayStyle(popup, 'menu');
   await clearClipboard(popup);
   await urlBar(popup).getByRole('button', { name: 'path segment 1: api' }).hover();
   const tray = popup.getByTestId('part-tray');

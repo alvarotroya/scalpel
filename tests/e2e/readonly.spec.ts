@@ -1,4 +1,4 @@
-import { clearClipboard, clipboard, expect, test, urlBar } from './fixtures';
+import { clearClipboard, clipboard, expect, setTrayStyle, test, urlBar } from './fixtures';
 
 test('a chrome:// page is read-only but copyable', async ({ openPopup }) => {
   const { popup } = await openPopup('chrome://version/');
@@ -20,6 +20,7 @@ test('editing a part on a read-only page is refused', async ({ openPopup }) => {
 
 test('a hovered part on a read-only page offers only Copy', async ({ openPopup }) => {
   const { popup } = await openPopup('chrome://version/');
+  await setTrayStyle(popup, 'menu');
   await urlBar(popup).getByRole('button', { name: /^host: / }).hover();
   const tray = popup.getByTestId('part-tray');
   await expect(tray).toHaveAttribute('role', 'toolbar');

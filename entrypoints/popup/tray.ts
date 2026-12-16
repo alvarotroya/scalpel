@@ -103,12 +103,11 @@ export function createTray(getApp: () => App): Tray {
       });
       tray.append(b);
     };
-    const item = (label: string, hint: string, run: () => void, extra?: string) => {
+    const item = (label: string, run: () => void, extra?: string) => {
       const b = el('button', `pt-menu-item${extra ? ` ${extra}` : ''}`);
       b.type = 'button';
       b.setAttribute('role', 'menuitem');
       b.append(el('span', 'lb', label));
-      if (hint) b.append(el('span', 'hi', hint));
       b.addEventListener('click', (e) => {
         e.stopPropagation();
         hide();
@@ -128,12 +127,12 @@ export function createTray(getApp: () => App): Tray {
       btn('copy', 'Copy', () => copyPart(app, t, 'raw'));
       if (canCopyUntil) btn('copyUntil', 'Copy URL until here', () => copyUntilHere(app, t));
     } else if (asMenu) {
-      item('Copy', '', () => copyPart(app, t, 'raw'));
-      if (plainOf(t) !== t.raw) item('Copy decoded', '', () => copyPart(app, t, 'decoded'));
-      if (canCopyUntil) item('Copy URL until here', '', () => copyUntilHere(app, t));
-      item('Edit', 'dbl-click', edit);
-      if (canCopyUntil) item('Trim URL after here', '', () => trimAfter(app, t), 'danger');
-      if (DELETABLE.has(t.role)) item('Delete', '', () => deletePart(app, t), 'danger');
+      item('Copy', () => copyPart(app, t, 'raw'));
+      if (plainOf(t) !== t.raw) item('Copy decoded', () => copyPart(app, t, 'decoded'));
+      if (canCopyUntil) item('Copy URL until here', () => copyUntilHere(app, t));
+      item('Edit', edit);
+      if (canCopyUntil) item('Trim URL after here', () => trimAfter(app, t), 'danger');
+      if (DELETABLE.has(t.role)) item('Delete', () => deletePart(app, t), 'danger');
     } else {
       btn('copy', 'Copy', () => copyPart(app, t, 'raw'));
       if (canCopyUntil) btn('copyUntil', 'Copy URL until here', () => copyUntilHere(app, t));

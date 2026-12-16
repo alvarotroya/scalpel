@@ -38,8 +38,29 @@ test('the Icons tray style shows a toolbar instead of a menu', async ({ openOpti
   await expect(tray.getByRole('button', { name: 'Delete' })).toBeVisible();
 });
 
-test('the Off tray style shows no tray', async ({ openOptions, openPopup, site }) => {
+test('by default hovering a part shows no tray', async ({ openPopup, site }) => {
+  const { popup } = await openPopup(`${site}/a/b`);
+  await urlBar(popup).getByRole('button', { name: 'path segment 1: a' }).hover();
+  await popup.waitForTimeout(300);
+  await expect(popup.getByTestId('part-tray')).toHaveCount(0);
+});
+
+test('the Menu tray style shows a labelled menu', async ({ openOptions, openPopup, site }) => {
   const options = await openOptions();
+  await options.getByRole('radio', { name: /^Menu/ }).check();
+  await expect(options.getByTestId('save-status')).toHaveText('Saved.');
+
+  const { popup } = await openPopup(`${site}/a/b`);
+  await urlBar(popup).getByRole('button', { name: 'path segment 1: a' }).hover();
+  const tray = popup.getByTestId('part-tray');
+  await expect(tray).toHaveAttribute('role', 'menu');
+  await expect(tray.getByRole('menuitem', { name: 'Edit' })).toHaveText('Edit');
+});
+
+test('switching the tray back to Off hides it', async ({ openOptions, openPopup, site }) => {
+  const options = await openOptions();
+  await options.getByRole('radio', { name: /^Menu/ }).check();
+  await expect(options.getByTestId('save-status')).toHaveText('Saved.');
   await options.getByRole('radio', { name: /^Off/ }).check();
   await expect(options.getByTestId('save-status')).toHaveText('Saved.');
 

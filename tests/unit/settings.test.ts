@@ -88,9 +88,9 @@ test('normalizeSettings truncates an oversized customCss at the cap', () => {
   assert.equal(clean.customCss.length, CUSTOM_CSS_MAX);
 });
 
-test('the defaults have menu as the tray style and are frozen', () => {
+test('the defaults have no tray and are frozen', () => {
   assert.deepEqual(DEFAULT_SETTINGS, {
-    theme: 'graphite', iconStyle: 'menu', customCss: '',
+    theme: 'graphite', iconStyle: 'off', customCss: '',
     clicks: DEFAULT_CLICKS, gap: DEFAULT_GAP,
   });
   assert.ok(Object.isFrozen(DEFAULT_SETTINGS));

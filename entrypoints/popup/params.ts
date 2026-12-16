@@ -18,7 +18,7 @@ import {
   trimAfter,
 } from './actions';
 import { byId, el } from './dom';
-import { COPY_UNTIL_HERE, DELETABLE, accessibleName, isEditable } from './parts';
+import { COPY_UNTIL_HERE, DELETABLE, accessibleName, isEditable, plainOf } from './parts';
 import { type App, requireModel } from './state';
 
 type Section =
@@ -273,6 +273,7 @@ function rowActions(app: App, t: Token): HTMLDivElement {
   // Labels are generic ("Copy", not "Copy /v2"): the row shows which part
   // the buttons act on, and the part's own aria-label names it.
   btn('copy', 'Copy', () => copyPart(app, t, 'raw'));
+  if (plainOf(t) !== t.raw) btn('copyDecoded', 'Copy decoded', () => copyPart(app, t, 'decoded'));
   if (COPY_UNTIL_HERE.has(t.role)) btn('copyUntil', 'Copy URL until here', () => copyUntilHere(app, t));
   if (isEditable(t)) {
     btn('edit', 'Edit', () => {

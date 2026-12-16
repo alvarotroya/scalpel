@@ -401,7 +401,6 @@ body {
 }
 .pt-menu-item:hover, .pt-menu-item:focus { background: var(--surface0); outline: none; }
 .pt-menu-item .lb { flex: 1; }
-.pt-menu-item .hi { color: var(--surface2); font-size: 12px; font-family: var(--mono-font); }
 .pt-menu-item.danger .lb { color: color-mix(in oklab, var(--red) 65%, var(--text)); }
 .pt-menu-item.danger:hover, .pt-menu-item.danger:focus {
   background: color-mix(in oklab, var(--red) 18%, var(--surface0));
