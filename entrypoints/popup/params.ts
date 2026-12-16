@@ -95,6 +95,8 @@ export function renderParams(app: App): void {
 /**
  * The spacer between two rows. When the pointer dwells on it for the
  * configured delay it arms: a line widens and an "Insert here" pill appears.
+ * A click anywhere on the spacer inserts too; the pill stays the one
+ * focusable control, so the keyboard path and tab order are unchanged.
  * `role` scopes the gap to its section; `index` is the slot a new entry
  * lands in (between row index-1 and row index).
  */
@@ -120,8 +122,11 @@ function makeGap(app: App, role: Role, index: number): HTMLDivElement {
     clearTimeout(armTimer);
     gap.classList.remove('armed');
   });
-  pill.addEventListener('click', (e) => {
+  // The pill's click bubbles here too. A drag never ends in a click, and a
+  // drop lands on a row, so reordering cannot trigger an insert.
+  gap.addEventListener('click', (e) => {
     e.stopPropagation();
+    clearTimeout(armTimer);
     startInsert(app, role, index);
   });
   return gap;

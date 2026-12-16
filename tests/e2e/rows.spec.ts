@@ -52,6 +52,26 @@ test.describe('insert', () => {
   });
 });
 
+test.describe('insert by clicking the divider', () => {
+  // Near the left end of the spacer: the line, not the pill in its middle.
+  const onTheLine = { position: { x: 30, y: 4 } };
+
+  test('between two segments', async ({ openPopup, site }) => {
+    const { popup, target } = await openPopup(`${site}/a/c`);
+    const gap = popup.getByRole('list', { name: 'Parameters' }).getByTestId('insert-gap').first();
+    await gap.click(onTheLine);
+    await typeOver(popup, 'Edit path segment 2', 'b');
+    await expect(target).toHaveURL(`${site}/a/b/c`);
+  });
+
+  test('between two parameters', async ({ openPopup, site }) => {
+    const { popup, target } = await openPopup(`${site}/?a=1&c=3`);
+    await popup.getByTestId('insert-gap').click(onTheLine);
+    await typeOver(popup, 'Edit name of parameter 2', 'b');
+    await expect(target).toHaveURL(`${site}/?a=1&b=&c=3`);
+  });
+});
+
 test.describe('reorder by drag', () => {
   test('path segments', async ({ openPopup, site }) => {
     const { popup, target } = await openPopup(`${site}/a/b/c`);
