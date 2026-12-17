@@ -276,7 +276,10 @@ async function main(): Promise<void> {
   // React to a write from the popup or from another device.
   onSettingsChanged(chrome, (next) => {
     applyLook(next);
-    renderThemes(next.theme);
+    // Theme cards are static. Keep their DOM nodes so an update never drops keyboard focus.
+    for (const input of byId('themes').querySelectorAll<HTMLInputElement>('input[name="theme"]')) {
+      input.checked = input.value === next.theme;
+    }
     for (const input of iconStyleInputs()) input.checked = input.value === next.iconStyle;
     for (const key of CLICK_KEYS) {
       const sel = clickSelect(key);

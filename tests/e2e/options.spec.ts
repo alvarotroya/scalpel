@@ -26,6 +26,47 @@ test('a theme change reaches a popup that is already open', async ({ openOptions
   await expect.poll(() => themeOf(popup)).toBe('dracula');
 });
 
+test('arrowing through themes keeps focus after each storage write', async ({ openOptions }) => {
+  const options = await openOptions();
+  const graphite = options.getByTestId('theme-graphite');
+  await expect(graphite).toBeChecked();
+  await graphite.focus();
+
+  for (const id of ['midnight', 'catppuccin']) {
+    const change = await options.evaluateHandle((theme) => {
+      const observed = new Promise<void>((resolve) => {
+        const listener = (changes: Record<string, chrome.storage.StorageChange>) => {
+          const value = changes.settings?.newValue as { theme?: string } | undefined;
+          if (value?.theme !== theme) return;
+          chrome.storage.onChanged.removeListener(listener);
+          queueMicrotask(resolve);
+        };
+        chrome.storage.onChanged.addListener(listener);
+      });
+      return { observed };
+    }, id);
+    await options.keyboard.press('ArrowRight');
+    await change.evaluate(({ observed }) => observed);
+    await change.dispose();
+
+    const selected = options.getByTestId(`theme-${id}`);
+    await expect(selected).toBeChecked();
+    await expect(selected).toBeFocused();
+  }
+});
+
+test('a theme change in another Options page updates the checked radio without moving focus', async ({ openOptions }) => {
+  const options = await openOptions();
+  const graphite = options.getByTestId('theme-graphite');
+  await graphite.focus();
+
+  const other = await openOptions();
+  await other.getByTestId('theme-paper').check({ force: true });
+
+  await expect(options.getByTestId('theme-paper')).toBeChecked();
+  await expect(graphite).toBeFocused();
+});
+
 test('the Icons tray style shows a toolbar instead of a menu', async ({ openOptions, openPopup, site }) => {
   const options = await openOptions();
   await options.getByRole('radio', { name: /^Icons/ }).check();
