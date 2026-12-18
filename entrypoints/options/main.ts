@@ -203,7 +203,8 @@ const CLICK_KEYS: (keyof Clicks)[] = ['single', 'double', 'triple'];
 
 async function main(): Promise<void> {
   const settings = await loadSettings(chrome);
-  applyLook(settings);
+  // Custom CSS styles the popup only: a broken rule must not hide the page that removes it.
+  applyLook({ theme: settings.theme, customCss: '' });
   renderThemes(settings.theme);
 
   for (const input of iconStyleInputs()) {
@@ -275,7 +276,7 @@ async function main(): Promise<void> {
 
   // React to a write from the popup or from another device.
   onSettingsChanged(chrome, (next) => {
-    applyLook(next);
+    applyLook({ theme: next.theme, customCss: '' });
     renderThemes(next.theme);
     for (const input of iconStyleInputs()) input.checked = input.value === next.iconStyle;
     for (const key of CLICK_KEYS) {
