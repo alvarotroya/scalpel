@@ -30,6 +30,12 @@ export default defineConfig({
     permissions: ['activeTab', 'storage', ...(e2e ? (['tabs'] as const) : [])],
     // A fixed key gives the Chromium end-to-end build a known extension id (Firefox pins its UUID by pref).
     ...(e2e && browser !== 'firefox' ? { key: readFileSync('tests/e2e/extension-key.txt', 'utf8').trim() } : {}),
+    // No remote loads from extension pages: custom CSS cannot fetch a url() and leak
+    // the URL text it can select on. Inline styles are needed for themes and custom CSS.
+    content_security_policy: {
+      extension_pages:
+        "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'",
+    },
     commands: {
       _execute_action: {
         suggested_key: { default: 'Ctrl+Shift+U', mac: 'Command+Shift+U' },

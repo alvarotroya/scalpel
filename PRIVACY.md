@@ -1,6 +1,6 @@
 # Privacy policy
 
-Last updated: 2026-12-16
+Last updated: 2026-12-18
 
 This policy covers the Scalpel browser extension for Chrome, Edge and
 Firefox.
@@ -30,7 +30,10 @@ server, no analytics and no third-party services.
 ## Network
 
 The extension makes no network requests. All of its code ships inside the
-package; nothing is loaded from a remote server.
+package; nothing is loaded from a remote server. Its pages declare a
+Content Security Policy that allows only the extension's own files (plus
+inline styles and `data:` images), so custom CSS cannot load anything from
+the network either.
 
 ## Removing your data
 
