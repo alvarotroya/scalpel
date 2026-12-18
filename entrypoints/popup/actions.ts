@@ -229,8 +229,6 @@ export function editPart(
       const top = above ? anchor.top - appRect.top - popH - 6 : anchor.bottom - appRect.top + 6;
       pop.style.top = `${Math.round(top)}px`;
     });
-    // A click inside the popover must not blur the input before the pick commits.
-    pop.addEventListener('mousedown', (e) => e.preventDefault());
   }
 
   input.addEventListener('blur', (e) => {
