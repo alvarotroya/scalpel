@@ -1,4 +1,4 @@
-// Theme and custom CSS for the popup and the options page.
+// Theme and custom CSS for the popup; the options page uses the theme only.
 
 import { DEFAULT_SETTINGS, type Settings } from '../core/settings';
 import { themeCss, themeIds } from './themes';

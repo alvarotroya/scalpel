@@ -138,7 +138,13 @@ light, graphite when dark.
 `activeTab` alone covers the tab: it grants `tab.url` and `chrome.tabs.update`
 for the active tab from the moment the toolbar action is clicked. Do not add
 `tabs` - it buys nothing here and adds the "Read your browsing history" install
-warning. `storage` is the only other permission. The `commands` key defines
+warning. `storage` is the only other permission.
+
+`wxt.config.ts` sets a Content Security Policy for the extension pages in both
+browsers: only the extension's own files, inline styles (themes and custom
+CSS) and `data:` images. Custom CSS can select on URL text through the parts'
+aria-labels, so a remote `url()` would leak it; `tests/e2e/csp.spec.ts` checks
+that no request goes out. Keep remote origins out of the policy. The `commands` key defines
 `_execute_action` on Ctrl+Shift+U (Cmd+Shift+U on macOS).
 
 Because `activeTab` is granted only through the toolbar action or shortcut,

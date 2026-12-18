@@ -176,6 +176,17 @@ test('custom CSS is saved and applied to the popup', async ({ openOptions, openP
   await expect.poll(() => bodyOutline(popup)).not.toBe('rgb(255, 0, 0)');
 });
 
+test('custom CSS does not style the options page, so a broken rule can still be cleared', async ({ openOptions }) => {
+  const options = await openOptions();
+  const css = options.getByRole('textbox', { name: 'Custom CSS' });
+  await css.fill('* { display: none !important; }');
+  await expect(options.getByTestId('save-status')).toHaveText('Saved.');
+  await options.reload();
+  await expect(css).toBeVisible();
+  await options.getByRole('button', { name: 'Clear' }).click();
+  await expect(css).toHaveValue('');
+});
+
 test('the settings button in the popup opens the options page', async ({ context, openPopup, site }) => {
   const { popup } = await openPopup(`${site}/a`);
   const opened = context.waitForEvent('page', (p) => p.url().endsWith('/options.html'));

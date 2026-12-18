@@ -5,6 +5,16 @@ All notable changes to this project are recorded here. The project uses
 writes each entry from the Conventional Commits merged to `main`; do not edit
 the generated sections by hand.
 
+## [1.3.1](https://github.com/alvarotroya/scalpel/compare/v1.3.0...v1.3.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* **options:** keep custom CSS off the settings page ([#105](https://github.com/alvarotroya/scalpel/issues/105)) ([2abfdd3](https://github.com/alvarotroya/scalpel/commit/2abfdd3c42bc0bf6658079eab38c66f7276daac8))
+* **popup:** let the mouse focus the date picker's Date and Time fields ([#82](https://github.com/alvarotroya/scalpel/issues/82)) ([551a794](https://github.com/alvarotroya/scalpel/commit/551a794ce686e3f5ed18e0f53f86ecacb41e66a2))
+* **popup:** show no insert gaps between a fragment route's rows ([#107](https://github.com/alvarotroya/scalpel/issues/107)) ([abd242f](https://github.com/alvarotroya/scalpel/commit/abd242fcf11d5897aa49df07b96ec45800eef14d))
+* **security:** add a content security policy for the extension pages ([#106](https://github.com/alvarotroya/scalpel/issues/106)) ([a9f4c00](https://github.com/alvarotroya/scalpel/commit/a9f4c00afed4eb73772614aed6052866f716fa53))
+
 ## [1.3.0](https://github.com/alvarotroya/scalpel/compare/v1.2.0...v1.3.0) (2026-12-16)
 
 
