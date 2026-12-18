@@ -5,6 +5,13 @@ All notable changes to this project are recorded here. The project uses
 writes each entry from the Conventional Commits merged to `main`; do not edit
 the generated sections by hand.
 
+## [1.3.2](https://github.com/alvarotroya/scalpel/compare/v1.3.1...v1.3.2) (2026-12-18)
+
+
+### Bug Fixes
+
+* **options:** keep focus when theme settings change ([#81](https://github.com/alvarotroya/scalpel/issues/81)) ([fe45823](https://github.com/alvarotroya/scalpel/commit/fe45823fa3dfdcb8e4c4b9669e7b842f2bd49c0f))
+
 ## [1.3.1](https://github.com/alvarotroya/scalpel/compare/v1.3.0...v1.3.1) (2026-12-18)
 
 
