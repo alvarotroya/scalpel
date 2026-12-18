@@ -218,6 +218,69 @@ then uploads both zips, the sources zip, `SHA256SUMS` and a provenance
 attestation to the release. Do not edit the version or the generated
 changelog sections by hand: commit types decide them.
 
+The release PR is opened with `GITHUB_TOKEN`, so it does not start CI and the
+required checks never report. Close and reopen it, wait for green, then
+squash-merge it (#92 proposes a `RELEASE_PLEASE_TOKEN` fallback as in
+Tabspoon). A docs-only or chore-only change opens no release PR; it ships with
+the next `feat` or `fix`. After the release, check that the Chrome, Firefox and
+sources zips match `SHA256SUMS` and that both manifests show the new version,
+only `activeTab` and `storage`, no `key`, and the CSP.
+
+## Store submission
+
+Nothing is published yet. The listing text is in `store/README.md`; the
+dashboard fields, permission justifications, privacy answers and reviewer
+notes are in `store/chrome-web-store.md` and `store/firefox-amo.md`.
+Screenshots and the promo tile are in `store/`. The privacy policy is served
+from GitHub Pages (`privacy.html`). Uploads are done by hand from the release
+zips. The Firefox add-on id `scalpel@alvarotroya.github.io` must never change
+once the add-on is on AMO.
+
+## How the project is run
+
+- Every change goes through a pull request. Pull requests are squash-merged and
+  the PR title becomes the commit on `main`, so it must be a Conventional
+  Commit (`type(scope): summary`); release-please builds the version and
+  changelog from those titles.
+- A pull request may be merged once CI is green; no approval is required.
+- Commits use the owner's personal identity (`alvaro.troya.ec@googlemail.com`)
+  and are signed, never a work email. Commits, PR text and issues carry no AI
+  attribution.
+- Do not add a permission without the owner's agreement (see Permissions).
+- Outside contributors: GitHub holds a new contributor's first CI run until a
+  maintainer approves it (`gh api -X POST
+  repos/alvarotroya/scalpel/actions/runs/<id>/approve`). Review, run the suite
+  locally, then approve the run. Maintainers may push to a contributor's branch
+  to resolve a small conflict; say so in a comment.
+- Dependabot opens weekly grouped updates with a 7-day cooldown;
+  `dependabot-automerge.yml` squash-merges minor and patch updates on green CI,
+  majors stay open for review.
+
+## Repository settings (not in the code)
+
+- Merging: squash only, title from the PR title, empty body, auto-merge
+  allowed, head branches deleted after merge.
+- Ruleset on `main`: no deletion, no force-push, changes through a pull request
+  with resolved review threads (0 approvals), required checks `typecheck`,
+  `lint`, `unit`, `build`, `e2e`. Repository admins may bypass through a pull
+  request only. `e2e-firefox` runs but is not required.
+- Actions: read-only default token; workflows may approve PRs.
+- Security: Dependabot alerts and security updates, secret scanning with push
+  protection, private vulnerability reporting, CodeQL default setup, OpenSSF
+  Scorecard.
+- Pages: the demo and privacy page, built from `main` by `pages.yml`.
+- Social preview: `docs/media/social-preview.png`, uploaded by hand under
+  Settings → General.
+
+## Where things stand
+
+The changelog has the released state. Open work is in the issues, each with
+files and a proposed fix. Good first picks: #94 (keyboard focus on the
+"Insert here" pill), #83 and #84 (URL model bugs), #93 (property tests for all
+edits), #92 (release PR CI). #77 (side panel) needs the owner's decision
+because of the new permission; #86 comes before it. #70 is the manual test
+record.
+
 ## Maintaining this file
 
 Keep this file for knowledge useful to almost every agent session in this
