@@ -105,3 +105,10 @@ test('the rows of a long URL scroll in a popup at its maximum height', async ({ 
   await popup.mouse.wheel(0, 3000);
   await expect(last).toBeInViewport();
 });
+
+test('a fragment route has no insert gaps, since inserting is not supported there', async ({ openPopup, site }) => {
+  const { popup } = await openPopup(`${site}/a/b?x=1&y=2#/users/42?tab=profile&sort=new`);
+  // One gap between the two path segments and one between the two parameters.
+  await expect(popup.getByTestId('insert-gap')).toHaveCount(2);
+  await expect(popup.getByRole('button', { name: 'Insert here' })).toHaveCount(2);
+});
