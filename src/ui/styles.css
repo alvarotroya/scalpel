@@ -543,9 +543,13 @@ body {
   transition: opacity 0.22s, transform 0.22s, color 0.14s, border-color 0.14s;
 }
 .prow-gap-pill svg { width: 11px; height: 11px; }
-.prow-gap.armed { height: max(var(--gap-size, 8px), 22px); }
-.prow-gap.armed .prow-gap-line { width: 80%; background: var(--surface2); }
-.prow-gap.armed .prow-gap-pill {
+/* Keyboard focus on the pill arms the gap too, or Tab lands on an invisible button. */
+.prow-gap.armed,
+.prow-gap:focus-within { height: max(var(--gap-size, 8px), 22px); }
+.prow-gap.armed .prow-gap-line,
+.prow-gap:focus-within .prow-gap-line { width: 80%; background: var(--surface2); }
+.prow-gap.armed .prow-gap-pill,
+.prow-gap:focus-within .prow-gap-pill {
   opacity: 1;
   transform: scale(1);
   pointer-events: auto;

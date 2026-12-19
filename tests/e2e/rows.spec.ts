@@ -52,6 +52,24 @@ test.describe('insert', () => {
   });
 });
 
+test.describe('insert from the keyboard', () => {
+  // The pill is hidden until its gap is hovered; keyboard focus must show it, or the focus ring is invisible.
+  test('Tab to Insert here shows the pill, and Enter inserts there', async ({ openPopup, site }) => {
+    const { popup, target } = await openPopup(`${site}/a/c`);
+    const gap = popup.getByRole('list', { name: 'Parameters' }).getByTestId('insert-gap').first();
+    const pill = gap.getByRole('button', { name: 'Insert here' });
+    await expect(pill).toHaveCSS('opacity', '0');
+    for (let i = 0; i < 50 && !(await pill.evaluate((b) => b === document.activeElement)); i++) {
+      await popup.keyboard.press('Tab');
+    }
+    await expect(pill).toBeFocused();
+    await expect(pill).toHaveCSS('opacity', '1');
+    await popup.keyboard.press('Enter');
+    await typeOver(popup, 'Edit path segment 2', 'b');
+    await expect(target).toHaveURL(`${site}/a/b/c`);
+  });
+});
+
 test.describe('insert by clicking the divider', () => {
   // Near the left end of the spacer: the line, not the pill in its middle.
   const onTheLine = { position: { x: 30, y: 4 } };
