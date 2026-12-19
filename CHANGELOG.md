@@ -5,6 +5,21 @@ All notable changes to this project are recorded here. The project uses
 writes each entry from the Conventional Commits merged to `main`; do not edit
 the generated sections by hand.
 
+## [1.4.0](https://github.com/alvarotroya/scalpel/compare/v1.3.2...v1.4.0) (2026-12-19)
+
+
+### Features
+
+* **popup:** add copy as JSON, strip tracking, query filter, decoded preview, keep editing and settings export ([#114](https://github.com/alvarotroya/scalpel/issues/114)) ([6ae4120](https://github.com/alvarotroya/scalpel/commit/6ae412015c654675588f725e79b7df7447320408))
+* **popup:** add Undo and keyboard reordering, improve accessibility in popup and settings ([#116](https://github.com/alvarotroya/scalpel/issues/116)) ([d1ae6ad](https://github.com/alvarotroya/scalpel/commit/d1ae6adbdb8bf7ad2f26419986e7c682faac0386))
+* **popup:** insert hash-route parts and keep edits on the loaded tab ([#118](https://github.com/alvarotroya/scalpel/issues/118)) ([299a7ce](https://github.com/alvarotroya/scalpel/commit/299a7ceaf561fd75d4f3ac9c1d8176df754707f2))
+
+
+### Bug Fixes
+
+* harden URL edits, follow tab redirects, byte-cap custom CSS and clarify toasts ([#117](https://github.com/alvarotroya/scalpel/issues/117)) ([58e4f49](https://github.com/alvarotroya/scalpel/commit/58e4f490987476b7a07a7d074027786d422656d8))
+* **popup:** show the Insert here pill when it has keyboard focus ([#111](https://github.com/alvarotroya/scalpel/issues/111)) ([89a7941](https://github.com/alvarotroya/scalpel/commit/89a7941df9309499e048d53ebb061baaccee45f4))
+
 ## [1.3.2](https://github.com/alvarotroya/scalpel/compare/v1.3.1...v1.3.2) (2026-12-18)
 
 
