@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { test } from 'vitest';
 
 import { safeDecode } from '../../src/core/url-model';
-import { plainText } from '../../src/core/value-inspect';
+import { decodeJwt, plainText } from '../../src/core/value-inspect';
 
 test('a plain value is returned unchanged', () => {
   assert.equal(plainText('price_desc'), 'price_desc');
@@ -88,4 +88,23 @@ test('an empty value is empty', () => {
 test('a path segment keeps + as a plus', () => {
   assert.equal(plainText('c++', safeDecode), 'c++');
   assert.equal(plainText('c%2B%2B%20intro', safeDecode), 'c++ intro');
+});
+
+// From jwt.io's default example token (HS256, "John Doe").
+const JWT =
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c';
+
+test('decodeJwt returns the header and claims of a token', () => {
+  assert.deepEqual(decodeJwt(JWT), {
+    header: { alg: 'HS256', typ: 'JWT' },
+    payload: { sub: '1234567890', name: 'John Doe', iat: 1516239022 },
+  });
+});
+
+test('decodeJwt is null for anything that is not a token', () => {
+  assert.equal(decodeJwt('a.b.c'), null);
+  assert.equal(decodeJwt('hello'), null);
+  assert.equal(decodeJwt(JWT.split('.').slice(0, 2).join('.')), null);
+  // Valid base64 JSON, but an array is not a claims object.
+  assert.equal(decodeJwt(`${btoa('{"alg":"none"}')}.${btoa('[1,2,3,4]')}.x`), null);
 });

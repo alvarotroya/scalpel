@@ -68,3 +68,32 @@ export function plainText(raw: string, decode: (raw: string) => string = decodeQ
 
   return current;
 }
+
+/** A decoded JWT: its header and payload as parsed JSON objects. */
+export interface JwtParts {
+  header: Record<string, unknown>;
+  payload: Record<string, unknown>;
+}
+
+const asObject = (text: string | null): Record<string, unknown> | null => {
+  if (!text) return null;
+  try {
+    const v: unknown = JSON.parse(text);
+    return v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+};
+
+/**
+ * The header and claims of a value that is a JWT (three dot-separated parts,
+ * the first two base64url JSON objects), or null. The signature is not
+ * checked: this is for reading a token, not trusting it.
+ */
+export function decodeJwt(raw: string, decode: (raw: string) => string = decodeQueryPart): JwtParts | null {
+  const parts = decode(raw).trim().split('.');
+  if (parts.length !== 3) return null;
+  const header = asObject(tryBase64(parts[0]!));
+  const payload = asObject(tryBase64(parts[1]!));
+  return header && payload ? { header, payload } : null;
+}

@@ -12,6 +12,7 @@ import {
   type Gap,
   ICON_STYLES,
   type IconStyle,
+  normalizeSettings,
   type Settings,
 } from '../../src/core/settings';
 import { applyLook } from '../../src/ui/look';
@@ -152,6 +153,50 @@ async function save(patch: Partial<Settings>): Promise<void> {
   }
 }
 
+// --- Export and import ---
+
+function showTransfer(text: string, kind: 'saved' | 'failed'): void {
+  const node = byId('transfer-status');
+  node.className = `summary ${kind}`;
+  node.textContent = text;
+}
+
+async function exportSettings(box: HTMLTextAreaElement): Promise<void> {
+  const json = JSON.stringify(await loadSettings(chrome), null, 2);
+  box.value = json;
+  try {
+    await navigator.clipboard.writeText(json);
+    showTransfer('Copied to the clipboard.', 'saved');
+  } catch {
+    box.select();
+    showTransfer('Shown below; copy it from there.', 'saved');
+  }
+}
+
+/** Parses the box, keeps only valid values (normalizeSettings) and saves them. */
+async function importSettings(box: HTMLTextAreaElement, apply: (next: Settings) => void): Promise<void> {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(box.value);
+  } catch {
+    showTransfer('Not valid JSON.', 'failed');
+    return;
+  }
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    showTransfer('Expected a JSON object of settings.', 'failed');
+    return;
+  }
+  const next = normalizeSettings(raw);
+  try {
+    showWhere(await saveSettings(chrome, next));
+  } catch (e) {
+    showTransfer(`Could not save: ${(e as Error)?.message || e}`, 'failed');
+    return;
+  }
+  apply(next);
+  showTransfer('Imported.', 'saved');
+}
+
 // --- Shortcut panel ---
 
 async function paintShortcut(): Promise<void> {
@@ -249,6 +294,10 @@ async function main(): Promise<void> {
     });
   }
 
+  const keepEditing = byId<HTMLInputElement>('keepEditing');
+  keepEditing.checked = settings.keepEditing;
+  keepEditing.addEventListener('change', () => save({ keepEditing: keepEditing.checked }));
+
   const css = byId<HTMLTextAreaElement>('customCss');
   css.value = settings.customCss;
   css.maxLength = CUSTOM_CSS_MAX;
@@ -274,8 +323,8 @@ async function main(): Promise<void> {
   paintVars();
   showWhere(chrome.storage?.sync ? 'sync' : 'local');
 
-  // React to a write from the popup or from another device.
-  onSettingsChanged(chrome, (next) => {
+  // Show settings written elsewhere: by the popup, another device or an import.
+  const paint = (next: Settings) => {
     applyLook({ theme: next.theme, customCss: '' });
     // Theme cards are static. Keep their DOM nodes so an update never drops keyboard focus.
     for (const input of byId('themes').querySelectorAll<HTMLInputElement>('input[name="theme"]')) {
@@ -293,8 +342,14 @@ async function main(): Promise<void> {
       if (out) out.textContent = fmt(Number(next.gap[key]));
     }
     settings.gap = next.gap;
+    keepEditing.checked = next.keepEditing;
     if (css.value !== next.customCss) css.value = next.customCss;
-  });
+  };
+  onSettingsChanged(chrome, paint);
+
+  const transfer = byId<HTMLTextAreaElement>('settings-json');
+  byId('export-settings').addEventListener('click', () => exportSettings(transfer));
+  byId('import-settings').addEventListener('click', () => importSettings(transfer, paint));
 }
 
 main();

@@ -222,6 +222,16 @@ function start(): void {
     if (openOptionsPage()) window.close();
   });
   bindResizeGrip(app, byId('resize-grip'));
+  // `/` jumps to the query filter, when the query is long enough to have one.
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+    const target = e.target as HTMLElement;
+    if (target.closest('input, textarea, select, [contenteditable="true"]')) return;
+    const filter = document.getElementById('param-filter');
+    if (!filter) return;
+    e.preventDefault();
+    filter.focus();
+  });
   loadSettings(chrome).then((loaded) => {
     app.state.settings = loaded;
     applyPopupSize(loaded.popupSize);

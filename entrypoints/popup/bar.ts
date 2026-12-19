@@ -1,8 +1,8 @@
-// The one-line URL bar and the Copy URL / Edit full URL buttons beside it.
+// The one-line URL bar and the Copy URL / Copy as JSON / Edit full URL buttons beside it.
 
 import { isPunct } from '../../src/core/url-tokens';
 import { type IconName, icon } from '../../src/ui/icons';
-import { copyWholeUrl, editFullUrl } from './actions';
+import { copyAsJson, copyWholeUrl, editFullUrl } from './actions';
 import { byId, el } from './dom';
 import { makePart } from './params';
 import { parts } from './parts';
@@ -29,7 +29,7 @@ export function renderBar(app: App): void {
   renderBarActions(app);
 }
 
-/** Copy URL and Edit full URL, at a stable place next to the bar. */
+/** Copy URL, Copy as JSON and Edit full URL, at a stable place next to the bar. */
 function renderBarActions(app: App): void {
   const cell = byId('url-actions');
   cell.replaceChildren();
@@ -46,6 +46,7 @@ function renderBarActions(app: App): void {
     cell.append(b);
   };
   btn('copy', 'Copy URL', () => copyWholeUrl(app));
+  btn('copyJson', 'Copy as JSON', () => copyAsJson(app));
   if (!app.state.restricted) btn('edit', 'Edit full URL', () => editFullUrl(app));
 }
 

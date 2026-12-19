@@ -29,7 +29,7 @@ export function isEditable(t: Token): boolean {
   return EDITABLE.has(t.role);
 }
 
-function decoderOf(t: Token): (raw: string) => string {
+export function decoderOf(t: Token): (raw: string) => string {
   // The query and the hash-route query read `+` as a space, the way a form
   // would send it; a path segment or the fragment keep it a plus.
   return t.group === 'query' || t.role === 'hashkey' || t.role === 'hashval' ? decodeQueryPart : safeDecode;

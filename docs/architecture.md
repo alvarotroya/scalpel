@@ -30,7 +30,8 @@ when a file in `src/core/` reads `document`, `window`, `chrome`, `navigator`,
 | --- | --- |
 | `url-model.ts` | Parses a URL into segments, entries, fragment and SPA hash route; every edit; rebuilds the URL. Keeps the raw text of each part, so untouched bytes survive. Edits return `{ ok }` or `{ ok: false, error }`. |
 | `url-tokens.ts` | Lays character ranges over `buildUrl(model)`: one token per part and per punctuation mark. |
-| `value-inspect.ts` | `plainText`: the decoded form of a value (percent, nested URL, JWT, base64, JSON) for Copy decoded. |
+| `value-inspect.ts` | `plainText`: the decoded form of a value (percent, nested URL, JWT, base64, JSON) for Copy decoded and the row preview; `decodeJwt`: a token's header and claims. |
+| `tracking.ts` | `TRACKING_PARAMS` and `stripTracking`: deletes every tracking parameter in one edit. |
 | `date-detect.ts` | Recognises ISO dates and datetimes, keeping the timezone suffix. |
 | `edit-flow.ts` | Decides whether finishing an edit commits, cancels, does nothing or stays open. |
 | `settings.ts` | The settings type, defaults, bounds and `normalizeSettings`. |
@@ -51,17 +52,17 @@ SVG), `look.ts` (applies theme and custom CSS to a page) and `styles.css`.
 ### `entrypoints/popup/`
 
 The popup's state lives in one `PopupState` object (`state.ts`): the parsed
-model, its tokens, the settings, the selected part, the edit in progress and
-whether the page is read-only. `main.ts` creates it together with the toast
-and the tray and passes the resulting `App` to every module; no module keeps
-popup state in a global.
+model, its tokens, the settings, the selected part, the edit in progress, the
+query filter, the open value previews and whether the page is read-only.
+`main.ts` creates it together with the toast and the tray and passes the
+resulting `App` to every module; no module keeps popup state in a global.
 
 | Module | What it does |
 | --- | --- |
 | `main.ts` | Boot: settings, the target tab, event wiring for the bar and the rows (click counts, hover, keyboard). |
-| `bar.ts` | The one-line URL bar and the Copy URL / Edit full URL buttons. |
-| `params.ts` | The rows below the bar, the insert gaps between them and drag to reorder. |
-| `actions.ts` | Copy, copy until here, edit a part, edit the full URL, trim, delete, add and insert. |
+| `bar.ts` | The one-line URL bar and the Copy URL / Copy as JSON / Edit full URL buttons. |
+| `params.ts` | The rows below the bar, the insert gaps between them, drag to reorder, the decoded preview under a value, and the tracking button and filter above the query. |
+| `actions.ts` | Copy, copy until here, copy as JSON, edit a part, edit the full URL, trim, delete, add, insert and strip tracking. |
 | `tray.ts` | The floating tray under a hovered or focused part (menu or icon style). |
 | `date-popover.ts` | The date and datetime picker, built on the vendored Cally web component. |
 | `toast.ts` | The status message and the notice above the bar; clipboard writes. |

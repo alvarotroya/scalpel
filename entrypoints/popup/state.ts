@@ -31,6 +31,10 @@ export interface PopupState {
   editing: Editing | null;
   /** The tab's scheme cannot be navigated by an extension: copy only. */
   restricted: boolean;
+  /** The text in the query filter (shown on a long query); '' shows every row. */
+  paramFilter: string;
+  /** `role:raw` of the values whose decoded preview is open. */
+  expanded: Set<string>;
 }
 
 export function createState(): PopupState {
@@ -42,6 +46,8 @@ export function createState(): PopupState {
     activeId: null,
     editing: null,
     restricted: false,
+    paramFilter: '',
+    expanded: new Set(),
   };
 }
 

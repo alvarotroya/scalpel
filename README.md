@@ -74,7 +74,9 @@ the tab straight away. It has no account, no server and no tracking.
     <td width="50%" valign="top">
       <h3>Decoded values</h3>
       <p><em>Copy decoded</em> reads percent-encoding, base64, JSON, JWTs and
-      nested URLs, so a token or a redirect target is one click away.</p>
+      nested URLs, so a token or a redirect target is one click away. The
+      chevron next to such a value shows it decoded under its row; a JWT
+      opens into a table of its claims.</p>
     </td>
     <td width="50%"><img src="store/screenshots/3-copy-decoded.png" alt="The part menu on a JWT value, with Copy decoded highlighted"></td>
   </tr>
@@ -103,7 +105,15 @@ Also:
 - **Insert and reorder.** *Add segment* and *Add parameter* append a part;
   clicking the divider between two rows (or its *Insert here* button) inserts
   one there; the grip on the left of a row drags it to a new place.
-- **Whole URL.** Copy URL and Edit full URL sit next to the bar.
+- **Whole URL.** Copy URL, Copy as JSON (the path as an array, the query as
+  an object) and Edit full URL sit next to the bar.
+- **Tracking parameters.** *Remove tracking parameters* above the query rows
+  deletes every `utm_*`, `fbclid`, `gclid` and similar parameter at once.
+- **Long queries.** From ten parameters on, a filter box above the rows hides
+  the keys that do not match; `/` jumps to it.
+- **Keep editing after Enter.** An option leaves the edit box open after each
+  Enter, for trying several values in a row.
+- **Export and import settings** as JSON from the settings page.
 - **Read-only pages.** On pages extensions may not navigate (`chrome://`,
   `about:`, `view-source:` and similar) every part can still be copied.
 
@@ -193,7 +203,9 @@ changed; see [Reference](#reference).
 | Add segment / Add parameter | below the path and query rows | Appends a part and opens it for editing. |
 | Insert here | the divider between two rows | Inserts a part at that place. |
 | Drag | the grip at the left of a row | Moves a path segment or query parameter. |
-| Copy URL / Edit full URL | next to the bar | The whole URL. |
+| Copy URL / Copy as JSON / Edit full URL | next to the bar | The whole URL; Copy as JSON gives the path as an array and the query as an object. |
+| Show decoded value | the chevron on a value that decodes past its percent-encoding | Opens the decoded value under its row; a JWT shows its claims (signature not checked). |
+| Remove tracking parameters | above the query rows, when the query has any | Deletes every `utm_*`, `fbclid`, `gclid` and similar parameter and navigates once. |
 
 </details>
 
@@ -209,6 +221,7 @@ changed; see [Reference](#reference).
 | <kbd>Enter</kbd> or <kbd>Space</kbd> | Edit the focused part |
 | <kbd>Backspace</kbd> or <kbd>Delete</kbd> | Delete the focused part |
 | <kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>C</kbd> | Copy the focused part |
+| <kbd>/</kbd> | Focus the parameter filter (ten or more parameters); <kbd>Escape</kbd> clears it |
 
 Each click count can be set to Copy, Edit, Edit full URL or Do nothing.
 
@@ -225,13 +238,15 @@ Every control saves when it changes.
 | Theme | System or one of nine themes | Graphite |
 | Hover tray | Off, Menu (labelled list), Icons | Off |
 | Click actions | Copy, Edit, Edit full URL or Do nothing, per click count | Copy / Edit / Edit full URL |
+| Keep editing after Enter | On: <kbd>Enter</kbd> navigates and the input stays open on the new value | Off |
 | Spacer height | 4–24 px | 8 px |
 | Reveal delay | 0–1000 ms before *Insert here* appears | 280 ms |
 | Custom CSS | up to 6000 characters, applied to the popup after the theme (not to the settings page) | empty |
 | Popup size | drag the grip in the popup's bottom-right corner, 480–800 × 280–600 px; double-click it to reset | 800 wide, as tall as the URL needs |
 
 Settings are kept in the browser's synced extension storage, or on the device
-when sync is not available.
+when sync is not available. *Export* and *Import* on the settings page copy
+them as JSON and read them back.
 
 </details>
 

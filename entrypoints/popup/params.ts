@@ -4,7 +4,9 @@
 // the same; only the layout differs.
 
 import { parseDateValue } from '../../src/core/date-detect';
+import { trackingIndexes } from '../../src/core/tracking';
 import { buildUrl, moveEntry, moveSegment } from '../../src/core/url-model';
+import { decodeJwt } from '../../src/core/value-inspect';
 import { ROLE_LABEL, type Role, type Token } from '../../src/core/url-tokens';
 import { type IconName, icon } from '../../src/ui/icons';
 import {
@@ -15,11 +17,15 @@ import {
   deletePart,
   editPart,
   startInsert,
+  stripTrackingParams,
   trimAfter,
 } from './actions';
 import { byId, el } from './dom';
-import { COPY_UNTIL_HERE, DELETABLE, accessibleName, isEditable, plainOf } from './parts';
+import { COPY_UNTIL_HERE, DELETABLE, accessibleName, decoderOf, isEditable, plainOf } from './parts';
 import { type App, requireModel } from './state';
+
+/** A query this long gets a filter box above its rows. */
+export const FILTER_MIN_PARAMS = 10;
 
 type Section =
   | { label: string; kind: 'host'; scheme?: Token; userinfo?: Token; host: Token; port?: Token }
@@ -78,6 +84,7 @@ export function renderParams(app: App): void {
       panel.append(list);
       if (sec.add) panel.append(makeAddRow('Add segment', 'add-segment', () => addPathSegment(app)));
     } else {
+      if (sec.keyRole === 'key') panel.append(...queryTools(app));
       list.dataset.list = sec.keyRole;
       tokens
         .filter((t) => t.role === sec.keyRole)
@@ -87,9 +94,74 @@ export function renderParams(app: App): void {
           list.append(makeParamRow(app, k, v, i, sec.keyRole));
         });
       panel.append(list);
+      if (sec.keyRole === 'key') applyFilter(app);
       if (sec.add) panel.append(makeAddRow('Add parameter', 'add-parameter', () => addQueryParam(app)));
     }
   }
+}
+
+/**
+ * Above the query rows: "Remove tracking parameters" when the query has any,
+ * and a filter box when it is long. `/` focuses the filter (see main.ts).
+ */
+function queryTools(app: App): HTMLElement[] {
+  const model = requireModel(app.state);
+  const out: HTMLElement[] = [];
+  const tracking = trackingIndexes(model).length;
+  if (tracking > 0) {
+    const b = el('button', 'params-tool params-strip');
+    b.type = 'button';
+    b.dataset.testid = 'strip-tracking';
+    b.append(icon('delete'), el('span', undefined, `Remove tracking parameters (${tracking})`));
+    b.title = 'Delete utm_*, fbclid, gclid and other tracking parameters';
+    b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      stripTrackingParams(app);
+    });
+    out.push(b);
+  }
+  if (model.entries.length >= FILTER_MIN_PARAMS) {
+    const input = el('input', 'params-tool params-filter');
+    input.type = 'search';
+    input.id = 'param-filter';
+    input.dataset.fk = 'param-filter';
+    input.placeholder = 'Filter parameters (press /)';
+    input.setAttribute('aria-label', 'Filter parameters');
+    input.autocomplete = 'off';
+    input.spellcheck = false;
+    input.value = app.state.paramFilter;
+    input.addEventListener('input', () => {
+      app.state.paramFilter = input.value;
+      applyFilter(app);
+    });
+    input.addEventListener('keydown', (e) => {
+      // Escape clears a filter before it does anything else.
+      if (e.key === 'Escape' && input.value) {
+        e.preventDefault();
+        e.stopPropagation();
+        input.value = '';
+        app.state.paramFilter = '';
+        applyFilter(app);
+      }
+    });
+    out.push(input);
+  } else {
+    app.state.paramFilter = '';
+  }
+  return out;
+}
+
+/** Hides the query rows whose key does not contain the filter text (any case). */
+function applyFilter(app: App): void {
+  const list = document.querySelector<HTMLElement>('#params [data-list="key"]');
+  if (!list) return;
+  const q = app.state.paramFilter.trim().toLowerCase();
+  for (const row of list.querySelectorAll<HTMLElement>('[data-testid="row-param"]')) {
+    const key = row.dataset.key ?? '';
+    row.classList.toggle('hidden', q !== '' && !key.toLowerCase().includes(q));
+  }
+  // An insert gap between rows that are not next to each other would mislead.
+  for (const gap of list.querySelectorAll<HTMLElement>('.prow-gap')) gap.classList.toggle('hidden', q !== '');
 }
 
 /**
@@ -185,18 +257,81 @@ function makeParamRow(app: App, k: Token, v: Token | undefined, index: number, r
   const row = el('div', 'prow');
   row.setAttribute('role', 'listitem');
   row.dataset.testid = role === 'key' ? 'row-param' : 'row-hashparam';
+  row.dataset.key = k.text;
   if (role === 'key') attachDrag(app, row, 'key', index);
   row.append(makeRowPart(app, k));
+  let preview: HTMLElement | null = null;
   if (v) {
     row.append(el('span', 'prow-eq', '='));
     row.append(makeRowPart(app, v));
     const dv = parseDateValue(v.text);
     if (dv) row.append(makeDateButton(app, v, dv.kind));
+    // A value that decodes past what the row already shows (base64, JSON, a JWT).
+    if (plainOf(v) !== v.text) {
+      preview = makePreview(v);
+      row.append(makeExpander(app, row, v, preview));
+    }
   } else {
     row.append(el('span', 'prow-flag', 'flag'));
   }
   row.append(rowActions(app, v || k));
+  if (preview) row.append(preview);
   return row;
+}
+
+/** The chevron that opens a value's decoded preview under its row. */
+function makeExpander(app: App, row: HTMLElement, v: Token, preview: HTMLElement): HTMLButtonElement {
+  const b = el('button', 'prow-expand');
+  b.type = 'button';
+  b.append(icon('chevronRight'));
+  b.setAttribute('aria-label', 'Show decoded value');
+  b.title = 'Show decoded value';
+  b.setAttribute('aria-controls', preview.id);
+  const paint = (open: boolean) => {
+    b.setAttribute('aria-expanded', String(open));
+    row.classList.toggle('expanded', open);
+    preview.hidden = !open;
+  };
+  const key = `${v.role}:${v.raw}`;
+  paint(app.state.expanded.has(key));
+  b.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const open = !app.state.expanded.has(key);
+    if (open) app.state.expanded.add(key);
+    else app.state.expanded.delete(key);
+    paint(open);
+  });
+  return b;
+}
+
+/** Claims as a table for a JWT; otherwise the decoded text in a monospace block. */
+function makePreview(v: Token): HTMLElement {
+  const box = el('div', 'prow-preview');
+  box.id = `preview-${v.id}`;
+  box.dataset.testid = 'value-preview';
+  const jwt = decodeJwt(v.raw, decoderOf(v));
+  if (!jwt) {
+    box.append(el('pre', 'prow-preview-text', plainOf(v)));
+    return box;
+  }
+  const table = el('table', 'prow-claims');
+  const caption = el('caption', undefined, `JWT claims${typeof jwt.header.alg === 'string' ? ` (${jwt.header.alg})` : ''}`);
+  table.append(caption);
+  for (const [name, value] of Object.entries(jwt.payload)) {
+    const tr = table.insertRow();
+    const th = el('th', undefined, name);
+    th.scope = 'row';
+    tr.append(th);
+    let text = typeof value === 'string' ? value : JSON.stringify(value);
+    // The registered time claims are seconds since the epoch; show the date too.
+    if ((name === 'exp' || name === 'iat' || name === 'nbf') && typeof value === 'number' && Number.isFinite(value)) {
+      const d = new Date(value * 1000);
+      if (!Number.isNaN(d.getTime())) text += ` (${d.toISOString().replace('.000Z', 'Z')})`;
+    }
+    tr.insertCell().textContent = text;
+  }
+  box.append(table);
+  return box;
 }
 
 function clearDropMarks(): void {

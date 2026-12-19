@@ -65,6 +65,14 @@
     </section>
 
     <section>
+      <h2>Editing</h2>
+      <label class="choice">
+        <input type="checkbox" id="keepEditing" name="keepEditing">
+        <span>Keep editing after Enter &mdash; Enter applies the edit and leaves the box open on the new value, for trying several values in a row. Escape closes it.</span>
+      </label>
+    </section>
+
+    <section>
       <h2>Insert spacer</h2>
       <p>
         The gap between two rows where the <em>Insert here +</em> pill reveals on hover. A taller spacer is easier to hit on the way past a row; a longer dwell stops a casual sweep from triggering it.
@@ -101,6 +109,19 @@
         <summary>Variables you can override</summary>
         <table id="vars-table"></table>
       </details>
+    </section>
+
+    <section>
+      <h2>Export and import</h2>
+      <p>
+        <em>Export</em> copies your settings as JSON and shows them below. To import, paste settings JSON below and press <em>Import</em>. Values that are not valid fall back to their defaults.
+      </p>
+      <textarea id="settings-json" class="opts-textarea" aria-label="Settings JSON" spellcheck="false" rows="6"></textarea>
+      <div class="opts-actions">
+        <button id="export-settings" type="button" class="opts-btn-secondary">Export</button>
+        <button id="import-settings" type="button" class="opts-btn-secondary">Import</button>
+        <span id="transfer-status" class="summary" role="status" data-testid="transfer-status"></span>
+      </div>
     </section>
 
     <p class="opts-note" id="where"></p>

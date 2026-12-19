@@ -34,6 +34,8 @@ export interface Settings {
   gap: Gap;
   /** Null: the default (800 wide, as tall as the content). */
   popupSize: PopupSize | null;
+  /** Enter applies an edit and leaves the input open on the new value. */
+  keepEditing: boolean;
 }
 
 /** The ways copy and edit are reached in the bar: off (row buttons only),
@@ -52,6 +54,7 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = Object.freeze({
   clicks: Object.freeze({ single: 'copy', double: 'edit', triple: 'edit-full-url' }),
   gap: Object.freeze({ size: 8, debounceMs: 280 }),
   popupSize: null,
+  keepEditing: false,
 });
 
 /** Bounds for a resized popup. Chromium caps an action popup at 800 x 600. */
@@ -115,7 +118,15 @@ export function normalizeSettings(raw: unknown): Settings {
     size: clamp(rawGap.size, GAP_SIZE_MIN, GAP_SIZE_MAX, defGap.size),
     debounceMs: clamp(rawGap.debounceMs, GAP_DEBOUNCE_MIN, GAP_DEBOUNCE_MAX, defGap.debounceMs),
   };
-  return { theme, iconStyle, customCss, clicks, gap, popupSize: normalizePopupSize(fields.popupSize) };
+  return {
+    theme,
+    iconStyle,
+    customCss,
+    clicks,
+    gap,
+    popupSize: normalizePopupSize(fields.popupSize),
+    keepEditing: fields.keepEditing === true,
+  };
 }
 
 const clampInt = (v: unknown, lo: number, hi: number): number | null => {

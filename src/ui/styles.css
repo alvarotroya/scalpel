@@ -268,6 +268,76 @@ body {
 .prow-datebtn:active { transform: scale(0.96); }
 .prow-datebtn:focus-visible { outline: 2px solid var(--mauve); outline-offset: 1px; }
 
+/* The chevron that opens a value's decoded preview (base64, JSON, JWT). */
+.prow-expand {
+  background: none;
+  border: 1px solid transparent;
+  color: var(--muted);
+  cursor: pointer;
+  width: 22px;
+  height: 24px;
+  border-radius: 6px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.prow-expand svg { width: 14px; height: 14px; display: block; transition: transform 0.12s; }
+.prow-expand:hover { color: var(--text); border-color: var(--surface1); }
+.prow-expand:focus-visible { outline: 2px solid var(--mauve); outline-offset: 1px; }
+.prow-expand[aria-expanded="true"] svg { transform: rotate(90deg); }
+.prow.expanded { flex-wrap: wrap; }
+.prow-preview {
+  flex-basis: 100%;
+  min-width: 0;
+  margin: 4px 0 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--base);
+  border: 1px solid var(--surface0);
+  font-size: 12px;
+  max-height: 220px;
+  overflow: auto;
+}
+.prow-preview-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.prow-claims { border-collapse: collapse; width: 100%; }
+.prow-claims caption {
+  text-align: left;
+  font-family: var(--ui-font);
+  font-size: 11px;
+  color: var(--muted);
+  padding-bottom: 4px;
+}
+.prow-claims th { text-align: left; font-weight: 600; color: var(--blue); padding: 1px 12px 1px 0; vertical-align: top; white-space: nowrap; }
+.prow-claims td { color: var(--green); padding: 1px 0; overflow-wrap: anywhere; }
+
+/* Above the query rows: strip tracking, and the filter on a long query. */
+.params-tool { display: flex; margin: 4px 0 6px; font-family: var(--ui-font); font-size: 12px; }
+.params-strip {
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  background: var(--surface0);
+  border: 1px solid var(--surface1);
+  color: var(--text);
+}
+.params-strip svg { width: 13px; height: 13px; color: var(--red); }
+.params-strip:hover { border-color: var(--surface2); }
+.params-strip:focus-visible, .params-filter:focus-visible { outline: 2px solid var(--mauve); outline-offset: 1px; }
+.params-filter {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: var(--mantle);
+  border: 1px solid var(--surface1);
+  color: var(--text);
+}
+.params-filter::placeholder { color: var(--muted); }
+
 /* Always-visible per-row action buttons, right-aligned. Each button has
    a filled background and a 1 px border so it reads as a tappable chip
    against the row's own mantle background. A thin vertical divider
