@@ -2,12 +2,15 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig } from 'wxt';
 
+// VITE_E2E=1 is the end-to-end build; VITE_E2E=release keeps its key but not `tabs`,
+// so the release tier tests the popup as it ships, on activeTab alone.
 const e2e = process.env.VITE_E2E === '1';
+const release = process.env.VITE_E2E === 'release';
 
 export default defineConfig({
   srcDir: '.',
   // A separate folder, so the test build never ends up in a store zip or a loaded unpacked build.
-  outDir: e2e ? '.output-e2e' : '.output',
+  outDir: e2e ? '.output-e2e' : release ? '.output-e2e-release' : '.output',
   // Firefox gets the same MV3 manifest as Chrome.
   manifestVersion: 3,
   zip: {
@@ -28,8 +31,8 @@ export default defineConfig({
       "Split the current tab's URL into its parts. Copy, edit, insert, reorder or delete one part and navigate to the result.",
     // `tabs` only in the end-to-end build: it lets popup.html?tabId=N run in a tab.
     permissions: ['activeTab', 'storage', ...(e2e ? (['tabs'] as const) : [])],
-    // A fixed key gives the Chromium end-to-end build a known extension id (Firefox pins its UUID by pref).
-    ...(e2e && browser !== 'firefox' ? { key: readFileSync('tests/e2e/extension-key.txt', 'utf8').trim() } : {}),
+    // A fixed key gives the Chromium end-to-end builds a known extension id (Firefox pins its UUID by pref).
+    ...((e2e || release) && browser !== 'firefox' ? { key: readFileSync('tests/e2e/extension-key.txt', 'utf8').trim() } : {}),
     // No remote loads from extension pages: custom CSS cannot fetch a url() and leak
     // the URL text it can select on. Inline styles are needed for themes and custom CSS.
     content_security_policy: {

@@ -13,6 +13,7 @@ node_modules/
 
 # End-to-end tests
 .output-e2e/
+.output-e2e-release/
 test-results/
 playwright-report/
 .output/

@@ -2,9 +2,6 @@
 
 import { THEMES, themeById, type Palette, type Theme } from '../core/themes';
 
-// The palettes are data; existing imports from here keep working.
-export { SYSTEM_THEME, THEMES, type Theme, themeById, themeIds } from '../core/themes';
-
 function variables(palette: Palette): string {
   return Object.entries(palette).map(([k, v]) => `--${k}: ${v};`).join(' ');
 }

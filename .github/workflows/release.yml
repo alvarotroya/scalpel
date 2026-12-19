@@ -2,8 +2,9 @@ name: Release
 
 # release-please keeps a release PR open from the Conventional Commits on
 # main. Merging it tags vX.Y.Z, bumps package.json (WXT takes the manifest
-# version from there) and updates CHANGELOG.md. The build job then attaches
-# the store zips, their SHA-256 sums and build provenance to the release.
+# version from there) and updates CHANGELOG.md. The build job then builds
+# the store zips, their SHA-256 sums and build provenance with a read-only
+# token, and the upload job attaches them to the release.
 on:
   push:
     branches: [main]
