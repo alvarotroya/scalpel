@@ -579,7 +579,6 @@ body {
   align-items: center;
   justify-content: center;
 }
-.prow-spacer { height: var(--gap-size, 8px); }
 /* A few px of extra hit area above and below, without moving the layout. */
 .prow-gap::before {
   content: '';

@@ -1,6 +1,6 @@
 import type { BrowserContext } from '@playwright/test';
 import { launchExtensionContext, type Opened, openOptionsIn, openPopupIn, row, urlBar } from '../fixtures';
-import type { RowKind, ScalpelDriver } from './driver';
+import { type RowKind, recordClipboard, type ScalpelDriver } from './driver';
 
 export class PlaywrightDriver implements ScalpelDriver {
   private opened: Opened | undefined;
@@ -18,6 +18,7 @@ export class PlaywrightDriver implements ScalpelDriver {
 
   async openPopup(url: string) {
     this.opened = await openPopupIn(this.context, url);
+    await this.opened.popup.evaluate(recordClipboard);
   }
 
   async parts() {
@@ -48,6 +49,16 @@ export class PlaywrightDriver implements ScalpelDriver {
     const input = this.popup.getByRole('textbox', { name: /^Edit / });
     await input.fill(text);
     await input.press('Enter');
+  }
+
+  async submitPickerDate(text: string) {
+    const field = this.popup.getByTestId('date-popover').getByRole('textbox', { name: 'Date' });
+    await field.fill(text);
+    await field.press('Enter');
+  }
+
+  async copied() {
+    return this.popup.evaluate(() => (window as Window & { scalpelCopied?: string }).scalpelCopied ?? '');
   }
 
   async targetUrl() {

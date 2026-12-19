@@ -13,6 +13,8 @@ import {
   saveSettings,
 } from '../../src/browser/storage';
 import {
+  CLICK_WAIT_MS,
+  clickDelay,
   CUSTOM_CSS_MAX,
   DEFAULT_SETTINGS,
   normalizeSettings,
@@ -256,4 +258,14 @@ test('a change that removes the settings (the fallback clearing sync) is ignored
   fire({ [STORAGE_KEY]: { newValue: PICKED } }, 'local');
   fire({ [STORAGE_KEY]: {} }, 'sync');
   assert.deepEqual(seen, [PICKED]);
+});
+
+test('a click waits only when a further click count has an action', () => {
+  const clicks = (double: string, triple: string) => ({ single: 'copy', double, triple }) as Settings['clicks'];
+  assert.equal(clickDelay(1, clicks('edit', 'edit-full-url')), CLICK_WAIT_MS);
+  assert.equal(clickDelay(1, clicks('none', 'none')), 0);
+  assert.equal(clickDelay(1, clicks('none', 'edit')), CLICK_WAIT_MS);
+  assert.equal(clickDelay(2, clicks('edit', 'none')), 0);
+  assert.equal(clickDelay(2, clicks('edit', 'copy')), CLICK_WAIT_MS);
+  assert.equal(clickDelay(3, clicks('edit', 'copy')), 0);
 });

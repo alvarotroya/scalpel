@@ -10,7 +10,6 @@
 // The caller MUST dispose the input after a `commit` outcome. If it doesn't,
 // the user sees the input still there, types further, presses Enter, and
 // nothing happens - the editPart closure's `done` guard swallows the event.
-// That was the double-Enter bug fixed on 2026-12-16.
 
 import type { DateInfo } from './date-detect';
 
@@ -40,9 +39,9 @@ export function decideEditOutcome({ go, initialText, inputText, dateInfo, picker
   if (dateInfo && pickerOpen && inputText === '') {
     return { kind: 'keep-open', reason: 'empty-date' };
   }
-  // The Grafana popover now emits a ready-to-commit string (date, time
-  // and tz already combined), and plain text edits carry the whole
-  // value too. Commit verbatim; nothing is re-appended.
+  // The date popover emits a ready-to-commit string (date, time and tz
+  // already combined), and plain text edits carry the whole value too.
+  // Commit verbatim; nothing is re-appended.
   if (inputText === initialText) return { kind: 'noop' };
   return { kind: 'commit', text: inputText };
 }

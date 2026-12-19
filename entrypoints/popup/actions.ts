@@ -13,6 +13,8 @@ import {
   deleteSegment,
   type EditResult,
   insertEntry,
+  insertHashEntry,
+  insertHashSegment,
   insertSegment,
   parseUrl,
   setHash,
@@ -24,17 +26,52 @@ import {
   setSegment,
   setValue,
   toJson,
+  type UrlModel,
 } from '../../src/core/url-model';
 import { isRestrictedUrl, schemeOf } from '../../src/core/restricted';
+import type { ClickAction } from '../../src/core/settings';
 import { stripTracking } from '../../src/core/tracking';
-import { isPunct, type Token } from '../../src/core/url-tokens';
+import { isPunct, type Role, type Token } from '../../src/core/url-tokens';
 import { buildDateTimePopover } from './date-popover';
 import { byId, el, flash } from './dom';
 import { CANNOT_EDIT, DELETABLE, accessibleName, isEditable, keyOf, plainOf, tokenById } from './parts';
-import { type App, BROWSER, followTab, requireModel } from './state';
+import { type App, BROWSER, type Fresh, followTab, requireModel } from './state';
 import { copyToClipboard } from './toast';
 
 export type ContainerId = 'url-line' | 'params';
+
+type IndexEdit = (model: UrlModel, index: number, text: string) => EditResult;
+
+/** The edit behind each editable role. Host and fragment take no index. */
+const SET: Partial<Record<Role, IndexEdit>> = {
+  host: (m, _i, text) => setHost(m, text),
+  seg: setSegment,
+  key: setKey,
+  val: setValue,
+  hash: (m, _i, text) => setHash(m, text),
+  hashseg: setHashSegment,
+  hashkey: setHashKey,
+  hashval: setHashValue,
+};
+
+/** Deleting a value deletes its whole parameter. */
+const DELETE: Partial<Record<Role, (model: UrlModel, index: number) => EditResult>> = {
+  seg: deleteSegment,
+  key: deleteEntry,
+  val: deleteEntry,
+  hashseg: deleteHashSegment,
+  hashkey: deleteHashEntry,
+  hashval: deleteHashEntry,
+};
+
+export type InsertRole = Fresh['kind'];
+
+const INSERT: Record<InsertRole, (model: UrlModel, index: number, placeholder: string) => EditResult> = {
+  seg: insertSegment,
+  key: (m, i, key) => insertEntry(m, i, key, ''),
+  hashseg: insertHashSegment,
+  hashkey: (m, i, key) => insertHashEntry(m, i, key, ''),
+};
 
 function flashPart(id: string): void {
   for (const node of document.querySelectorAll(`.pt[data-id="${CSS.escape(id)}"]`)) flash(node);
@@ -112,25 +149,11 @@ export function markActive(app: App): void {
 function commitEdit(app: App, t: Token, text: string): EditResult & { changed?: boolean } {
   if (text === t.text) return { ok: true, changed: false };
   const model = requireModel(app.state);
-  const index = t.index ?? 0;
-  const result: EditResult =
-    t.role === 'seg'
-      ? setSegment(model, index, text)
-      : t.role === 'key'
-        ? setKey(model, index, text)
-        : t.role === 'val'
-          ? setValue(model, index, text)
-          : t.role === 'host'
-            ? setHost(model, text)
-            : t.role === 'hash'
-              ? setHash(model, text)
-              : t.role === 'hashseg'
-                ? setHashSegment(model, index, text)
-                : t.role === 'hashkey'
-                  ? setHashKey(model, index, text)
-                  : t.role === 'hashval'
-                    ? setHashValue(model, index, text)
-                    : { ok: false, error: `Cannot edit ${accessibleName(app.state.tok, t)}.` };
+  const edit = SET[t.role];
+  // A missing index is out of range, never silently part 0.
+  const result: EditResult = edit
+    ? edit(model, t.index ?? -1, text)
+    : { ok: false, error: `Cannot edit ${accessibleName(app.state.tok, t)}.` };
   if (!result.ok) {
     app.toast.error(result.error);
     return result;
@@ -220,11 +243,7 @@ export function editPart(
     if (outcome.kind === 'cancel' || outcome.kind === 'noop') {
       done = true;
       state.editing = null;
-      if (fresh) {
-        const model = requireModel(state);
-        if (fresh.kind === 'seg') model.segments.splice(fresh.index, 1);
-        else model.entries.splice(fresh.index, 1);
-      }
+      if (fresh) DELETE[fresh.kind]?.(requireModel(state), fresh.index);
       followTab(state);
       app.render(closePopover());
       return;
@@ -431,15 +450,7 @@ export function deletePart(app: App, t: Token): void {
   const named = t.role === 'val' || t.role === 'hashval'
     ? (keyOf(state.tok, t.role === 'val' ? 'key' : 'hashkey', t.index)?.text ?? t.text)
     : t.text;
-  const index = t.index ?? 0;
-  const result: EditResult =
-    t.role === 'seg'
-      ? deleteSegment(model, index)
-      : t.role === 'key' || t.role === 'val'
-        ? deleteEntry(model, index)
-        : t.role === 'hashseg'
-          ? deleteHashSegment(model, index)
-          : deleteHashEntry(model, index);
+  const result = DELETE[t.role]?.(model, t.index ?? -1) ?? { ok: false, error: `Cannot delete ${accessibleName(state.tok, t)}.` };
   if (!result.ok) {
     app.toast.error(result.error);
     return;
@@ -461,7 +472,7 @@ export function deletePart(app: App, t: Token): void {
 }
 
 /** Opens the editor on a just-added placeholder part, marked fresh so cancel drops it. */
-function editFresh(app: App, t: Token | undefined, fresh: { kind: 'seg' | 'key'; index: number; placeholder: string }) {
+function editFresh(app: App, t: Token | undefined, fresh: Fresh) {
   if (!t) return;
   app.state.activeId = t.id;
   editPart(app, t.id, 'params');
@@ -469,23 +480,19 @@ function editFresh(app: App, t: Token | undefined, fresh: { kind: 'seg' | 'key';
 }
 
 /** Inserts a placeholder segment or parameter at `index` and edits it. */
-export function startInsert(app: App, role: 'seg' | 'key' | string, index: number): void {
+export function startInsert(app: App, role: InsertRole, index: number): void {
   if (app.state.restricted) return;
   const model = requireModel(app.state);
   const placeholder = role === 'seg' || role === 'hashseg' ? 'new' : 'key';
-  let result: EditResult;
-  if (role === 'seg') result = insertSegment(model, index, placeholder);
-  else if (role === 'key') result = insertEntry(model, index, placeholder, '');
-  else return;
+  const result = INSERT[role](model, index, placeholder);
   if (!result.ok) {
     app.toast.error(result.error);
     return;
   }
   if (role === 'key') app.state.paramFilter = '';
   app.render();
-  const kind = role === 'seg' ? 'seg' : 'key';
-  const inserted = app.state.tok.tokens.filter((t) => t.role === kind)[index];
-  editFresh(app, inserted, { kind, index, placeholder });
+  const inserted = app.state.tok.tokens.filter((t) => t.role === role)[index];
+  editFresh(app, inserted, { kind: role, index, placeholder });
 }
 
 /**
@@ -520,7 +527,7 @@ export function addQueryParam(app: App): void {
 }
 
 /** Runs the action a click is mapped to in the settings. */
-export function runClickAction(app: App, action: string, t: Token, containerId: ContainerId): void {
+export function runClickAction(app: App, action: ClickAction, t: Token, containerId: ContainerId): void {
   if (action === 'none') return;
   if (action === 'copy') {
     copyPart(app, t, 'raw');

@@ -23,7 +23,7 @@ Edge or Firefox.
 pnpm typecheck   # tsc --noEmit, strict
 pnpm lint        # Biome
 pnpm test        # unit, corpus and property tests (Vitest)
-pnpm test:coverage   # the same, with a coverage report for src/core
+pnpm test:coverage   # the same, with a coverage report for src/core and storage
 pnpm test:e2e    # end-to-end tests (Playwright, Chromium)
 pnpm test:e2e:firefox   # smoke specs in Firefox (WebdriverIO, needs Firefox 138+)
 pnpm zip && pnpm zip:firefox
@@ -79,7 +79,7 @@ green. Select elements by role, label or `data-testid` only.
   `chrome.storage.local` when sync is missing or fails (Firefox reports an
   unavailable sync as an error). `normalizeSettings` drops unknown fields.
   The storage object is passed in, so tests can use a fake.
-- **Themes** are entries in the `THEMES` array in `src/ui/themes.ts`. Adding one
+- **Themes** are entries in the `THEMES` array in `src/core/themes.ts`. Adding one
   needs no HTML or CSS file.
 - **Icons** (`public/icon/*.png`) are rendered from `tools/icon.svg` and
   `tools/icon-16.svg` by `pnpm icons`. Edit the SVGs, not the PNGs.

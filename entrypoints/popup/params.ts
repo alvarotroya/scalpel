@@ -17,6 +17,7 @@ import {
   copyUntilHere,
   deletePart,
   editPart,
+  type InsertRole,
   startInsert,
   stripTrackingParams,
   trimAfter,
@@ -176,16 +177,8 @@ function applyFilter(app: App): void {
  * `role` scopes the gap to its section; `index` is the slot a new entry
  * lands in (between row index-1 and row index).
  */
-function makeGap(app: App, role: Role, index: number): HTMLDivElement {
+function makeGap(app: App, role: InsertRole, index: number): HTMLDivElement {
   const g = app.state.settings.gap;
-  // Inserting works for path segments and query parameters only; elsewhere
-  // (a fragment route's rows) the gap is a plain spacer.
-  if (role !== 'seg' && role !== 'key') {
-    const spacer = el('div', 'prow-spacer');
-    spacer.setAttribute('role', 'none');
-    spacer.style.setProperty('--gap-size', `${g.size}px`);
-    return spacer;
-  }
   const gap = el('div', 'prow-gap');
   gap.setAttribute('role', 'listitem');
   gap.dataset.testid = 'insert-gap';
