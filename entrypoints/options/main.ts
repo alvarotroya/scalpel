@@ -352,7 +352,8 @@ async function main(): Promise<void> {
     }
     settings.gap = next.gap;
     keepEditing.checked = next.keepEditing;
-    if (css.value !== next.customCss) css.value = next.customCss;
+    // While the user types, the textarea is ahead of the save that comes back here.
+    if (document.activeElement !== css && css.value !== next.customCss) css.value = next.customCss;
   };
   onSettingsChanged(chrome, paint);
 

@@ -3,6 +3,7 @@
 
 import type { UrlModel } from '../../src/core/url-model';
 import type { Tokenized } from '../../src/core/url-tokens';
+import type { Browser } from '../../src/core/restricted';
 import { DEFAULT_SETTINGS, type Settings } from '../../src/core/settings';
 import type { Toast } from './toast';
 import type { Tray } from './tray';
@@ -36,6 +37,9 @@ export interface PopupState {
   /** `role:raw` of the values whose decoded preview is open. */
   expanded: Set<string>;
 }
+
+/** The browser the popup runs in, for isRestrictedUrl. */
+export const BROWSER: Browser = import.meta.env.FIREFOX ? 'firefox' : 'chrome';
 
 export function createState(): PopupState {
   return {

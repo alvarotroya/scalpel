@@ -139,6 +139,24 @@ describe('encoding', () => {
     );
   });
 
+  test('an edit never throws, even on a lone surrogate, and the browser keeps what it builds', () => {
+    fc.assert(
+      fc.property(withEntries, fc.string({ unit: 'binary', maxLength: 12 }), (u, text) => {
+        for (const edit of [
+          (m: UrlModel) => setSegment(m, 0, text),
+          (m: UrlModel) => setKey(m, 0, text),
+          (m: UrlModel) => setValue(m, 0, text),
+        ]) {
+          const m = model(u);
+          if (m.segments.length === 0) m.segments.push({ raw: 'a', text: 'a' });
+          if (!edit(m).ok) continue;
+          const built = buildUrl(m);
+          expect(navigated(built)).toBe(built);
+        }
+      }),
+    );
+  });
+
   test('decoding never throws', () => {
     fc.assert(
       fc.property(fc.string(), (s) => {

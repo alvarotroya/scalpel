@@ -20,12 +20,14 @@ export function createToast(node: HTMLElement): Toast {
   let returnTo: string | undefined;
   const hide = (restoreFocus = true) => {
     clearTimeout(timer);
+    document.removeEventListener('keydown', onKey, true);
     const hadFocus = node.contains(document.activeElement);
     node.classList.add('hidden');
     if (!hadFocus || !restoreFocus) return;
     const back = returnTo && document.querySelector<HTMLElement>(`[data-fk="${CSS.escape(returnTo)}"]`);
     (back || document.querySelector<HTMLElement>('[data-fk]'))?.focus();
   };
+  const onKey = () => hide();
   const arm = () => {
     clearTimeout(timer);
     timer = setTimeout(() => hide(), ms);
@@ -40,11 +42,17 @@ export function createToast(node: HTMLElement): Toast {
     if (!node.matches(':hover')) arm();
   });
   const show = (msg: string, kind?: ToastKind) => {
+    const error = kind === 'error';
+    // An error interrupts; anything else waits its turn.
+    node.setAttribute('role', error ? 'alert' : 'status');
     node.textContent = msg;
     node.classList.remove('hidden', 'notice', 'error');
     if (kind) node.classList.add(kind);
-    ms = 1800;
+    document.removeEventListener('keydown', onKey, true);
+    ms = error ? 5000 : 1800;
     arm();
+    // An error stays until the user types again, so the reason is there while they fix the input.
+    if (error) document.addEventListener('keydown', onKey, true);
   };
   return {
     show,
@@ -68,9 +76,10 @@ export function createToast(node: HTMLElement): Toast {
   };
 }
 
-export function copyToClipboard(text: string, toast: Toast): void {
+/** Copies `text` and confirms with `message`, which says what was copied. */
+export function copyToClipboard(text: string, toast: Toast, message = 'Copied!'): void {
   navigator.clipboard.writeText(text).then(
-    () => toast.notice('Copied!'),
+    () => toast.notice(message),
     () => toast.error('Clipboard denied.'),
   );
 }
