@@ -27,3 +27,14 @@ test('a hovered part on a read-only page offers only Copy', async ({ openPopup }
   await expect(tray.getByRole('button')).toHaveCount(1);
   await expect(tray.getByRole('button', { name: 'Copy', exact: true })).toBeVisible();
 });
+
+test('a tab that moves on to a blob: page turns the popup read-only', async ({ openPopup, site }) => {
+  const { popup, target } = await openPopup(`${site}/report`);
+  await expect(popup.getByRole('button', { name: 'Edit full URL' })).toBeVisible();
+  await target.evaluate(() => {
+    location.href = URL.createObjectURL(new Blob(['<h1>Report</h1>'], { type: 'text/html' }));
+  });
+  await expect(target).toHaveURL(/^blob:/);
+  await expect(popup.getByRole('note')).toHaveText("Extensions can't change blob: pages. Parts are still copyable.");
+  await expect(popup.getByRole('button', { name: 'Edit full URL' })).toHaveCount(0);
+});

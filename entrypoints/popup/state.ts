@@ -3,7 +3,7 @@
 
 import { buildUrl, parseUrl, type UrlModel } from '../../src/core/url-model';
 import type { Tokenized } from '../../src/core/url-tokens';
-import type { Browser } from '../../src/core/restricted';
+import { type Browser, isRestrictedUrl } from '../../src/core/restricted';
 import { DEFAULT_SETTINGS, type Settings } from '../../src/core/settings';
 import type { Toast } from './toast';
 import type { Tray } from './tray';
@@ -65,10 +65,15 @@ export function requireModel(state: PopupState): UrlModel {
   return state.model;
 }
 
-/** Points the model at `tabUrl` when the tab has moved on (a redirect); true when it changed. */
+/**
+ * Points the model at `tabUrl` when it shows something else (the first load,
+ * a redirect), and marks whether that URL is copy only; true when it changed.
+ */
 export function followTab(state: PopupState): boolean {
+  if (state.model && buildUrl(state.model) === state.tabUrl) return false;
   const next = parseUrl(state.tabUrl);
-  if (!next || !state.model || buildUrl(state.model) === state.tabUrl) return false;
+  if (!next) return false;
   state.model = next;
+  state.restricted = isRestrictedUrl(state.tabUrl, BROWSER);
   return true;
 }
