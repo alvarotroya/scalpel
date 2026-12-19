@@ -4,19 +4,19 @@
 import '../../src/ui/styles.css';
 import { DEFAULT_SETTINGS } from '../../src/core/settings';
 import { isRestrictedUrl, schemeOf } from '../../src/core/restricted';
-import { parseUrl } from '../../src/core/url-model';
+import { buildUrl, parseUrl } from '../../src/core/url-model';
 import { icon } from '../../src/ui/icons';
 import { applyPopupSize, bindResizeGrip } from './resize';
 import { tokenizeModel } from '../../src/core/url-tokens';
 import { loadSettings, onSettingsChanged } from '../../src/browser/storage';
-import { navigateTab, openOptionsPage, withTargetTab } from '../../src/browser/tabs';
+import { navigateTab, onTargetTabUrl, openOptionsPage, withTargetTab } from '../../src/browser/tabs';
 import { applyLook } from '../../src/ui/look';
 import { type ContainerId, copyPart, deletePart, editPart, markActive, runClickAction } from './actions';
 import { renderBar, showEmptyState } from './bar';
 import { byId } from './dom';
 import { renderParams } from './params';
 import { CANNOT_EDIT, DELETABLE, isEditable, parts, tokenById } from './parts';
-import { type App, createState } from './state';
+import { type App, BROWSER, createState } from './state';
 import { createToast, setNotice } from './toast';
 import { createTray } from './tray';
 
@@ -193,7 +193,7 @@ function loadCurrentTab(app: App): void {
       showEmptyState('Scalpel works on web pages.\nSwitch to an http or https tab.');
       return;
     }
-    state.restricted = isRestrictedUrl(tab.url, import.meta.env.FIREFOX ? 'firefox' : 'chrome');
+    state.restricted = isRestrictedUrl(tab.url, BROWSER);
     state.tabUrl = tab.url;
     state.model = parseUrl(tab.url);
     if (!state.model) {
@@ -209,6 +209,14 @@ function loadCurrentTab(app: App): void {
     app.render();
     bindContainer(app, byId('url-line'), { arrows: true });
     bindContainer(app, byId('params'), { arrows: false });
+    // The tab may land somewhere else than asked (a redirect); the next edit must start from there.
+    onTargetTabUrl((url) => {
+      state.tabUrl = url;
+      const next = parseUrl(url);
+      if (!next || state.editing || !state.model || buildUrl(state.model) === url) return;
+      state.model = next;
+      app.render();
+    });
   });
 }
 

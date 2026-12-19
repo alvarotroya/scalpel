@@ -15,10 +15,11 @@ const B64 = /^[A-Za-z0-9+/_-]{12,}={0,2}$/;
 function tryBase64(s: string): string | null {
   if (!B64.test(s)) return null;
   try {
-    const decoded = atob(s.replace(/-/g, '+').replace(/_/g, '/'));
-    // Only call it base64 if what comes out is plausible text.
+    const binary = atob(s.replace(/-/g, '+').replace(/_/g, '/'));
+    // Only call it base64 if what comes out is plausible UTF-8 text; fatal throws on anything else.
+    const decoded = new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(binary, c => c.charCodeAt(0)));
     if (decoded.length < 4) return null;
-    if (!/^[\t\n\r\x20-\x7e]+$/.test(decoded)) return null;
+    if (/[^\t\n\r\P{Cc}]/u.test(decoded)) return null;
     return decoded;
   } catch {
     return null;

@@ -10,12 +10,23 @@ export interface Toast {
 
 export function createToast(node: HTMLElement): Toast {
   let timer: ReturnType<typeof setTimeout> | undefined;
+  const hide = () => {
+    clearTimeout(timer);
+    node.classList.add('hidden');
+    document.removeEventListener('keydown', hide, true);
+  };
   const show = (msg: string, kind?: ToastKind) => {
+    const error = kind === 'error';
+    // An error interrupts; anything else waits its turn.
+    node.setAttribute('role', error ? 'alert' : 'status');
     node.textContent = msg;
     node.classList.remove('hidden', 'notice', 'error');
     if (kind) node.classList.add(kind);
     clearTimeout(timer);
-    timer = setTimeout(() => node.classList.add('hidden'), 1800);
+    document.removeEventListener('keydown', hide, true);
+    timer = setTimeout(hide, error ? 5000 : 1800);
+    // An error stays until the user types again, so the reason is there while they fix the input.
+    if (error) document.addEventListener('keydown', hide, true);
   };
   return {
     show,
@@ -24,9 +35,10 @@ export function createToast(node: HTMLElement): Toast {
   };
 }
 
-export function copyToClipboard(text: string, toast: Toast): void {
+/** Copies `text` and confirms with `message`, which says what was copied. */
+export function copyToClipboard(text: string, toast: Toast, message = 'Copied!'): void {
   navigator.clipboard.writeText(text).then(
-    () => toast.notice('Copied!'),
+    () => toast.notice(message),
     () => toast.error('Clipboard denied.'),
   );
 }

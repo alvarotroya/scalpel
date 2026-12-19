@@ -22,7 +22,8 @@ const SEGMENT_KEEP = /%(2C|3B|3A|40|24|26|2B|3D|21|27|28|29|2A)/gi;
 const QUERY_KEEP = /%(2C|3B|3A|40|24|2F|3F|21|27|28|29|2A)/gi;
 
 function encodeWith(keep: RegExp, text: string): string {
-  return encodeURIComponent(text).replace(keep, m => decodeURIComponent(m));
+  // A lone surrogate would make encodeURIComponent throw; U+FFFD is what the URL parser writes for it.
+  return encodeURIComponent(text.toWellFormed()).replace(keep, m => decodeURIComponent(m));
 }
 
 export function encodeSegment(text: string): string {
@@ -664,7 +665,8 @@ export function setHash(model: UrlModel, text: string): EditResult {
     model.hashRoute = null;
     return OK;
   }
-  const withHash = s.startsWith('#') ? s : '#' + s;
+  // Store the fragment the way the browser will write it (`#a b` -> `#a%20b`).
+  const withHash = new URL('http://x/' + (s.startsWith('#') ? s : '#' + s)).hash || '#';
   const route = parseHashRoute(withHash);
   if (route) {
     model.hash = '';

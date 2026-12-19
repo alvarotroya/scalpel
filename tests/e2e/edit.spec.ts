@@ -92,7 +92,7 @@ test.describe('edit navigates the tab', () => {
     const input = popup.getByRole('textbox', { name: 'Edit host' });
     await input.fill('bad host');
     await input.press('Enter');
-    await expect(popup.getByRole('status')).toBeVisible();
+    await expect(popup.getByRole('alert')).toBeVisible();
     await expect(input).toBeVisible();
     await expect(target).toHaveURL(url);
   });

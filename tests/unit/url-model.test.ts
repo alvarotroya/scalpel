@@ -739,6 +739,24 @@ test('setHash replaces the whole fragment, recognising a route when the text nam
   assert.equal(buildUrl(model), 'https://example.com/p');
 });
 
+test('setHash stores the fragment as the browser writes it', async () => {
+  const { setHash } = await importHash();
+  const model = parseUrl('https://example.com/p')!;
+  setHash(model, 'my section é');
+  const built = buildUrl(model);
+  assert.equal(built, 'https://example.com/p#my%20section%20%C3%A9');
+  assert.equal(new URL(built).href, built);
+  setHash(model, '#');
+  assert.equal(buildUrl(model), 'https://example.com/p#');
+});
+
+test('an edit with a lone surrogate returns a result instead of throwing', () => {
+  const model = parseUrl('https://example.com/a?k=v')!;
+  assert.equal(setSegment(model, 0, 'a\uD800b').ok, true);
+  assert.equal(setValue(model, 0, 'x\uDC00').ok, true);
+  assert.equal(buildUrl(model), 'https://example.com/a%EF%BF%BDb?k=x%EF%BF%BD');
+});
+
 test('toJson splits a hash-routed URL into both halves', () => {
   const url = 'https://example.com/a/b?x=1#/u/v?y=2';
   const model = parseUrl(url)!;

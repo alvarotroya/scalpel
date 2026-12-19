@@ -106,6 +106,8 @@ const browser: DemoBrowser = {
         create({ url }: { url: string }) {
           log(`tabs.create ${url}`);
         },
+        // The demo tab never redirects.
+        onUpdated: { addListener() {} },
       },
     };
   },

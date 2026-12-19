@@ -35,7 +35,13 @@ interface Fixtures {
 export const test = base.extend<Fixtures, { serverPort: number }>({
   serverPort: [
     async ({}, use) => {
-      const server: Server = createServer((_req, res) => {
+      const server: Server = createServer((req, res) => {
+        // `/redirect/<path>` answers with a redirect to `/<path>`.
+        if (req.url?.startsWith('/redirect/')) {
+          res.writeHead(302, { location: req.url.slice('/redirect'.length) });
+          res.end();
+          return;
+        }
         res.setHeader('content-type', 'text/html');
         res.end('<!doctype html><title>Test page</title><h1>Test page</h1>');
       });

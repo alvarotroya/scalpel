@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
 
-import { loadSettings, type StorageChrome, saveSettings } from '../../src/browser/storage';
+import { loadSettings, onSettingsChanged, type SettingsChanges, type StorageChrome, saveSettings } from '../../src/browser/storage';
 import {
   CUSTOM_CSS_MAX,
   DEFAULT_SETTINGS,
@@ -86,6 +86,14 @@ test('normalizeSettings truncates an oversized customCss at the cap', () => {
   const oversized = 'a'.repeat(CUSTOM_CSS_MAX + 1000);
   const clean = normalizeSettings({ customCss: oversized });
   assert.equal(clean.customCss.length, CUSTOM_CSS_MAX);
+});
+
+test('normalizeSettings caps customCss by UTF-8 bytes without splitting a character', () => {
+  const clean = normalizeSettings({ customCss: '→'.repeat(CUSTOM_CSS_MAX) }); // 3 bytes each
+  assert.equal(clean.customCss, '→'.repeat(Math.floor(CUSTOM_CSS_MAX / 3)));
+  const emoji = normalizeSettings({ customCss: `a${'🎉'.repeat(CUSTOM_CSS_MAX)}` }).customCss; // 4 bytes each
+  assert.equal(new TextEncoder().encode(emoji).length, 1 + 4 * Math.floor((CUSTOM_CSS_MAX - 1) / 4));
+  assert.ok(emoji.isWellFormed());
 });
 
 test('a popup size is clamped to the popup bounds; anything else is the default', () => {
@@ -208,4 +216,14 @@ test('saving cleans what it is given; legacy keys are dropped', async () => {
 
 test('saving with no storage rejects', async () => {
   await assert.rejects(saveSettings({ runtime: {} }, PICKED));
+});
+
+test('a change that removes the settings (the fallback clearing sync) is ignored, not read as defaults', () => {
+  let fire: (changes: SettingsChanges, area: string) => void = () => {};
+  const chrome: StorageChrome = { storage: { onChanged: { addListener: (cb) => { fire = cb; }, removeListener: () => {} } } };
+  const seen: Settings[] = [];
+  onSettingsChanged(chrome, (next) => seen.push(next));
+  fire({ [STORAGE_KEY]: { newValue: PICKED } }, 'local');
+  fire({ [STORAGE_KEY]: {} }, 'sync');
+  assert.deepEqual(seen, [PICKED]);
 });

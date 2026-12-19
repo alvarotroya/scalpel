@@ -24,11 +24,12 @@ import {
   setSegment,
   setValue,
 } from '../../src/core/url-model';
+import { isRestrictedUrl, schemeOf } from '../../src/core/restricted';
 import { isPunct, type Token } from '../../src/core/url-tokens';
 import { buildDateTimePopover } from './date-popover';
 import { byId, el, flash } from './dom';
 import { CANNOT_EDIT, DELETABLE, accessibleName, isEditable, plainOf, tokenById } from './parts';
-import { type App, requireModel } from './state';
+import { type App, BROWSER, requireModel } from './state';
 import { copyToClipboard } from './toast';
 
 export type ContainerId = 'url-line' | 'params';
@@ -39,7 +40,11 @@ function flashPart(id: string): void {
 
 export function copyPart(app: App, t: Token | null, mode: 'raw' | 'decoded' = 'raw'): void {
   if (!t) return;
-  copyToClipboard(mode === 'decoded' ? plainOf(t) : t.raw, app.toast);
+  copyToClipboard(
+    mode === 'decoded' ? plainOf(t) : t.raw,
+    app.toast,
+    mode === 'decoded' ? 'Copied decoded value' : 'Copied!',
+  );
   flashPart(t.id);
 }
 
@@ -51,14 +56,14 @@ export function copyPart(app: App, t: Token | null, mode: 'raw' | 'decoded' = 'r
 export function copyUntilHere(app: App, t: Token | null): void {
   if (!t) return;
   const { tok } = app.state;
-  copyToClipboard(tok.text.slice(0, t.end), app.toast);
+  copyToClipboard(tok.text.slice(0, t.end), app.toast, `Copied URL up to ${tok.text.slice(Math.max(0, t.start - 1), t.end)}`);
   for (const x of tok.tokens) {
     if (!isPunct(x.role) && x.end <= t.end) flashPart(x.id);
   }
 }
 
 export function copyWholeUrl(app: App): void {
-  copyToClipboard(buildUrl(requireModel(app.state)), app.toast);
+  copyToClipboard(buildUrl(requireModel(app.state)), app.toast, 'Copied URL');
   flash(byId('url-line'));
 }
 
@@ -281,8 +286,13 @@ export function editFullUrl(app: App): void {
       return;
     }
     const parsed = parseUrl(next);
-    if (!parsed) {
-      app.toast.error('Not a valid URL.');
+    const error = !parsed
+      ? 'Not a valid URL.'
+      : isRestrictedUrl(parsed.href, BROWSER)
+        ? `Extensions can't open ${schemeOf(parsed.href)}: pages.`
+        : null;
+    if (!parsed || error) {
+      app.toast.error(error ?? 'Not a valid URL.');
       done = false;
       state.editing = { finish };
       input.select();

@@ -24,7 +24,7 @@ test('an invalid full URL shows an error and keeps the tab', async ({ openPopup,
   const input = popup.getByRole('textbox', { name: 'Edit full URL' });
   await input.fill('not a url');
   await input.press('Enter');
-  await expect(popup.getByRole('status')).toHaveText('Not a valid URL.');
+  await expect(popup.getByRole('alert')).toHaveText('Not a valid URL.');
   await expect(target).toHaveURL(url);
 });
 
@@ -39,14 +39,39 @@ test('Escape leaves the full-URL input without navigating', async ({ openPopup, 
   await expect(target).toHaveURL(url);
 });
 
-test('a navigation the browser refuses puts the real URL back', async ({ openPopup, site }) => {
+test('a full URL the extension cannot open is refused and the input stays open', async ({ openPopup, site }) => {
   const url = `${site}/a?x=1`;
   const { popup, target } = await openPopup(url);
   await popup.getByRole('button', { name: 'Edit full URL' }).click();
   const input = popup.getByRole('textbox', { name: 'Edit full URL' });
   await input.fill('javascript:void(0)');
   await input.press('Enter');
-  await expect(popup.getByRole('status').filter({ hasText: "Can't" })).toBeVisible();
-  await expect(urlBar(popup)).toHaveText(url);
+  await expect(popup.getByRole('alert')).toHaveText("Extensions can't open javascript: pages.");
+  await expect(input).toBeVisible();
   await expect(target).toHaveURL(url);
+  await input.press('Escape');
+  await expect(urlBar(popup)).toHaveText(url);
+});
+
+test('an error toast stays until the next keypress', async ({ openPopup, site }) => {
+  const { popup } = await openPopup(`${site}/a`);
+  await popup.getByRole('button', { name: 'Edit full URL' }).click();
+  const input = popup.getByRole('textbox', { name: 'Edit full URL' });
+  await input.fill('not a url');
+  await input.press('Enter');
+  const alert = popup.getByRole('alert');
+  await popup.waitForTimeout(2500);
+  await expect(alert).toBeVisible();
+  await input.press('End');
+  await expect(alert).toBeHidden();
+});
+
+test('after a redirect the bar shows where the tab landed', async ({ openPopup, site }) => {
+  const { popup, target } = await openPopup(`${site}/a`);
+  await popup.getByRole('button', { name: 'Edit full URL' }).click();
+  const input = popup.getByRole('textbox', { name: 'Edit full URL' });
+  await input.fill(`${site}/redirect/landed?x=1`);
+  await input.press('Enter');
+  await expect(target).toHaveURL(`${site}/landed?x=1`);
+  await expect(urlBar(popup)).toHaveText(`${site}/landed?x=1`);
 });

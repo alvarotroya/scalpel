@@ -32,6 +32,22 @@ export function navigateTab(url: string, onError: () => void, onDone: () => void
   });
 }
 
+/**
+ * Calls back with each URL the target tab moves to while the popup is open,
+ * a server redirect included. The browser leaves the URL out where the
+ * extension may not read it (activeTab after a move to another origin); those
+ * updates are skipped.
+ */
+export function onTargetTabUrl(callback: (url: string) => void): void {
+  withTargetTab((tab) => {
+    const id = tab?.id;
+    if (id === undefined) return;
+    chrome.tabs.onUpdated.addListener((updated, info) => {
+      if (updated === id && info.url) callback(info.url);
+    });
+  });
+}
+
 export function openOptionsPage(): boolean {
   if (!chrome.runtime?.openOptionsPage) return false;
   chrome.runtime.openOptionsPage();

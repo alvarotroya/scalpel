@@ -73,6 +73,18 @@ test('a JWT shows its header and payload', () => {
   assert.match(text, /\n---\n/);
 });
 
+const utf8Base64url = (s: string) =>
+  btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+
+test('base64 of UTF-8 text decodes é and an emoji', () => {
+  assert.equal(plainText(utf8Base64url('café au lait 🎉')), 'café au lait 🎉');
+});
+
+test('a JWT with non-ASCII claims decodes', () => {
+  const jwt = `${utf8Base64url('{"alg":"HS256"}')}.${utf8Base64url('{"name":"José 🚀"}')}.sig-goes-here`;
+  assert.match(plainText(jwt), /"name": "José 🚀"/);
+});
+
 test('three dotted words are not a JWT', () => {
   assert.equal(plainText('www.example.com'), 'www.example.com');
 });

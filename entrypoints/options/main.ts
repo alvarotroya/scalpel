@@ -293,7 +293,8 @@ async function main(): Promise<void> {
       if (out) out.textContent = fmt(Number(next.gap[key]));
     }
     settings.gap = next.gap;
-    if (css.value !== next.customCss) css.value = next.customCss;
+    // While the user types, the textarea is ahead of the save that comes back here.
+    if (document.activeElement !== css && css.value !== next.customCss) css.value = next.customCss;
   });
 }
 
