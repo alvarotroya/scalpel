@@ -33,7 +33,7 @@ export interface PopupState {
   restricted: boolean;
   /** The text in the query filter (shown on a long query); '' shows every row. */
   paramFilter: string;
-  /** Token ids of the rows whose decoded preview is open. */
+  /** `role:raw` of the values whose decoded preview is open. */
   expanded: Set<string>;
 }
 

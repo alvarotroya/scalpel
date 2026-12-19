@@ -292,12 +292,13 @@ function makeExpander(app: App, row: HTMLElement, v: Token, preview: HTMLElement
     row.classList.toggle('expanded', open);
     preview.hidden = !open;
   };
-  paint(app.state.expanded.has(v.id));
+  const key = `${v.role}:${v.raw}`;
+  paint(app.state.expanded.has(key));
   b.addEventListener('click', (e) => {
     e.stopPropagation();
-    const open = !app.state.expanded.has(v.id);
-    if (open) app.state.expanded.add(v.id);
-    else app.state.expanded.delete(v.id);
+    const open = !app.state.expanded.has(key);
+    if (open) app.state.expanded.add(key);
+    else app.state.expanded.delete(key);
     paint(open);
   });
   return b;
