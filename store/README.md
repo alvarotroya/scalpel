@@ -26,6 +26,9 @@ edit the whole URL at once.
 - Untouched parts keep their exact bytes: `%20` stays `%20`.
 - Date values get a calendar with quick ranges.
 - Copy decoded reads percent-encoding, base64, JSON, JWTs and nested URLs.
+- Preview decoded values inline, copy the URL as JSON, and filter long queries.
+- Remove common tracking parameters in one action; Undo restores a deletion or trim.
+- Export and import settings as JSON.
 - Pages the browser does not let extensions change (`chrome://`, `about:`
   and similar) are read-only, but every part can still be copied.
 - Works in Chrome, Edge and Firefox (desktop and Android).
