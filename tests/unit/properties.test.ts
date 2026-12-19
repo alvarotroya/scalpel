@@ -6,7 +6,29 @@ import fc from 'fast-check';
 import { describe, expect, test } from 'vitest';
 import { normalizeSettings } from '../../src/core/settings';
 import {
+  addEntry,
+  addHashEntry,
+  addHashSegment,
+  addSegment,
   buildUrl,
+  clearEntries,
+  clearHashEntries,
+  deleteHashEntry,
+  deleteHashSegment,
+  deleteSegment,
+  type EditResult,
+  insertEntry,
+  insertHashEntry,
+  insertHashSegment,
+  insertSegment,
+  moveHashEntry,
+  moveHashSegment,
+  moveSegment,
+  setHash,
+  setHashKey,
+  setHashSegment,
+  setHashValue,
+  setHost,
   decodeQueryPart,
   deleteEntry,
   encodeQueryPart,
@@ -237,6 +259,57 @@ describe('edits', () => {
         deleteEntry(m, 0);
         expect(raws(m)).toHaveLength(before.length - 1);
         expect(navigated(buildUrl(m))).toBe(buildUrl(m));
+      }),
+    );
+  });
+});
+
+// --- Every edit ---
+
+type AnyEdit = (m: UrlModel, i: number, j: number, text: string, host: string) => EditResult;
+
+/** Every exported edit; `i` and `j` are indexes (possibly out of range), `text` typed text. */
+const EDITS: Record<string, AnyEdit> = {
+  setSegment: (m, i, _j, t) => setSegment(m, i, t),
+  deleteSegment: (m, i) => deleteSegment(m, i),
+  addSegment: (m, _i, _j, t) => addSegment(m, t),
+  insertSegment: (m, i, _j, t) => insertSegment(m, i, t),
+  moveSegment: (m, i, j) => moveSegment(m, i, j),
+  setKey: (m, i, _j, t) => setKey(m, i, t),
+  setValue: (m, i, _j, t) => setValue(m, i, t),
+  deleteEntry: (m, i) => deleteEntry(m, i),
+  addEntry: (m, _i, _j, t) => addEntry(m, t, t),
+  insertEntry: (m, i, _j, t) => insertEntry(m, i, t, t),
+  moveEntry: (m, i, j) => moveEntry(m, i, j),
+  clearEntries: (m) => clearEntries(m),
+  setHost: (m, _i, _j, _t, h) => setHost(m, h),
+  setHash: (m, _i, _j, t) => setHash(m, t),
+  setHashSegment: (m, i, _j, t) => setHashSegment(m, i, t),
+  deleteHashSegment: (m, i) => deleteHashSegment(m, i),
+  addHashSegment: (m, _i, _j, t) => addHashSegment(m, t),
+  insertHashSegment: (m, i, _j, t) => insertHashSegment(m, i, t),
+  moveHashSegment: (m, i, j) => moveHashSegment(m, i, j),
+  setHashKey: (m, i, _j, t) => setHashKey(m, i, t),
+  setHashValue: (m, i, _j, t) => setHashValue(m, i, t),
+  deleteHashEntry: (m, i) => deleteHashEntry(m, i),
+  addHashEntry: (m, _i, _j, t) => addHashEntry(m, t, t),
+  insertHashEntry: (m, i, _j, t) => insertHashEntry(m, i, t, t),
+  moveHashEntry: (m, i, j) => moveHashEntry(m, i, j),
+  clearHashEntries: (m) => clearHashEntries(m),
+};
+
+const index = fc.integer({ min: -1, max: 6 });
+const hostText = fc.tuple(host, port).map(([h, p]) => (p ? `${h}:${p}` : h));
+
+describe.each(Object.entries(EDITS))('%s', (_name, run) => {
+  test('the browser keeps the built URL; a refused edit leaves the URL alone', () => {
+    fc.assert(
+      fc.property(url, index, index, typed, hostText, (u, i, j, text, h) => {
+        const m = model(u);
+        const result = run(m, i, j, text, h);
+        const built = buildUrl(m);
+        if (result.ok) expect(navigated(built)).toBe(built);
+        else expect(built).toBe(u);
       }),
     );
   });

@@ -2,7 +2,7 @@
 // edited; an edit navigates the tab to the new URL, nothing is staged.
 
 import '../../src/ui/styles.css';
-import { DEFAULT_SETTINGS } from '../../src/core/settings';
+import { clickDelay, DEFAULT_SETTINGS } from '../../src/core/settings';
 import { isRestrictedUrl, schemeOf } from '../../src/core/restricted';
 import { parseUrl } from '../../src/core/url-model';
 import { icon } from '../../src/ui/icons';
@@ -39,6 +39,7 @@ function createApp(): App {
     },
     navigate(url) {
       navigateTab(
+        state.tabId,
         url,
         () => {
           // The edit is already in the model; show the URL the tab is really on.
@@ -66,7 +67,7 @@ function bindContainer(app: App, container: HTMLElement, { arrows }: { arrows: b
 
   // A click runs the action mapped to its count (single, double, triple) in
   // the settings. Each count waits a short tick so a further click can
-  // supersede it; a triple cannot be superseded, so it runs at once.
+  // supersede it, unless no further count does anything (see clickDelay).
   container.addEventListener('click', (e) => {
     const part = (e.target as Element).closest<HTMLElement>('.pt');
     if (!part) return;
@@ -86,7 +87,7 @@ function bindContainer(app: App, container: HTMLElement, { arrows }: { arrows: b
         runClickAction(app, action, t, containerId);
         markActive(app);
       },
-      detail >= 3 ? 0 : 220,
+      clickDelay(detail, cfg),
     );
   });
 
@@ -193,6 +194,7 @@ function loadCurrentTab(app: App): void {
       showEmptyState('Scalpel works on web pages.\nSwitch to an http or https tab.');
       return;
     }
+    state.tabId = tab.id;
     state.restricted = isRestrictedUrl(tab.url, import.meta.env.FIREFOX ? 'firefox' : 'chrome');
     state.tabUrl = tab.url;
     state.model = parseUrl(tab.url);

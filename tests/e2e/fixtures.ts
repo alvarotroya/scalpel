@@ -12,7 +12,7 @@ function extensionIdFromKey(key: string): string {
   return [...hex].map((c) => String.fromCharCode(97 + Number.parseInt(c, 16))).join('');
 }
 
-const extensionId = extensionIdFromKey(readFileSync(path.join(import.meta.dirname, 'extension-key.txt'), 'utf8'));
+export const extensionId = extensionIdFromKey(readFileSync(path.join(import.meta.dirname, 'extension-key.txt'), 'utf8'));
 
 export interface Opened {
   /** The popup, running as an ordinary tab and pointed at `target`. */
@@ -30,6 +30,11 @@ interface Fixtures {
   openPopup: (url: string) => Promise<Opened>;
   /** Opens the options page in a tab. */
   openOptions: () => Promise<Page>;
+  /**
+   * Fails the test on a console error or an uncaught exception in an extension
+   * page, except those named in an `expected-error` annotation.
+   */
+  extensionErrors: undefined;
 }
 
 export const test = base.extend<Fixtures, { serverPort: number }>({
@@ -55,6 +60,27 @@ export const test = base.extend<Fixtures, { serverPort: number }>({
   extensionId: async ({}, use) => use(extensionId),
   openPopup: async ({ context }, use) => use((url) => openPopupIn(context, url)),
   openOptions: async ({ context }, use) => use(() => openOptionsIn(context)),
+  extensionErrors: [
+    async ({ context }, use) => {
+      const errors: string[] = [];
+      const watch = (page: Page) => {
+        const ours = () => page.url().startsWith('chrome-extension://');
+        page.on('console', (m) => {
+          if (m.type() === 'error' && ours()) errors.push(`console: ${m.text()}`);
+        });
+        page.on('pageerror', (e) => {
+          if (ours()) errors.push(`uncaught: ${e.message}`);
+        });
+      };
+      context.pages().forEach(watch);
+      context.on('page', watch);
+      await use(undefined);
+      // A test that provokes an error on purpose names it in an `expected-error` annotation.
+      const expected = test.info().annotations.filter((a) => a.type === 'expected-error').map((a) => a.description ?? '');
+      expect(errors.filter((e) => !expected.some((x) => e.includes(x))), 'errors in extension pages').toEqual([]);
+    },
+    { auto: true },
+  ],
 });
 
 /** Chromium with the end-to-end build loaded, clipboard access granted. */

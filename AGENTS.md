@@ -43,7 +43,9 @@ for 16 px) by `pnpm icons`. Do not hand-edit the PNGs.
   specs in Firefox (needs Firefox 138+ installed; geckodriver is fetched on
   first use unless `GECKODRIVER_PATH` points at one).
 - CI (`.github/workflows/ci.yml`) runs `typecheck`, `lint`, `unit`, `build`
-  (both zips and `web-ext lint`), `e2e` and `e2e-firefox` as separate jobs.
+  (both zips and `web-ext lint`), `e2e` and `e2e-firefox` as separate jobs;
+  `e2e-release` (`pnpm test:e2e:release`, the real toolbar popup) runs only on
+  release-please PRs and manual runs.
 
 ## End-to-end tests
 
@@ -126,8 +128,8 @@ no Save button.
 
 ## Themes
 
-`src/ui/themes.ts` is the single source of truth: an array of palette objects.
-`themeCss()` emits CSS for every theme wrapped in `:where()`, so a user's
+`src/core/themes.ts` is the single source of truth: an array of palette objects.
+`themeCss()` in `src/ui/themes.ts` emits CSS for every theme wrapped in `:where()`, so a user's
 `:root { --mauve: ... }` in Custom CSS wins by specificity. Each theme sets
 `color-scheme` so native widgets match. Adding a theme is one entry in
 `THEMES`. The `system` pseudo-theme follows `prefers-color-scheme`: paper when
@@ -214,14 +216,15 @@ change and commit the outputs; CI does not run it.
 `.github/workflows/release.yml` runs release-please (`release-please-config.json`,
 `.release-please-manifest.json`, release type `node`). Merging its release PR
 tags `vX.Y.Z`, bumps `package.json` and writes `CHANGELOG.md`; the `build` job
-then uploads both zips, the sources zip, `SHA256SUMS` and a provenance
-attestation to the release. Do not edit the version or the generated
+then builds both zips, the sources zip, `SHA256SUMS` and a provenance
+attestation with a read-only token, and the `upload` job attaches them to the
+release. Do not edit the version or the generated
 changelog sections by hand: commit types decide them.
 
-The release PR is opened with `GITHUB_TOKEN`, so it does not start CI and the
-required checks never report. Close and reopen it, wait for green, then
-squash-merge it (#92 proposes a `RELEASE_PLEASE_TOKEN` fallback as in
-Tabspoon). A docs-only or chore-only change opens no release PR; it ships with
+The release PR is opened with the `RELEASE_PLEASE_TOKEN` secret when it is set,
+and starts CI. Without it, `GITHUB_TOKEN` opens the PR, which starts no CI, and
+the required checks never report: close and reopen it, wait for green, then
+squash-merge it. A docs-only or chore-only change opens no release PR; it ships with
 the next `feat` or `fix`. After the release, check that the Chrome, Firefox and
 sources zips match `SHA256SUMS` and that both manifests show the new version,
 only `activeTab` and `storage`, no `key`, and the CSP.
@@ -276,9 +279,8 @@ once the add-on is on AMO.
 
 The changelog has the released state. Open work is in the issues, each with
 files and a proposed fix. Good first picks: #94 (keyboard focus on the
-"Insert here" pill), #83 and #84 (URL model bugs), #93 (property tests for all
-edits), #92 (release PR CI). #77 (side panel) needs the owner's decision
-because of the new permission; #86 comes before it. #70 is the manual test
+"Insert here" pill), #83 and #84 (URL model bugs). #77 (side panel) needs the owner's decision because of the new
+permission. #70 is the manual test
 record.
 
 ## Maintaining this file

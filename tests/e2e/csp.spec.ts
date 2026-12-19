@@ -5,6 +5,8 @@ import { expect, test } from './fixtures';
 // Custom CSS can select on URL text (aria-labels hold each part), so a remote
 // url() would leak it. The extension pages' CSP must block the request.
 test('custom CSS cannot load a remote image from the popup', async ({ openOptions, openPopup, site }) => {
+  // The blocked request is logged as a console error; that is the point of the test.
+  test.info().annotations.push({ type: 'expected-error', description: 'violates the following Content Security Policy directive' });
   const hits: string[] = [];
   const server = createServer((req, res) => {
     hits.push(req.url ?? '');

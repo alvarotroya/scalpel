@@ -4,7 +4,7 @@
 // a stored value is made trustworthy. Reading and writing them lives in
 // src/browser/storage.ts.
 
-import { themeIds } from '../ui/themes';
+import { themeIds } from './themes';
 
 export type IconStyle = 'off' | 'hover' | 'menu';
 export type ClickAction = 'copy' | 'edit' | 'edit-full-url' | 'none';
@@ -130,4 +130,17 @@ export function normalizePopupSize(raw: unknown): PopupSize | null {
   const width = clampInt(fields.width, POPUP_WIDTH_MIN, POPUP_WIDTH_MAX);
   const height = clampInt(fields.height, POPUP_HEIGHT_MIN, POPUP_HEIGHT_MAX);
   return width === null || height === null ? null : { width, height };
+}
+
+/** How long a click waits for a double or triple click that would replace it. */
+export const CLICK_WAIT_MS = 220;
+
+/**
+ * The wait before the action for click count `detail` runs: none when no
+ * further click count has an action, so a lone single click is instant when
+ * double and triple click do nothing.
+ */
+export function clickDelay(detail: number, clicks: Clicks): number {
+  const later = detail >= 3 ? [] : detail === 2 ? [clicks.triple] : [clicks.double, clicks.triple];
+  return later.some((action) => action !== 'none') ? CLICK_WAIT_MS : 0;
 }

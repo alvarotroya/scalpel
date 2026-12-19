@@ -15,7 +15,8 @@ import {
   type Settings,
 } from '../../src/core/settings';
 import { applyLook } from '../../src/ui/look';
-import { SYSTEM_THEME, THEMES, type Theme } from '../../src/ui/themes';
+import { byId } from '../popup/dom';
+import { SYSTEM_THEME, THEMES, type Theme } from '../../src/core/themes';
 
 const CLICK_LABELS: Record<ClickAction, string> = {
   copy: 'Copy the part',
@@ -42,12 +43,6 @@ const GAP_SLIDERS: { key: keyof Gap; fmt: (n: number) => string }[] = [
   { key: 'size', fmt: (n) => `${n} px` },
   { key: 'debounceMs', fmt: (n) => `${n} ms` },
 ];
-
-function byId<T extends HTMLElement = HTMLElement>(id: string): T {
-  const node = document.getElementById(id);
-  if (!node) throw new Error(`#${id} is missing from the page`);
-  return node as T;
-}
 
 let summaryTimer: ReturnType<typeof setTimeout> | undefined;
 let cssTimer: ReturnType<typeof setTimeout> | undefined;

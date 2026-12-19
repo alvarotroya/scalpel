@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { type Browser, chromium, type FrameLocator, type Page } from '@playwright/test';
 import { preview } from 'vite';
-import { THEMES } from '../src/ui/themes.ts';
+import { THEMES } from '../src/core/themes.ts';
 
 const root = path.resolve(import.meta.dirname, '..');
 const screenshots = path.join(root, 'store/screenshots');
@@ -67,7 +67,7 @@ async function storeScreenshots(): Promise<void> {
   const tokenRow = popup.getByTestId('row-param').filter({ hasText: 'id_token' });
   await tokenRow.hover();
   await tokenRow.getByRole('button', { name: 'Copy decoded' }).click();
-  await popup.getByText('Copied!').waitFor();
+  await popup.getByText(/^Copied/).waitFor();
   await shot(page, '3-copy-decoded.png');
 
   popup = await openDemo(page, { media: 'store', sample: 1 });
@@ -78,6 +78,8 @@ async function storeScreenshots(): Promise<void> {
   const options = page.frameLocator('#options-frame');
   await options.getByRole('radiogroup', { name: 'Theme' }).getByRole('radio').first().waitFor();
   await options.getByTestId('theme-paper').check({ force: true });
+  // Checking the card scrolls it into view; the shot starts at the page's top.
+  await options.locator('body').evaluate((body) => body.ownerDocument.defaultView?.scrollTo(0, 0));
   await page.waitForTimeout(300);
   await shot(page, '5-settings.png');
   await page.context().close();

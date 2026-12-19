@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { remote } from 'webdriverio';
-import type { RowKind, ScalpelDriver } from './driver';
+import { type RowKind, recordClipboard, type ScalpelDriver } from './driver';
 
 const extensionDir = path.resolve(import.meta.dirname, '../../../.output-e2e/firefox-mv3');
 const addonId = 'scalpel@alvarotroya.github.io';
@@ -51,6 +51,7 @@ export class WebDriverDriver implements ScalpelDriver {
     this.tabId = tabId;
     await b.url(`${origin}/popup.html?tabId=${tabId}`);
     await b.$(PART).waitForExist();
+    await b.execute(recordClipboard);
   }
 
   async parts() {
@@ -91,6 +92,20 @@ export class WebDriverDriver implements ScalpelDriver {
     await this.b.execute(() => (document.activeElement as HTMLInputElement).select());
     await this.b.keys(text);
     await this.b.keys('Enter');
+  }
+
+  async submitPickerDate(text: string) {
+    // The field is labelled by its <label>, as getByRole('textbox', { name: 'Date' }) finds it.
+    const field = this.b.$('//*[@data-testid="date-popover"]//label[span[normalize-space()="Date"]]//input');
+    await field.waitForExist();
+    await field.click();
+    await this.b.execute(() => (document.activeElement as HTMLInputElement).select());
+    await this.b.keys(text);
+    await this.b.keys('Enter');
+  }
+
+  async copied() {
+    return this.b.execute(() => (window as Window & { scalpelCopied?: string }).scalpelCopied ?? '');
   }
 
   async targetUrl() {

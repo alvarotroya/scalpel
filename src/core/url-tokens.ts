@@ -27,7 +27,7 @@
 // Punctuation (`isPunct`) is a token too, so the tokens cover the text with
 // no gaps. Editability is the popup's decision, by role.
 
-import { buildUrl, originParts, parseUrl, safeDecode, type UrlModel } from './url-model';
+import { buildUrl, type Entry, originParts, parseUrl, safeDecode, type Segment, type UrlModel } from './url-model';
 
 export type Role =
   | 'scheme'
@@ -126,51 +126,39 @@ export function tokenizeModel(model: UrlModel): Tokenized {
 
   for (const { role, raw } of originParts(model)) push(role, raw, 'origin');
 
-  // Path. An empty path is still a `/`, and an empty segment (`/a//b`) is a
-  // real, zero-width token so its index stays right. An opaque path
-  // (`about:config`) has no leading `/`.
-  if (model.segments.length === 0) {
-    if (!model.opaquePath) push('sep', '/', 'path');
-  } else {
-    model.segments.forEach((seg, index) => {
-      if (index > 0 || !model.opaquePath) push('sep', '/', 'path');
-      push('seg', seg.raw, 'path', { text: seg.text, index });
+  // Segments after a leading `/` (none for the first of an opaque path or a
+  // hash route, whose prefix already ends in `/`). An empty segment (`/a//b`)
+  // is a real, zero-width token so its index stays right.
+  const pushSegments = (segments: Segment[], trailingSlash: boolean, first: boolean, sep: Role, role: Role, group: Group) => {
+    segments.forEach((seg, index) => {
+      if (index > 0 || first) push(sep, '/', group);
+      push(role, seg.raw, group, { text: seg.text, index });
     });
-    if (model.trailingSlash) push('sep', '/', 'path');
-  }
-
-  // Query. A bare flag has a key and nothing else; a bare `?` is only its mark.
-  if (model.hasQuery) push('qmark', '?', 'query');
-  if (model.entries.length > 0) {
-    model.entries.forEach((entry, index) => {
-      if (index > 0) push('amp', '&', 'query');
-      push('key', entry.rawKey, 'query', { text: entry.key, index });
+    if (trailingSlash && segments.length > 0) push(sep, '/', group);
+  };
+  // A bare flag has a key and nothing else; a bare `?` is only its mark.
+  const pushQuery = (entries: Entry[], hasQuery: boolean, r: Record<'qmark' | 'amp' | 'key' | 'eq' | 'val', Role>, group: Group) => {
+    if (hasQuery) push(r.qmark, '?', group);
+    entries.forEach((entry, index) => {
+      if (index > 0) push(r.amp, '&', group);
+      push(r.key, entry.rawKey, group, { text: entry.key, index });
       if (entry.rawValue !== null) {
-        push('eq', '=', 'query');
-        push('val', entry.rawValue, 'query', { text: entry.value, index });
+        push(r.eq, '=', group);
+        push(r.val, entry.rawValue, group, { text: entry.value, index });
       }
     });
-  }
+  };
+
+  // Path. An empty path is still a `/`; an opaque path (`about:config`) has no leading `/`.
+  if (model.segments.length === 0 && !model.opaquePath) push('sep', '/', 'path');
+  pushSegments(model.segments, model.trailingSlash, !model.opaquePath, 'sep', 'seg', 'path');
+  pushQuery(model.entries, model.hasQuery, { qmark: 'qmark', amp: 'amp', key: 'key', eq: 'eq', val: 'val' }, 'query');
 
   if (model.hashRoute) {
     const hr = model.hashRoute;
     push('hashprefix', hr.prefix, 'hash');
-    hr.segments.forEach((seg, index) => {
-      if (index > 0) push('hashsep', '/', 'hash');
-      push('hashseg', seg.raw, 'hash', { text: seg.text, index });
-    });
-    if (hr.trailingSlash && hr.segments.length > 0) push('hashsep', '/', 'hash');
-    if (hr.hasQuery) push('hashqmark', '?', 'hash');
-    if (hr.entries.length > 0) {
-      hr.entries.forEach((entry, index) => {
-        if (index > 0) push('hashamp', '&', 'hash');
-        push('hashkey', entry.rawKey, 'hash', { text: entry.key, index });
-        if (entry.rawValue !== null) {
-          push('hasheq', '=', 'hash');
-          push('hashval', entry.rawValue, 'hash', { text: entry.value, index });
-        }
-      });
-    }
+    pushSegments(hr.segments, hr.trailingSlash, false, 'hashsep', 'hashseg', 'hash');
+    pushQuery(hr.entries, hr.hasQuery, { qmark: 'hashqmark', amp: 'hashamp', key: 'hashkey', eq: 'hasheq', val: 'hashval' }, 'hash');
   } else if (model.hash) {
     push('hash', model.hash, 'hash', { text: safeDecode(model.hash.slice(1)) });
   }

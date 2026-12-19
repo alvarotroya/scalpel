@@ -4,6 +4,7 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -85,6 +86,13 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
+      - id: playwright
+        run: echo "version=$(pnpm exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+      # The browser download is keyed by Playwright's version; the system packages still install every run.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
       - run: pnpm exec playwright install --with-deps chromium
       # The fixtures launch Chromium headless (new headless mode loads extensions), so no X server is needed.
       - run: pnpm test:e2e
@@ -96,6 +104,19 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 14
+
+  # The real toolbar popup (tests/e2e/release/): release PRs and manual runs only.
+  e2e-release:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.head_ref, 'release-please--')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:e2e:release
 
   e2e-firefox:
     runs-on: ubuntu-latest

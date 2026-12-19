@@ -9,7 +9,7 @@ import type { Tray } from './tray';
 
 /** An entry the Add flow appended as a placeholder; dropped again on cancel. */
 export interface Fresh {
-  kind: 'seg' | 'key';
+  kind: 'seg' | 'key' | 'hashseg' | 'hashkey';
   index: number;
   placeholder: string;
 }
@@ -22,6 +22,8 @@ export interface Editing {
 
 export interface PopupState {
   model: UrlModel | null;
+  /** The tab read at load; every edit navigates this one. */
+  tabId: number | undefined;
   /** The last URL the tab was on or accepted; a refused navigation goes back to it. */
   tabUrl: string;
   settings: Settings;
@@ -36,6 +38,7 @@ export interface PopupState {
 export function createState(): PopupState {
   return {
     model: null,
+    tabId: undefined,
     tabUrl: '',
     settings: DEFAULT_SETTINGS,
     tok: { text: '', tokens: [] },

@@ -6,6 +6,8 @@ import { test } from 'vitest';
 
 import { loadSettings, type StorageChrome, saveSettings } from '../../src/browser/storage';
 import {
+  CLICK_WAIT_MS,
+  clickDelay,
   CUSTOM_CSS_MAX,
   DEFAULT_SETTINGS,
   normalizeSettings,
@@ -208,4 +210,14 @@ test('saving cleans what it is given; legacy keys are dropped', async () => {
 
 test('saving with no storage rejects', async () => {
   await assert.rejects(saveSettings({ runtime: {} }, PICKED));
+});
+
+test('a click waits only when a further click count has an action', () => {
+  const clicks = (double: string, triple: string) => ({ single: 'copy', double, triple }) as Settings['clicks'];
+  assert.equal(clickDelay(1, clicks('edit', 'edit-full-url')), CLICK_WAIT_MS);
+  assert.equal(clickDelay(1, clicks('none', 'none')), 0);
+  assert.equal(clickDelay(1, clicks('none', 'edit')), CLICK_WAIT_MS);
+  assert.equal(clickDelay(2, clicks('edit', 'none')), 0);
+  assert.equal(clickDelay(2, clicks('edit', 'copy')), CLICK_WAIT_MS);
+  assert.equal(clickDelay(3, clicks('edit', 'copy')), 0);
 });
