@@ -2,7 +2,7 @@
 // text on the bar's ground (`--mantle`) meets WCAG 2 contrast.
 
 import { describe, expect, test } from 'vitest';
-import { THEMES } from '../../src/ui/themes';
+import { THEMES } from '../../src/core/themes';
 
 /** WCAG 2 relative luminance of `#rrggbb`. */
 function luminance(hex: string): number {

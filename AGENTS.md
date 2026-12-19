@@ -280,7 +280,7 @@ once the add-on is on AMO.
 ## Where things stand
 
 The changelog has the released state. Open work is in the issues, each with
-files and a proposed fix. Good first pick: #84 (a URL model bug). #77 (side panel) needs the owner's decision because of the new
+files and a proposed fix. #77 (side panel) needs the owner's decision because of the new
 permission. #70 is the manual test
 record.
 
