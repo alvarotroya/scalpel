@@ -1,7 +1,7 @@
 // Everything the popup knows, in one object passed to each module instead of
 // module-level globals.
 
-import type { UrlModel } from '../../src/core/url-model';
+import { buildUrl, parseUrl, type UrlModel } from '../../src/core/url-model';
 import type { Tokenized } from '../../src/core/url-tokens';
 import type { Browser } from '../../src/core/restricted';
 import { DEFAULT_SETTINGS, type Settings } from '../../src/core/settings';
@@ -63,4 +63,12 @@ export interface App {
 export function requireModel(state: PopupState): UrlModel {
   if (!state.model) throw new Error('No URL is loaded');
   return state.model;
+}
+
+/** Points the model at `tabUrl` when the tab has moved on (a redirect); true when it changed. */
+export function followTab(state: PopupState): boolean {
+  const next = parseUrl(state.tabUrl);
+  if (!next || !state.model || buildUrl(state.model) === state.tabUrl) return false;
+  state.model = next;
+  return true;
 }

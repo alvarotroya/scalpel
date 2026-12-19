@@ -29,7 +29,7 @@ import { isPunct, type Token } from '../../src/core/url-tokens';
 import { buildDateTimePopover } from './date-popover';
 import { byId, el, flash } from './dom';
 import { CANNOT_EDIT, DELETABLE, accessibleName, isEditable, plainOf, tokenById } from './parts';
-import { type App, BROWSER, requireModel } from './state';
+import { type App, BROWSER, followTab, requireModel } from './state';
 import { copyToClipboard } from './toast';
 
 export type ContainerId = 'url-line' | 'params';
@@ -190,6 +190,7 @@ export function editPart(
         if (fresh.kind === 'seg') model.segments.splice(fresh.index, 1);
         else model.entries.splice(fresh.index, 1);
       }
+      followTab(state);
       closePopover();
       app.render();
       return;
@@ -282,20 +283,23 @@ export function editFullUrl(app: App): void {
     state.editing = null;
     const next = input.value.trim();
     if (!go || next === '' || next === state.tok.text) {
+      followTab(state);
       app.render();
       return;
     }
-    const parsed = parseUrl(next);
-    const error = !parsed
-      ? 'Not a valid URL.'
-      : isRestrictedUrl(parsed.href, BROWSER)
-        ? `Extensions can't open ${schemeOf(parsed.href)}: pages.`
-        : null;
-    if (!parsed || error) {
-      app.toast.error(error ?? 'Not a valid URL.');
+    const refuse = (message: string) => {
+      app.toast.error(message);
       done = false;
       state.editing = { finish };
       input.select();
+    };
+    const parsed = parseUrl(next);
+    if (!parsed) {
+      refuse('Not a valid URL.');
+      return;
+    }
+    if (isRestrictedUrl(parsed.href, BROWSER)) {
+      refuse(`Extensions can't open ${schemeOf(parsed.href)}: pages.`);
       return;
     }
     state.model = parsed;

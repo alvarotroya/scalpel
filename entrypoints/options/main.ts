@@ -9,6 +9,7 @@ import {
   type ClickAction,
   type Clicks,
   CUSTOM_CSS_MAX,
+  clipCustomCss,
   type Gap,
   ICON_STYLES,
   type IconStyle,
@@ -251,9 +252,14 @@ async function main(): Promise<void> {
 
   const css = byId<HTMLTextAreaElement>('customCss');
   css.value = settings.customCss;
-  css.maxLength = CUSTOM_CSS_MAX;
   byId('css-limit').textContent = CUSTOM_CSS_MAX.toLocaleString();
   css.addEventListener('input', () => {
+    const clipped = clipCustomCss(css.value);
+    if (clipped !== css.value) {
+      const caret = Math.min(css.selectionStart, clipped.length);
+      css.value = clipped;
+      css.setSelectionRange(caret, caret);
+    }
     clearTimeout(cssTimer);
     cssTimer = setTimeout(() => save({ customCss: css.value }), 400);
   });

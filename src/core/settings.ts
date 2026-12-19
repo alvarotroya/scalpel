@@ -73,6 +73,12 @@ export const GAP_DEBOUNCE_MAX = 1000;
  *  and a few rule overrides. */
 export const CUSTOM_CSS_MAX = 6000;
 
+/** The longest prefix of `css` within CUSTOM_CSS_MAX UTF-8 bytes. */
+export function clipCustomCss(css: string): string {
+  // encodeInto writes whole characters only, so the cut never splits one.
+  return css.slice(0, new TextEncoder().encodeInto(css, new Uint8Array(CUSTOM_CSS_MAX)).read);
+}
+
 /** Where the settings sit in a storage area. */
 export const STORAGE_KEY = 'settings';
 
@@ -95,9 +101,7 @@ export function normalizeSettings(raw: unknown): Settings {
   const ids = themeIds();
   const theme = typeof fields.theme === 'string' && ids.includes(fields.theme) ? fields.theme : DEFAULT_SETTINGS.theme;
   const iconStyle = isIconStyle(fields.iconStyle) ? fields.iconStyle : DEFAULT_SETTINGS.iconStyle;
-  let customCss = typeof fields.customCss === 'string' ? fields.customCss : '';
-  // encodeInto writes whole characters only, so the cut never splits one.
-  customCss = customCss.slice(0, new TextEncoder().encodeInto(customCss, new Uint8Array(CUSTOM_CSS_MAX)).read);
+  const customCss = clipCustomCss(typeof fields.customCss === 'string' ? fields.customCss : '');
   const defClicks = DEFAULT_SETTINGS.clicks;
   const pickClick = (v: unknown, def: ClickAction): ClickAction => isClickAction(v) ? v : def;
   const rawClicks: Record<string, unknown> = fieldsOf(fields.clicks) ?? {};

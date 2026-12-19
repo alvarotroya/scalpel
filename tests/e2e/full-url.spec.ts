@@ -75,3 +75,14 @@ test('after a redirect the bar shows where the tab landed', async ({ openPopup, 
   await expect(target).toHaveURL(`${site}/landed?x=1`);
   await expect(urlBar(popup)).toHaveText(`${site}/landed?x=1`);
 });
+
+test('a redirect that lands while an edit is open shows once the edit is cancelled', async ({ openPopup, site }) => {
+  const { popup, target } = await openPopup(`${site}/a`);
+  await popup.getByRole('button', { name: 'Edit full URL' }).click();
+  const input = popup.getByRole('textbox', { name: 'Edit full URL' });
+  await target.goto(`${site}/redirect/landed?x=1`);
+  await expect(target).toHaveURL(`${site}/landed?x=1`);
+  await expect(input).toHaveValue(`${site}/a`);
+  await input.press('Escape');
+  await expect(urlBar(popup)).toHaveText(`${site}/landed?x=1`);
+});

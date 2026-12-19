@@ -176,6 +176,17 @@ test('custom CSS is saved and applied to the popup', async ({ openOptions, openP
   await expect.poll(() => bodyOutline(popup)).not.toBe('rgb(255, 0, 0)');
 });
 
+test('custom CSS stops at the byte limit as it is typed, not only when saved', async ({ openOptions }) => {
+  const options = await openOptions();
+  const css = options.getByRole('textbox', { name: 'Custom CSS' });
+  // U+2192 takes three bytes in UTF-8, so 6,000 bytes hold 2,000 of them.
+  await css.fill('→'.repeat(3000));
+  await expect(css).toHaveValue('→'.repeat(2000));
+  await expect(options.getByTestId('save-status')).toHaveText('Saved.');
+  await options.reload();
+  await expect(css).toHaveValue('→'.repeat(2000));
+});
+
 test('custom CSS does not style the options page, so a broken rule can still be cleared', async ({ openOptions }) => {
   const options = await openOptions();
   const css = options.getByRole('textbox', { name: 'Custom CSS' });
