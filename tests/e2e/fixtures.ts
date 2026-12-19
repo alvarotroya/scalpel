@@ -101,7 +101,7 @@ export function urlBar(popup: Page): Locator {
 
 /** A row in the list below the bar: row-host, row-seg, row-param, row-hashseg or row-hashparam. */
 export function rows(popup: Page, kind: string): Locator {
-  return popup.getByRole('list', { name: 'Parameters' }).getByTestId(kind);
+  return popup.getByRole('group', { name: 'Parameters' }).getByTestId(kind);
 }
 
 /** The row of the given kind whose part has exactly this text. */

@@ -109,11 +109,7 @@ export function normalizeSettings(raw: unknown): Settings {
   };
   const defGap = DEFAULT_SETTINGS.gap;
   const rawGap: Record<string, unknown> = fieldsOf(fields.gap) ?? {};
-  const clamp = (v: unknown, lo: number, hi: number, def: number): number => {
-    const n = Number(v);
-    if (!Number.isFinite(n)) return def;
-    return Math.min(hi, Math.max(lo, Math.round(n)));
-  };
+  const clamp = (v: unknown, lo: number, hi: number, def: number): number => clampInt(v, lo, hi) ?? def;
   const gap: Gap = {
     size: clamp(rawGap.size, GAP_SIZE_MIN, GAP_SIZE_MAX, defGap.size),
     debounceMs: clamp(rawGap.debounceMs, GAP_DEBOUNCE_MIN, GAP_DEBOUNCE_MAX, defGap.debounceMs),
@@ -129,10 +125,11 @@ export function normalizeSettings(raw: unknown): Settings {
   };
 }
 
-const clampInt = (v: unknown, lo: number, hi: number): number | null => {
-  const n = Number(v);
+/** A number or numeric text, clamped and rounded; null for anything else (`Number(null)` would be 0). */
+function clampInt(v: unknown, lo: number, hi: number): number | null {
+  const n = typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' ? Number(v) : Number.NaN;
   return Number.isFinite(n) ? Math.min(hi, Math.max(lo, Math.round(n))) : null;
-};
+}
 
 /** A size within the popup bounds, or null when the value is not a size. */
 export function normalizePopupSize(raw: unknown): PopupSize | null {

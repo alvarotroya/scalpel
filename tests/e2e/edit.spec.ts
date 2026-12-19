@@ -112,6 +112,26 @@ test.describe('delete navigates the tab', () => {
     await expect(target).toHaveURL(`${site}/?sort=asc`);
   });
 
+  test('Undo after a delete takes the tab back', async ({ openPopup, site }) => {
+    const url = `${site}/?id=42&sort=asc`;
+    const { popup, target } = await openPopup(url);
+    await row(popup, 'row-param', '42').getByRole('button', { name: 'Delete' }).click();
+    await expect(target).toHaveURL(`${site}/?sort=asc`);
+    await expect(popup.getByRole('status')).toContainText('Deleted id');
+    await popup.getByRole('status').getByRole('button', { name: 'Undo' }).click();
+    await expect(target).toHaveURL(url);
+    await expect(urlBar(popup)).toHaveText(url);
+  });
+
+  test('Undo after Trim URL after here takes the tab back', async ({ openPopup, site }) => {
+    const url = `${site}/a/b/c?x=1`;
+    const { popup, target } = await openPopup(url);
+    await row(popup, 'row-seg', 'b').getByRole('button', { name: 'Trim URL after here' }).click();
+    await expect(target).toHaveURL(`${site}/a/b`);
+    await popup.getByRole('status').getByRole('button', { name: 'Undo' }).click();
+    await expect(target).toHaveURL(url);
+  });
+
   test('fragment route segment and parameter', async ({ openPopup, site }) => {
     const { popup, target } = await openPopup(`${site}/app#/users/42?tab=profile`);
     await row(popup, 'row-hashparam', 'profile').getByRole('button', { name: 'Delete' }).click();

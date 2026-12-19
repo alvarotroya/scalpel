@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
 
-import { loadSettings, type StorageChrome, saveSettings } from '../../src/browser/storage';
+import { loadSettings, loadSettingsWithArea, type StorageChrome, saveSettings } from '../../src/browser/storage';
 import {
   CUSTOM_CSS_MAX,
   DEFAULT_SETTINGS,
@@ -56,6 +56,9 @@ test('normalizeSettings clamps gap size and debounce to their bounds', () => {
   assert.deepEqual(normalizeSettings({ gap: { size: 0, debounceMs: -50 } }).gap, { size: 4, debounceMs: 0 });
   assert.deepEqual(normalizeSettings({ gap: { size: 999, debounceMs: 99999 } }).gap, { size: 24, debounceMs: 1000 });
   assert.deepEqual(normalizeSettings({ gap: { size: 'nope', debounceMs: 'nope' } }).gap, DEFAULT_GAP);
+  assert.deepEqual(normalizeSettings({ gap: { size: null, debounceMs: '' } }).gap, DEFAULT_GAP);
+  assert.deepEqual(normalizeSettings({ gap: { size: '12', debounceMs: true } }).gap, { size: 12, debounceMs: DEFAULT_GAP.debounceMs });
+  assert.equal(normalizeSettings({ popupSize: { width: null, height: 400 } }).popupSize, null);
   assert.deepEqual(normalizeSettings({ gap: { size: 12.6, debounceMs: 199.4 } }).gap, { size: 13, debounceMs: 199 });
 });
 
@@ -216,4 +219,16 @@ test('keepEditing is on only for a literal true', () => {
   assert.equal(normalizeSettings({ keepEditing: true }).keepEditing, true);
   assert.equal(normalizeSettings({ keepEditing: 'true' }).keepEditing, false);
   assert.equal(normalizeSettings({ keepEditing: 1 }).keepEditing, false);
+});
+
+test('the area the settings live in is reported: local after a fallback, local when sync errors', async () => {
+  const synced = fakeChrome();
+  await saveSettings(synced.chrome, PICKED);
+  assert.equal((await loadSettingsWithArea(synced.chrome)).area, 'sync');
+  const fellBack = fakeChrome();
+  fellBack.stores.local[STORAGE_KEY] = PICKED;
+  assert.deepEqual(await loadSettingsWithArea(fellBack.chrome), { settings: PICKED, area: 'local' });
+  assert.equal((await loadSettingsWithArea(fakeChrome({ syncFails: true }).chrome)).area, 'local');
+  assert.equal((await loadSettingsWithArea(fakeChrome().chrome)).area, 'sync');
+  assert.equal((await loadSettingsWithArea(undefined)).area, null);
 });

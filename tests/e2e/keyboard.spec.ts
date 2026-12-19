@@ -1,0 +1,60 @@
+import { clearClipboard, clipboard, expect, row, setTrayStyle, test, urlBar } from './fixtures';
+
+test('Alt+Down on a row moves it down and the handle keeps focus', async ({ openPopup, site }) => {
+  const { popup, target } = await openPopup(`${site}/?a=1&b=2&c=3`);
+  await row(popup, 'row-param', '1').getByRole('button', { name: 'Copy', exact: true }).focus();
+  await popup.keyboard.press('Alt+ArrowDown');
+  await expect(target).toHaveURL(`${site}/?b=2&a=1&c=3`);
+  await expect(row(popup, 'row-param', '1').getByRole('button', { name: /^Reorder/ })).toBeFocused();
+  await popup.keyboard.press('Alt+ArrowUp');
+  await expect(target).toHaveURL(`${site}/?a=1&b=2&c=3`);
+});
+
+test('each row toolbar is named after its part', async ({ openPopup, site }) => {
+  const { popup } = await openPopup(`${site}/api/v2?id=42`);
+  await expect(popup.getByRole('toolbar', { name: 'Actions for path segment 2: v2' })).toBeVisible();
+  await expect(popup.getByRole('list', { name: 'Query parameters' }).getByRole('listitem')).toHaveCount(1);
+});
+
+test('a part tooltip says what each click does', async ({ openPopup, site }) => {
+  const { popup } = await openPopup(`${site}/api`);
+  await expect(urlBar(popup).getByRole('button', { name: 'path segment 1: api' })).toHaveAttribute(
+    'title',
+    'path segment · click: copy · double-click: edit · triple-click: edit full URL',
+  );
+});
+
+test('Down arrow on a part enters the tray menu; arrows move through it', async ({ openPopup, site }) => {
+  const { popup } = await openPopup(`${site}/api/v2`);
+  await setTrayStyle(popup, 'menu');
+  await clearClipboard(popup);
+  await urlBar(popup).getByRole('button', { name: 'path segment 1: api' }).focus();
+  await popup.keyboard.press('ArrowDown');
+  const tray = popup.getByTestId('part-tray');
+  await expect(tray.getByRole('menuitem', { name: 'Copy', exact: true })).toBeFocused();
+  await popup.keyboard.press('ArrowDown');
+  await expect(tray.getByRole('menuitem', { name: 'Copy URL until here' })).toBeFocused();
+  await popup.keyboard.press('Enter');
+  await expect.poll(() => clipboard(popup)).toBe(`${site}/api`);
+});
+
+test('Tab from a date edit box moves into the picker and keeps the edit', async ({ openPopup, site }) => {
+  const { popup } = await openPopup(`${site}/?from=2026-01-15`);
+  await row(popup, 'row-param', '2026-01-15').getByRole('button', { name: 'Pick a date' }).click();
+  const input = popup.getByRole('textbox', { name: 'Edit value of from' });
+  await input.focus();
+  await popup.keyboard.press('Tab');
+  const picker = popup.getByTestId('date-popover');
+  await expect(picker).toBeVisible();
+  await expect(picker.locator(':focus')).toHaveCount(1);
+});
+
+test('leaving a changed edit box says it was discarded', async ({ openPopup, site }) => {
+  const url = `${site}/a`;
+  const { popup, target } = await openPopup(url);
+  await row(popup, 'row-seg', 'a').getByRole('button', { name: 'Edit', exact: true }).click();
+  await popup.getByRole('textbox', { name: 'Edit path segment 1' }).fill('b');
+  await popup.getByRole('heading').or(popup.locator('.pop-head')).first().click();
+  await expect(popup.getByRole('status')).toHaveText('Edit discarded. Enter applies.');
+  await expect(target).toHaveURL(url);
+});

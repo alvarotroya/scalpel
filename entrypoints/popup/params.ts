@@ -8,6 +8,7 @@ import { trackingIndexes } from '../../src/core/tracking';
 import { buildUrl, moveEntry, moveSegment } from '../../src/core/url-model';
 import { decodeJwt } from '../../src/core/value-inspect';
 import { ROLE_LABEL, type Role, type Token } from '../../src/core/url-tokens';
+import type { ClickAction } from '../../src/core/settings';
 import { type IconName, icon } from '../../src/ui/icons';
 import {
   addPathSegment,
@@ -68,11 +69,14 @@ export function renderParams(app: App): void {
   const needLabels = sections.length > 1;
   for (const sec of sections) {
     if (needLabels) panel.append(el('div', 'params-label', sec.label));
+    const list = el('div', 'prow-list');
+    list.setAttribute('role', 'list');
+    list.setAttribute('aria-label', sec.label);
     if (sec.kind === 'host') {
-      panel.append(makeHostRow(app, sec.scheme, sec.userinfo, sec.host, sec.port));
+      list.append(makeHostRow(app, sec.scheme, sec.userinfo, sec.host, sec.port));
+      panel.append(list);
       continue;
     }
-    const list = el('div', 'prow-list');
     if (sec.kind === 'path') {
       list.dataset.list = sec.role;
       tokens
@@ -178,10 +182,12 @@ function makeGap(app: App, role: Role, index: number): HTMLDivElement {
   // (a fragment route's rows) the gap is a plain spacer.
   if (role !== 'seg' && role !== 'key') {
     const spacer = el('div', 'prow-spacer');
+    spacer.setAttribute('role', 'none');
     spacer.style.setProperty('--gap-size', `${g.size}px`);
     return spacer;
   }
   const gap = el('div', 'prow-gap');
+  gap.setAttribute('role', 'none');
   gap.dataset.testid = 'insert-gap';
   gap.dataset.role = role;
   gap.dataset.index = String(index);
@@ -211,10 +217,8 @@ function makeGap(app: App, role: Role, index: number): HTMLDivElement {
   return gap;
 }
 
-// The list item wraps the button so the control keeps its button role.
 function makeAddRow(label: string, testid: string, run: () => void): HTMLDivElement {
   const item = el('div', 'prow-add-item');
-  item.setAttribute('role', 'listitem');
   const row = el('button', 'prow prow-add');
   row.dataset.testid = testid;
   row.type = 'button';
@@ -348,8 +352,10 @@ function clearDropMarks(): void {
 function attachDrag(app: App, row: HTMLDivElement, kind: 'seg' | 'key', index: number): void {
   const handle = el('span', 'prow-handle');
   handle.append(icon('grip'));
-  handle.setAttribute('aria-label', 'Drag to reorder');
+  handle.setAttribute('aria-label', 'Reorder: drag, or Alt+Up and Alt+Down');
   handle.setAttribute('role', 'button');
+  handle.tabIndex = 0;
+  handle.dataset.fk = `drag:${kind}:${index}`;
   handle.draggable = true;
   handle.dataset.dragKind = kind;
   handle.dataset.dragIndex = String(index);
@@ -379,6 +385,25 @@ function attachDrag(app: App, row: HTMLDivElement, kind: 'seg' | 'key', index: n
     clearDropMarks();
     row.classList.add(isBefore(e) ? 'drop-before' : 'drop-after');
   });
+  const move = (to: number) => {
+    const model = requireModel(app.state);
+    const result = kind === 'seg' ? moveSegment(model, index, to) : moveEntry(model, index, to);
+    if (!result.ok) {
+      app.toast.error(result.error);
+      return;
+    }
+    app.render(`drag:${kind}:${to}`);
+    app.navigate(buildUrl(model));
+  };
+  // The keyboard path for drag: Alt+Up / Alt+Down on anything in the row.
+  row.addEventListener('keydown', (e) => {
+    if (!e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') || app.state.editing) return;
+    const count = row.parentElement?.querySelectorAll(`.prow[data-row-kind="${kind}"]`).length ?? 0;
+    const to = index + (e.key === 'ArrowUp' ? -1 : 1);
+    e.preventDefault();
+    e.stopPropagation();
+    if (to >= 0 && to < count) move(to);
+  });
   row.addEventListener('dragleave', () => row.classList.remove('drop-before', 'drop-after'));
   row.addEventListener('drop', (e) => {
     if (document.body.dataset.dragKind !== kind) return;
@@ -405,6 +430,9 @@ function attachDrag(app: App, row: HTMLDivElement, kind: 'seg' | 'key', index: n
 function rowActions(app: App, t: Token): HTMLDivElement {
   const wrap = el('div', 'row-actions');
   wrap.setAttribute('role', 'toolbar');
+  wrap.setAttribute('aria-label', `Actions for ${accessibleName(app.state.tok, t)}: ${t.text}`);
+  // Trim and Delete sit apart from the harmless buttons, after a small gap.
+  let into: HTMLElement = wrap;
   const btn = (name: IconName, label: string, run: () => void, extra?: string) => {
     const b = el('button', `row-btn${extra ? ` ${extra}` : ''}`);
     b.type = 'button';
@@ -415,7 +443,7 @@ function rowActions(app: App, t: Token): HTMLDivElement {
       e.stopPropagation();
       run();
     });
-    wrap.append(b);
+    into.append(b);
   };
   // Labels are generic ("Copy", not "Copy /v2"): the row shows which part
   // the buttons act on, and the part's own aria-label names it.
@@ -428,6 +456,10 @@ function rowActions(app: App, t: Token): HTMLDivElement {
       app.render();
       editPart(app, t.id, 'params');
     });
+  }
+  if (COPY_UNTIL_HERE.has(t.role) || DELETABLE.has(t.role)) {
+    into = el('span', 'row-actions-danger');
+    wrap.append(into);
   }
   if (COPY_UNTIL_HERE.has(t.role)) btn('cut', 'Trim URL after here', () => trimAfter(app, t), 'danger');
   if (DELETABLE.has(t.role)) btn('delete', 'Delete', () => deletePart(app, t), 'danger');
@@ -453,6 +485,23 @@ function makeDateButton(app: App, t: Token, kind: 'date' | 'datetime'): HTMLButt
   return b;
 }
 
+/** "Query value · click: copy · double-click: edit", from the click settings and what runClickAction does here. */
+function partTitle(app: App, t: Token): string {
+  const { clicks } = app.state.settings;
+  const { restricted } = app.state;
+  const hint = (action: ClickAction): string => {
+    if (action === 'none') return '';
+    if (action === 'edit' && isEditable(t) && !restricted) return 'edit';
+    if (action === 'edit-full-url' && !restricted) return 'edit full URL';
+    return 'copy';
+  };
+  const hints = ([['click', clicks.single], ['double-click', clicks.double], ['triple-click', clicks.triple]] as const)
+    .map(([count, action]) => [count, hint(action)])
+    .filter(([, h]) => h)
+    .map(([count, h]) => `${count}: ${h}`);
+  return [ROLE_LABEL[t.role], ...hints].join(' · ');
+}
+
 /** A part as a button-like span, shared by the bar and the rows. */
 export function makePart(app: App, t: Token, shown: string, fk: string): HTMLSpanElement {
   const { state } = app;
@@ -462,7 +511,7 @@ export function makePart(app: App, t: Token, shown: string, fk: string): HTMLSpa
   part.setAttribute('role', 'button');
   part.classList.toggle('readonly', !(isEditable(t) && !state.restricted));
   part.setAttribute('aria-label', `${accessibleName(state.tok, t)}: ${t.text}`);
-  part.title = ROLE_LABEL[t.role];
+  part.title = partTitle(app, t);
   if (t.id === state.activeId) part.classList.add('on');
   return part;
 }

@@ -6,6 +6,8 @@ export interface Toast {
   show(msg: string, kind?: ToastKind): void;
   error(msg: string): void;
   notice(msg: string): void;
+  /** A notice with an Undo button, kept for 5 s; `undo` runs when it is pressed. */
+  withUndo(msg: string, undo: () => void): void;
 }
 
 export function createToast(node: HTMLElement): Toast {
@@ -21,6 +23,21 @@ export function createToast(node: HTMLElement): Toast {
     show,
     error: (msg) => show(msg, 'error'),
     notice: (msg) => show(msg, 'notice'),
+    withUndo(msg, undo) {
+      show(msg, 'notice');
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'toast-undo';
+      button.textContent = 'Undo';
+      button.addEventListener('click', () => {
+        clearTimeout(timer);
+        node.classList.add('hidden');
+        undo();
+      });
+      node.append(' · ', button);
+      clearTimeout(timer);
+      timer = setTimeout(() => node.classList.add('hidden'), 5000);
+    },
   };
 }
 

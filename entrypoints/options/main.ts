@@ -3,7 +3,7 @@
 // a 400 ms debounce. No Save button anywhere.
 
 import '../../src/ui/styles.css';
-import { loadSettings, onSettingsChanged, saveSettings } from '../../src/browser/storage';
+import { loadSettings, loadSettingsWithArea, onSettingsChanged, saveSettings } from '../../src/browser/storage';
 import {
   CLICK_ACTIONS,
   type ClickAction,
@@ -142,7 +142,15 @@ function showWhere(area: 'sync' | 'local'): void {
 
 // --- Save ---
 
-async function save(patch: Partial<Settings>): Promise<void> {
+let saving: Promise<void> = Promise.resolve();
+
+/** Saves are queued, so two quick ones cannot read the same old settings and lose a change. */
+function save(patch: Partial<Settings>): Promise<void> {
+  saving = saving.then(() => saveNow(patch));
+  return saving;
+}
+
+async function saveNow(patch: Partial<Settings>): Promise<void> {
   try {
     const current = await loadSettings(chrome);
     const area = await saveSettings(chrome, { ...current, ...patch });
@@ -247,7 +255,7 @@ function gapControls(key: keyof Gap) {
 const CLICK_KEYS: (keyof Clicks)[] = ['single', 'double', 'triple'];
 
 async function main(): Promise<void> {
-  const settings = await loadSettings(chrome);
+  const { settings, area } = await loadSettingsWithArea(chrome);
   // Custom CSS styles the popup only: a broken rule must not hide the page that removes it.
   applyLook({ theme: settings.theme, customCss: '' });
   renderThemes(settings.theme);
@@ -311,8 +319,9 @@ async function main(): Promise<void> {
     save({ customCss: '' });
   });
 
-  byId('open-shortcuts').addEventListener('click', (e) => {
-    e.preventDefault();
+  byId('reset-size').addEventListener('click', () => save({ popupSize: null }));
+
+  byId('open-shortcuts').addEventListener('click', () => {
     // Firefox has an API for its shortcut page; Chrome and Edge have a URL.
     const commands = chrome.commands as typeof chrome.commands & { openShortcutSettings?: () => Promise<void> };
     if (commands?.openShortcutSettings) commands.openShortcutSettings();
@@ -321,7 +330,7 @@ async function main(): Promise<void> {
 
   await paintShortcut();
   paintVars();
-  showWhere(chrome.storage?.sync ? 'sync' : 'local');
+  showWhere(area ?? 'local');
 
   // Show settings written elsewhere: by the popup, another device or an import.
   const paint = (next: Settings) => {

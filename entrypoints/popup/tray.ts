@@ -13,6 +13,8 @@ export interface Tray {
   showFor(t: Token, anchor: HTMLElement, opts?: { x?: number }): void;
   hide(): void;
   scheduleHide(): void;
+  /** Moves focus into the open tray; false when none is open. */
+  enter(): boolean;
 }
 
 export function createTray(getApp: () => App): Tray {
@@ -87,6 +89,30 @@ export function createTray(getApp: () => App): Tray {
     tray.dataset.testid = 'part-tray';
     tray.dataset.container = containerId;
     tray.setAttribute('role', asMenu ? 'menu' : 'toolbar');
+    // Arrow keys move between the tray's buttons; Escape returns to the part.
+    tray.addEventListener('keydown', (e) => {
+      const items = [...tray.querySelectorAll<HTMLElement>('button')];
+      const at = items.indexOf(document.activeElement as HTMLElement);
+      const next =
+        e.key === 'ArrowDown' || e.key === 'ArrowRight' ? (at + 1) % items.length
+        : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? (at - 1 + items.length) % items.length
+        : e.key === 'Home' ? 0
+        : e.key === 'End' ? items.length - 1
+        : -1;
+      if (next >= 0) {
+        e.preventDefault();
+        e.stopPropagation();
+        items[next]?.focus();
+      } else if (e.key === 'Escape') {
+        e.stopPropagation();
+        hide();
+        anchor.focus();
+      }
+    });
+    tray.addEventListener('focusout', (e) => {
+      const to = e.relatedTarget as Element | null;
+      if (!to || !(tray.contains(to) || to.closest('.pt'))) scheduleHide();
+    });
     tray.addEventListener('mouseenter', cancelHide);
     tray.addEventListener('mouseleave', scheduleHide);
 
@@ -156,5 +182,13 @@ export function createTray(getApp: () => App): Tray {
     }
   });
 
-  return { showFor, hide, scheduleHide };
+  const enter = () => {
+    const first = node?.querySelector<HTMLElement>('button');
+    if (!first) return false;
+    cancelHide();
+    first.focus();
+    return true;
+  };
+
+  return { showFor, hide, scheduleHide, enter };
 }

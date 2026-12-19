@@ -90,7 +90,7 @@ body {
 
 /* --- Role colours --- */
 .r-scheme, .r-sep, .r-qmark, .r-eq, .r-amp,
-.r-hashsep, .r-hashqmark, .r-hasheq, .r-hashamp { color: var(--surface2); }
+.r-hashsep, .r-hashqmark, .r-hasheq, .r-hashamp { color: var(--muted); }
 .r-hashprefix { color: var(--teal); font-weight: 600; }
 .r-host { color: var(--mauve); }
 .r-userinfo, .r-port { color: var(--pink); }
@@ -216,11 +216,11 @@ body {
 }
 /* A long value shrinks before the parameter name does. */
 .prow .pt.r-key, .prow .pt.r-hashkey { flex-shrink: 0; max-width: 40%; }
-.prow-eq { color: var(--surface2); }
-.prow-sep { color: var(--surface2); font-weight: 400; }
+.prow-eq { color: var(--muted); }
+.prow-sep { color: var(--muted); font-weight: 400; }
 .prow-path { gap: 2px; }
 .prow-host { gap: 4px; }
-.prow-scheme { color: var(--surface2); }
+.prow-scheme { color: var(--muted); }
 .prow-userinfo { color: var(--pink); }
 .prow-port { color: var(--pink); }
 .prow-flag {
@@ -351,6 +351,7 @@ body {
   flex-shrink: 0;
   align-items: center;
 }
+.row-actions-danger { display: flex; gap: 3px; margin-left: 10px; }
 .row-actions::before {
   content: '';
   width: 1px;
@@ -556,6 +557,9 @@ body {
 }
 .prow-handle svg { width: 12px; height: 12px; display: block; }
 .prow:hover .prow-handle { opacity: 1; }
+.prow:focus-within .prow-handle, .prow-handle:focus-visible { opacity: 1; }
+/* No hover on touch screens: keep the handle in sight. */
+@media (hover: none) { .prow-handle { opacity: 1; } }
 .prow-handle:hover { color: var(--mauve); }
 .prow-handle:active { cursor: grabbing; }
 .prow.dragging { opacity: 0.4; }
@@ -922,6 +926,16 @@ input.type-over {
 }
 .toast.notice { background: var(--green); color: var(--base); }
 .toast.error { background: var(--red); color: var(--base); }
+.toast-undo {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  font-weight: 700;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
 .hidden { display: none !important; }
 
 /* Hidden from view but read by screen readers; used for keyboard-navigation
@@ -975,6 +989,9 @@ input.type-over {
   :root:not(.sized) #url-line { font-size: 17px; line-height: 1.6; padding: 12px 14px; }
   :root:not(.sized) .pt-btn { min-width: 44px; min-height: 44px; font-size: 17px; padding: 8px 10px; }
   :root:not(.sized) .pt-menu-item { padding: 14px 16px; font-size: 16px; }
+  :root:not(.sized) .row-btn { width: 44px; height: 44px; }
+  /* The picker's inline left comes from the anchor; on a phone it would run off the screen. */
+  :root:not(.sized) .date-popover.gf-pop { left: 12px !important; width: auto; max-width: calc(100vw - 24px); grid-template-columns: 1fr; }
 }
 
 /* ===== Options page =====
@@ -1036,7 +1053,18 @@ body.options {
   color: var(--mauve);
   text-decoration: none;
   font-weight: 500;
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: inherit;
+  font-size: inherit;
+  cursor: pointer;
 }
+.opts h3 { font-size: 13.5px; font-weight: 600; margin: 16px 0 6px; color: var(--text); }
+.opts-keys { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0; font-size: 13px; color: var(--muted); }
+.opts-keys dd { margin: 0; }
+/* The save status stays in view wherever the control that saved is. */
+.opts-status { position: sticky; bottom: 0; padding: 10px 0; background: var(--base); min-height: 1.6em; }
 .opts-link:hover { text-decoration: underline; }
 .opts code {
   font-family: var(--mono-font);
