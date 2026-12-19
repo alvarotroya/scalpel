@@ -1,6 +1,6 @@
 {
   "name": "scalpel",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "Split the current tab's URL into its parts. Copy, edit, insert, reorder or delete one part and navigate to the result.",
   "private": true,
   "type": "module",
