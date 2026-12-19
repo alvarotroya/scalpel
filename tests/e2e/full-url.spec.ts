@@ -1,4 +1,4 @@
-import { expect, test, urlBar } from './fixtures';
+import { expect, setTrayStyle, test, urlBar } from './fixtures';
 
 test('Edit full URL navigates to the typed URL', async ({ openPopup, site }) => {
   const { popup, target } = await openPopup(`${site}/old?x=1`);
@@ -85,4 +85,16 @@ test('a redirect that lands while an edit is open shows once the edit is cancell
   await expect(input).toHaveValue(`${site}/a`);
   await input.press('Escape');
   await expect(urlBar(popup)).toHaveText(`${site}/landed?x=1`);
+});
+
+test('after a redirect the tray acts on the part the tab landed on', async ({ openPopup, site }) => {
+  const { popup, target } = await openPopup(`${site}/api/v2?x=1`);
+  await setTrayStyle(popup, 'menu');
+  await urlBar(popup).getByRole('button', { name: 'path segment 2: v2' }).hover();
+  await expect(popup.getByTestId('part-tray')).toBeVisible();
+  await target.goto(`${site}/redirect/api/v10?x=1`);
+  await expect(urlBar(popup)).toHaveText(`${site}/api/v10?x=1`);
+  await urlBar(popup).getByRole('button', { name: 'path segment 2: v10' }).hover();
+  await popup.getByTestId('part-tray').getByRole('menuitem', { name: 'Trim URL after here' }).click();
+  await expect(target).toHaveURL(`${site}/api/v10`);
 });

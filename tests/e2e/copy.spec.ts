@@ -35,6 +35,15 @@ test('Copy URL until here copies the URL up to the end of the part', async ({ op
   await expect.poll(() => clipboard(popup)).toBe(`${site}/api/v2/users?id=42`);
 });
 
+test('Copy URL until here keeps a long part short in its message', async ({ openPopup, site }) => {
+  const long = 'a'.repeat(100);
+  const { popup } = await openPopup(`${site}/api/${long}`);
+  await clearClipboard(popup);
+  await row(popup, 'row-seg', long).getByRole('button', { name: 'Copy URL until here' }).click();
+  await expect.poll(() => clipboard(popup)).toBe(`${site}/api/${long}`);
+  await expect(popup.getByRole('status')).toHaveText(`Copied URL up to /${'a'.repeat(38)}…`);
+});
+
 test('the host row has no Copy URL until here', async ({ openPopup, site }) => {
   const { popup } = await openPopup(`${site}/api`);
   await expect(row(popup, 'row-host', 'localhost').getByRole('button', { name: 'Copy URL until here' })).toHaveCount(0);
