@@ -38,6 +38,19 @@ test('Down arrow on a part enters the tray menu; arrows move through it', async 
   await expect.poll(() => clipboard(popup)).toBe(`${site}/api`);
 });
 
+test('Escape in the tray menu closes it and returns focus to the part', async ({ openPopup, site }) => {
+  const { popup } = await openPopup(`${site}/api`);
+  await setTrayStyle(popup, 'menu');
+  const part = urlBar(popup).getByRole('button', { name: 'path segment 1: api' });
+  await part.focus();
+  await popup.keyboard.press('ArrowDown');
+  const tray = popup.getByTestId('part-tray');
+  await expect(tray.getByRole('menuitem', { name: 'Copy', exact: true })).toBeFocused();
+  await popup.keyboard.press('Escape');
+  await expect(part).toBeFocused();
+  await expect(tray).toHaveCount(0);
+});
+
 test('Tab from a date edit box moves into the picker and keeps the edit', async ({ openPopup, site }) => {
   const { popup } = await openPopup(`${site}/?from=2026-01-15`);
   await row(popup, 'row-param', '2026-01-15').getByRole('button', { name: 'Pick a date' }).click();
@@ -46,7 +59,7 @@ test('Tab from a date edit box moves into the picker and keeps the edit', async 
   await popup.keyboard.press('Tab');
   const picker = popup.getByTestId('date-popover');
   await expect(picker).toBeVisible();
-  await expect(picker.locator(':focus')).toHaveCount(1);
+  await expect(picker.getByRole('button').first()).toBeFocused();
 });
 
 test('leaving a changed edit box says it was discarded', async ({ openPopup, site }) => {
@@ -54,7 +67,7 @@ test('leaving a changed edit box says it was discarded', async ({ openPopup, sit
   const { popup, target } = await openPopup(url);
   await row(popup, 'row-seg', 'a').getByRole('button', { name: 'Edit', exact: true }).click();
   await popup.getByRole('textbox', { name: 'Edit path segment 1' }).fill('b');
-  await popup.getByRole('heading').or(popup.locator('.pop-head')).first().click();
+  await popup.getByRole('banner').click();
   await expect(popup.getByRole('status')).toHaveText('Edit discarded. Enter applies.');
   await expect(target).toHaveURL(url);
 });

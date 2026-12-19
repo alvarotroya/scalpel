@@ -105,8 +105,8 @@ export function createTray(getApp: () => App): Tray {
         items[next]?.focus();
       } else if (e.key === 'Escape') {
         e.stopPropagation();
-        hide();
         anchor.focus();
+        hide();
       }
     });
     tray.addEventListener('focusout', (e) => {
