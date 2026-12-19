@@ -61,7 +61,9 @@ export function copyPart(app: App, t: Token | null, mode: 'raw' | 'decoded' = 'r
 export function copyUntilHere(app: App, t: Token | null): void {
   if (!t) return;
   const { tok } = app.state;
-  copyToClipboard(tok.text.slice(0, t.end), app.toast, `Copied URL up to ${tok.text.slice(Math.max(0, t.start - 1), t.end)}`);
+  const label = [...tok.text.slice(Math.max(0, t.start - 1), t.end)];
+  const shown = label.length > 40 ? `${label.slice(0, 39).join('')}…` : label.join('');
+  copyToClipboard(tok.text.slice(0, t.end), app.toast, `Copied URL up to ${shown}`);
   for (const x of tok.tokens) {
     if (!isPunct(x.role) && x.end <= t.end) flashPart(x.id);
   }

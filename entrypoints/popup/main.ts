@@ -29,6 +29,7 @@ function createApp(): App {
     tray: createTray(() => app),
     render(focusKey = (document.activeElement as HTMLElement | null)?.dataset?.fk) {
       if (!state.model) return;
+      app.tray.hide();
       state.tok = tokenizeModel(state.model);
       renderBar(app);
       renderParams(app);
