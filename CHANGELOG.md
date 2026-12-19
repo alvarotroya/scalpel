@@ -5,6 +5,13 @@ All notable changes to this project are recorded here. The project uses
 writes each entry from the Conventional Commits merged to `main`; do not edit
 the generated sections by hand.
 
+## [1.4.1](https://github.com/alvarotroya/scalpel/compare/v1.4.0...v1.4.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* **ci:** restore release asset uploads ([#120](https://github.com/alvarotroya/scalpel/issues/120)) ([95240ee](https://github.com/alvarotroya/scalpel/commit/95240ee4c4c61e715fd7df83279b241f9458212d))
+
 ## [1.4.0](https://github.com/alvarotroya/scalpel/compare/v1.3.2...v1.4.0) (2026-12-19)
 
 
