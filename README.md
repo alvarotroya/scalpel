@@ -244,7 +244,7 @@ Every control saves when it changes.
 | Keep editing after Enter | On: <kbd>Enter</kbd> navigates and the input stays open on the new value | Off |
 | Spacer height | 4–24 px | 8 px |
 | Reveal delay | 0–1000 ms before *Insert here* appears | 280 ms |
-| Custom CSS | up to 6000 characters, applied to the popup after the theme (not to the settings page) | empty |
+| Custom CSS | up to 6000 bytes, applied to the popup after the theme (not to the settings page) | empty |
 | Popup size | drag the grip in the popup's bottom-right corner, 480–800 × 280–600 px; double-click it, or use *Reset popup size* on the settings page, to reset | 800 wide, as tall as the URL needs |
 
 Settings are kept in the browser's synced extension storage, or on the device

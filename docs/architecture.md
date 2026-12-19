@@ -41,7 +41,7 @@ when a file in `src/core/` reads `document`, `window`, `chrome`, `navigator`,
 
 | Module | What it does |
 | --- | --- |
-| `tabs.ts` | The tab the popup works on, and navigating it. In the end-to-end build only, `?tabId=N` picks the tab. |
+| `tabs.ts` | The tab the popup works on, navigating it, and the URLs it moves to while the popup is open. In the end-to-end build only, `?tabId=N` picks the tab. |
 | `storage.ts` | Loads and saves settings in `storage.sync` with a `storage.local` fallback; reports changes. Takes the `chrome` object as a parameter so tests pass a fake. |
 
 ### `src/ui/`
@@ -82,8 +82,9 @@ an open popup picks the change up through `onSettingsChanged`.
 4. Otherwise the popup re-renders from the model and calls `navigate`, which
    asks `src/browser/tabs.ts` to update the tab.
 
-Nothing is staged and the popup does not watch the tab: the model is the
-source of truth until the popup closes.
+Nothing is staged. When the tab lands somewhere else (a redirect that
+`tabs.onUpdated` reports), the popup re-parses that URL once no edit is open,
+so the next edit starts from where the tab really is.
 
 ## Tests
 
