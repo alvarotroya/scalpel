@@ -990,6 +990,8 @@ input.type-over {
   :root:not(.sized) .pt-btn { min-width: 44px; min-height: 44px; font-size: 17px; padding: 8px 10px; }
   :root:not(.sized) .pt-menu-item { padding: 14px 16px; font-size: 16px; }
   :root:not(.sized) .row-btn { width: 44px; height: 44px; }
+  /* Five 44px buttons and a long part do not fit one line on a phone: the buttons wrap below. */
+  :root:not(.sized) .prow { flex-wrap: wrap; row-gap: 6px; }
   /* The picker's inline left comes from the anchor; on a phone it would run off the screen. */
   :root:not(.sized) .date-popover.gf-pop { left: 12px !important; width: auto; max-width: calc(100vw - 24px); grid-template-columns: 1fr; }
 }
