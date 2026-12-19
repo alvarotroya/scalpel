@@ -67,7 +67,7 @@ async function storeScreenshots(): Promise<void> {
   const tokenRow = popup.getByTestId('row-param').filter({ hasText: 'id_token' });
   await tokenRow.hover();
   await tokenRow.getByRole('button', { name: 'Copy decoded' }).click();
-  await popup.getByText('Copied!').waitFor();
+  await popup.getByText(/^Copied/).waitFor();
   await shot(page, '3-copy-decoded.png');
 
   popup = await openDemo(page, { media: 'store', sample: 1 });
