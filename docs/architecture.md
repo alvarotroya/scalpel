@@ -65,7 +65,7 @@ resulting `App` to every module; no module keeps popup state in a global.
 | `actions.ts` | Copy, copy until here, copy as JSON, edit a part, edit the full URL, trim, delete, add, insert and strip tracking. |
 | `tray.ts` | The floating tray under a hovered or focused part (menu or icon style). |
 | `date-popover.ts` | The date and datetime picker, built on the vendored Cally web component. |
-| `toast.ts` | The status message and the notice above the bar; clipboard writes. |
+| `toast.ts` | The status message (with Undo after a delete or trim) and the notice above the bar; clipboard writes. |
 | `parts.ts` | Which roles can be edited, deleted or copied up to, and their accessible names. |
 | `dom.ts` | Small DOM helpers. |
 
