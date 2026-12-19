@@ -366,134 +366,122 @@ export const BLANK_SEGMENT = 'Segment cannot be empty.';
 export const BLANK_KEY = 'Key cannot be empty.';
 export const DOT_SEGMENT = "A path segment can't be . or .., which the browser would resolve away.";
 
-/** A path segment from typed text, or the reason it is refused. */
-function pathSegment(model: UrlModel, text: string): Segment | string {
+// --- Path and query edits ---
+//
+// Each edit is written once against a section: the URL's own path and query,
+// or a hash route's (`#/users/42?tab=x`), which have the same shape. The
+// exported names below are one-line wrappers.
+
+type Section = Pick<UrlModel, 'segments' | 'entries' | 'hasQuery'>;
+
+/**
+ * A path segment from typed text, or the reason it is refused. `dots`: the
+ * URL parser resolves `.` and `..` (escaped or not) in a hierarchical path;
+ * an opaque path or a hash route keeps them.
+ */
+function pathSegment(text: string, dots: boolean): Segment | string {
   const trimmed = text.trim();
   if (trimmed === '') return BLANK_SEGMENT;
-  // The URL parser resolves `.` and `..` (escaped or not) in a hierarchical path.
-  if (!model.opaquePath && /^(\.|%2e){1,2}$/i.test(trimmed)) return DOT_SEGMENT;
+  if (dots && /^(\.|%2e){1,2}$/i.test(trimmed)) return DOT_SEGMENT;
   return { raw: encodeSegment(trimmed), text: trimmed };
 }
 
+function newEntry(key: string, value: string): Entry | string {
+  const trimmedKey = key.trim();
+  if (trimmedKey === '') return BLANK_KEY;
+  return { rawKey: encodeQueryPart(trimmedKey), rawValue: encodeQueryPart(value), key: trimmedKey, value };
+}
+
+function moveItem(list: unknown[], from: number, to: number, error: string): EditResult {
+  if (!inRange(list, from)) return reject(error);
+  const target = Math.max(0, Math.min(to, list.length - 1));
+  if (target === from) return OK;
+  const [item] = list.splice(from, 1);
+  list.splice(target, 0, item);
+  return OK;
+}
+
+const edit = {
+  setSegment(sec: Section, index: number, text: string, dots: boolean): EditResult {
+    if (!inRange(sec.segments, index)) return reject(OUT_OF_RANGE);
+    const segment = pathSegment(text, dots);
+    if (typeof segment === 'string') return reject(segment);
+    sec.segments[index] = segment;
+    return OK;
+  },
+  deleteSegment(sec: Section, index: number): EditResult {
+    if (!inRange(sec.segments, index)) return reject(OUT_OF_RANGE);
+    sec.segments.splice(index, 1);
+    return OK;
+  },
+  /** `index` is clamped, so the end of the list appends. */
+  insertSegment(sec: Section, index: number, text: string, dots: boolean): EditResult {
+    const segment = pathSegment(text, dots);
+    if (typeof segment === 'string') return reject(segment);
+    sec.segments.splice(Math.max(0, Math.min(index, sec.segments.length)), 0, segment);
+    return OK;
+  },
+  moveSegment: (sec: Section, from: number, to: number) => moveItem(sec.segments, from, to, 'Segment index out of range.'),
+  setKey(sec: Section, index: number, text: string): EditResult {
+    if (!inRange(sec.entries, index)) return reject(OUT_OF_RANGE);
+    const trimmed = text.trim();
+    if (trimmed === '') return reject(BLANK_KEY);
+    const entry = sec.entries[index]!;
+    entry.rawKey = encodeQueryPart(trimmed);
+    entry.key = trimmed;
+    return OK;
+  },
+  /** Clearing the value of a bare flag leaves it bare, so `debug` does not silently become `debug=`. */
+  setValue(sec: Section, index: number, text: string): EditResult {
+    if (!inRange(sec.entries, index)) return reject(OUT_OF_RANGE);
+    const entry = sec.entries[index]!;
+    if (text === '' && entry.rawValue === null) return OK;
+    entry.rawValue = encodeQueryPart(text);
+    entry.value = text;
+    return OK;
+  },
+  deleteEntry(sec: Section, index: number): EditResult {
+    if (!inRange(sec.entries, index)) return reject(OUT_OF_RANGE);
+    sec.entries.splice(index, 1);
+    sec.hasQuery = sec.entries.length > 0;
+    return OK;
+  },
+  /** `index` is clamped, so the end of the list appends. */
+  insertEntry(sec: Section, index: number, key: string, value: string): EditResult {
+    const entry = newEntry(key, value);
+    if (typeof entry === 'string') return reject(entry);
+    sec.entries.splice(Math.max(0, Math.min(index, sec.entries.length)), 0, entry);
+    sec.hasQuery = true;
+    return OK;
+  },
+  moveEntry: (sec: Section, from: number, to: number) => moveItem(sec.entries, from, to, 'Entry index out of range.'),
+  clearEntries(sec: Section): EditResult {
+    sec.entries.length = 0;
+    sec.hasQuery = false;
+    return OK;
+  },
+};
+
 /** Replace one path segment. A blank segment is rejected (F6). */
-export function setSegment(model: UrlModel, index: number, text: string): EditResult {
-  if (!inRange(model.segments, index)) return reject(OUT_OF_RANGE);
-  const segment = pathSegment(model, text);
-  if (typeof segment === 'string') return reject(segment);
-  model.segments[index] = segment;
-  return OK;
-}
-
-export function deleteSegment(model: UrlModel, index: number): EditResult {
-  if (!inRange(model.segments, index)) return reject(OUT_OF_RANGE);
-  model.segments.splice(index, 1);
-  return OK;
-}
-
-/** Append a new path segment. A blank segment is rejected, as Add already did. */
-export function addSegment(model: UrlModel, text: string): EditResult {
-  const segment = pathSegment(model, text);
-  if (typeof segment === 'string') return reject(segment);
-  model.segments.push(segment);
-  return OK;
-}
-
+export const setSegment = (m: UrlModel, i: number, text: string) => edit.setSegment(m, i, text, !m.opaquePath);
+export const deleteSegment = (m: UrlModel, i: number) => edit.deleteSegment(m, i);
+/** Append a new path segment. A blank segment is rejected. */
+export const addSegment = (m: UrlModel, text: string) => edit.insertSegment(m, m.segments.length, text, !m.opaquePath);
 /** Insert a new path segment at `index`, pushing the rest right. Blank is rejected. */
-export function insertSegment(model: UrlModel, index: number, text: string): EditResult {
-  const segment = pathSegment(model, text);
-  if (typeof segment === 'string') return reject(segment);
-  const i = Math.max(0, Math.min(index, model.segments.length));
-  model.segments.splice(i, 0, segment);
-  return OK;
-}
-
+export const insertSegment = (m: UrlModel, i: number, text: string) => edit.insertSegment(m, i, text, !m.opaquePath);
 /** Move a path segment from `from` to `to` (both post-move positions). */
-export function moveSegment(model: UrlModel, from: number, to: number): EditResult {
-  const n = model.segments.length;
-  if (from < 0 || from >= n) return reject('Segment index out of range.');
-  const target = Math.max(0, Math.min(to, n - 1));
-  if (target === from) return OK;
-  const [item] = model.segments.splice(from, 1);
-  model.segments.splice(target, 0, item!);
-  return OK;
-}
-
+export const moveSegment = (m: UrlModel, from: number, to: number) => edit.moveSegment(m, from, to);
 /** Rename one query param. A blank key is rejected (F6). */
-export function setKey(model: UrlModel, index: number, text: string): EditResult {
-  if (!inRange(model.entries, index)) return reject(OUT_OF_RANGE);
-  const trimmed = text.trim();
-  if (trimmed === '') return reject(BLANK_KEY);
-  const entry = model.entries[index]!;
-  entry.rawKey = encodeQueryPart(trimmed);
-  entry.key = trimmed;
-  return OK;
-}
-
-/**
- * Set one query value. Clearing the value of a bare flag leaves it bare, so
- * `debug` does not silently become `debug=`.
- */
-export function setValue(model: UrlModel, index: number, text: string): EditResult {
-  if (!inRange(model.entries, index)) return reject(OUT_OF_RANGE);
-  const entry = model.entries[index]!;
-  if (text === '' && entry.rawValue === null) return OK;
-  entry.rawValue = encodeQueryPart(text);
-  entry.value = text;
-  return OK;
-}
-
-export function deleteEntry(model: UrlModel, index: number): EditResult {
-  if (!inRange(model.entries, index)) return reject(OUT_OF_RANGE);
-  model.entries.splice(index, 1);
-  model.hasQuery = model.entries.length > 0;
-  return OK;
-}
-
-/** Append a new query param. A blank key is rejected, as Add already did. */
-export function addEntry(model: UrlModel, key: string, value: string): EditResult {
-  const trimmedKey = key.trim();
-  if (trimmedKey === '') return reject(BLANK_KEY);
-  model.entries.push({
-    rawKey: encodeQueryPart(trimmedKey),
-    rawValue: encodeQueryPart(value),
-    key: trimmedKey,
-    value,
-  });
-  model.hasQuery = true;
-  return OK;
-}
-
+export const setKey = (m: UrlModel, i: number, text: string) => edit.setKey(m, i, text);
+export const setValue = (m: UrlModel, i: number, text: string) => edit.setValue(m, i, text);
+export const deleteEntry = (m: UrlModel, i: number) => edit.deleteEntry(m, i);
+/** Append a new query param. A blank key is rejected. */
+export const addEntry = (m: UrlModel, key: string, value: string) => edit.insertEntry(m, m.entries.length, key, value);
 /** Insert a new query param at `index`, pushing the rest right. Blank key is rejected. */
-export function insertEntry(model: UrlModel, index: number, key: string, value: string): EditResult {
-  const trimmedKey = key.trim();
-  if (trimmedKey === '') return reject(BLANK_KEY);
-  const i = Math.max(0, Math.min(index, model.entries.length));
-  model.entries.splice(i, 0, {
-    rawKey: encodeQueryPart(trimmedKey),
-    rawValue: encodeQueryPart(value),
-    key: trimmedKey,
-    value,
-  });
-  model.hasQuery = true;
-  return OK;
-}
-
+export const insertEntry = (m: UrlModel, i: number, key: string, value: string) => edit.insertEntry(m, i, key, value);
 /** Move a query entry from `from` to `to` (both post-move positions). */
-export function moveEntry(model: UrlModel, from: number, to: number): EditResult {
-  const n = model.entries.length;
-  if (from < 0 || from >= n) return reject('Entry index out of range.');
-  const target = Math.max(0, Math.min(to, n - 1));
-  if (target === from) return OK;
-  const [item] = model.entries.splice(from, 1);
-  model.entries.splice(target, 0, item!);
-  return OK;
-}
-
-export function clearEntries(model: UrlModel): EditResult {
-  model.entries.length = 0;
-  model.hasQuery = false;
-  return OK;
-}
+export const moveEntry = (m: UrlModel, from: number, to: number) => edit.moveEntry(m, from, to);
+export const clearEntries = (m: UrlModel) => edit.clearEntries(m);
 
 /**
  * Replace the host. The text is `host` or `host:port`, as the address bar
@@ -584,78 +572,25 @@ function noHashRoute(): EditResult {
   return reject('This URL has no hash route.');
 }
 
-export function setHashSegment(model: UrlModel, index: number, text: string): EditResult {
-  const route = model.hashRoute;
-  if (!route) return noHashRoute();
-  if (!inRange(route.segments, index)) return reject(OUT_OF_RANGE);
-  const trimmed = text.trim();
-  if (trimmed === '') return reject(BLANK_SEGMENT);
-  route.segments[index] = { raw: encodeSegment(trimmed), text: trimmed };
-  return OK;
-}
+/** Runs `fn` on the hash route, or refuses when the URL has none. */
+const onRoute = (m: UrlModel, fn: (route: HashRoute) => EditResult): EditResult =>
+  m.hashRoute ? fn(m.hashRoute) : noHashRoute();
 
-export function deleteHashSegment(model: UrlModel, index: number): EditResult {
-  const route = model.hashRoute;
-  if (!route) return noHashRoute();
-  if (!inRange(route.segments, index)) return reject(OUT_OF_RANGE);
-  route.segments.splice(index, 1);
-  return OK;
-}
-
-export function setHashKey(model: UrlModel, index: number, text: string): EditResult {
-  const route = model.hashRoute;
-  if (!route) return noHashRoute();
-  if (!inRange(route.entries, index)) return reject(OUT_OF_RANGE);
-  const trimmed = text.trim();
-  if (trimmed === '') return reject(BLANK_KEY);
-  const entry = route.entries[index]!;
-  entry.rawKey = encodeQueryPart(trimmed);
-  entry.key = trimmed;
-  return OK;
-}
-
-export function setHashValue(model: UrlModel, index: number, text: string): EditResult {
-  const route = model.hashRoute;
-  if (!route) return noHashRoute();
-  if (!inRange(route.entries, index)) return reject(OUT_OF_RANGE);
-  const entry = route.entries[index]!;
-  if (text === '' && entry.rawValue === null) return OK;
-  entry.rawValue = encodeQueryPart(text);
-  entry.value = text;
-  return OK;
-}
-
-export function deleteHashEntry(model: UrlModel, index: number): EditResult {
-  const route = model.hashRoute;
-  if (!route) return noHashRoute();
-  if (!inRange(route.entries, index)) return reject(OUT_OF_RANGE);
-  route.entries.splice(index, 1);
-  route.hasQuery = route.entries.length > 0;
-  return OK;
-}
-
-export function addHashEntry(model: UrlModel, key: string, value: string): EditResult {
-  const route = model.hashRoute;
-  if (!route) return noHashRoute();
-  const trimmedKey = key.trim();
-  if (trimmedKey === '') return reject(BLANK_KEY);
-  route.entries.push({
-    rawKey: encodeQueryPart(trimmedKey),
-    rawValue: encodeQueryPart(value),
-    key: trimmedKey,
-    value,
-  });
-  route.hasQuery = true;
-  return OK;
-}
-
-export function clearHashEntries(model: UrlModel): EditResult {
-  const route = model.hashRoute;
-  if (!route) return noHashRoute();
-  route.entries.length = 0;
-  route.hasQuery = false;
-  return OK;
-}
+// A hash route is not resolved by the URL parser, so `.` and `..` are kept as typed.
+export const setHashSegment = (m: UrlModel, i: number, text: string) => onRoute(m, r => edit.setSegment(r, i, text, false));
+export const deleteHashSegment = (m: UrlModel, i: number) => onRoute(m, r => edit.deleteSegment(r, i));
+export const addHashSegment = (m: UrlModel, text: string) => onRoute(m, r => edit.insertSegment(r, r.segments.length, text, false));
+export const insertHashSegment = (m: UrlModel, i: number, text: string) => onRoute(m, r => edit.insertSegment(r, i, text, false));
+export const moveHashSegment = (m: UrlModel, from: number, to: number) => onRoute(m, r => edit.moveSegment(r, from, to));
+export const setHashKey = (m: UrlModel, i: number, text: string) => onRoute(m, r => edit.setKey(r, i, text));
+export const setHashValue = (m: UrlModel, i: number, text: string) => onRoute(m, r => edit.setValue(r, i, text));
+export const deleteHashEntry = (m: UrlModel, i: number) => onRoute(m, r => edit.deleteEntry(r, i));
+export const addHashEntry = (m: UrlModel, key: string, value: string) =>
+  onRoute(m, r => edit.insertEntry(r, r.entries.length, key, value));
+export const insertHashEntry = (m: UrlModel, i: number, key: string, value: string) =>
+  onRoute(m, r => edit.insertEntry(r, i, key, value));
+export const moveHashEntry = (m: UrlModel, from: number, to: number) => onRoute(m, r => edit.moveEntry(r, from, to));
+export const clearHashEntries = (m: UrlModel) => onRoute(m, r => edit.clearEntries(r));
 
 /** Replace the whole fragment with a free-text one; drops any hash-route structure. */
 export function setHash(model: UrlModel, text: string): EditResult {

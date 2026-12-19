@@ -2,6 +2,8 @@
 // The extension's own code runs unchanged in two iframes; only `chrome` is
 // replaced (see stub.ts) by the small fake below.
 
+import { byId } from '../entrypoints/popup/dom';
+
 const SAMPLES: { label: string; url: string }[] = [
   {
     label: 'Hotel search with dates',
@@ -29,12 +31,6 @@ type Listener = (changes: Record<string, { newValue?: unknown }>, area: string) 
 
 export interface DemoBrowser {
   chromeStub(): unknown;
-}
-
-function byId<T extends HTMLElement = HTMLElement>(id: string): T {
-  const node = document.getElementById(id);
-  if (!node) throw new Error(`#${id} is missing`);
-  return node as T;
 }
 
 let tabUrl = SAMPLES[0]?.url ?? 'https://example.com/';

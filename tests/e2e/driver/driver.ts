@@ -19,6 +19,14 @@ export interface ScalpelDriver {
   toast(): Promise<string>;
   /** Types into the focused edit box, replacing its text, and presses Enter. */
   submitEdit(text: string): Promise<void>;
+  /** Types a date into the open date picker's Date field and presses Enter. */
+  submitPickerDate(text: string): Promise<void>;
+  /**
+   * The text the popup last wrote to the clipboard. Recorded in the page, since
+   * Firefox lets an extension page read the clipboard only with a permission
+   * Scalpel does not ask for.
+   */
+  copied(): Promise<string>;
   /** The URL of the tab the popup works on. */
   targetUrl(): Promise<string>;
   /** The popup's `data-theme`. */
@@ -28,6 +36,16 @@ export interface ScalpelDriver {
   /** A PNG of the page in front, for failure reports. */
   screenshot(): Promise<Buffer>;
   close(): Promise<void>;
+}
+
+/** Run in the popup: records each clipboard write in `window.scalpelCopied`, then writes it. */
+export function recordClipboard(): void {
+  const clip = navigator.clipboard;
+  const write = clip.writeText.bind(clip);
+  clip.writeText = (text: string) => {
+    (window as Window & { scalpelCopied?: string }).scalpelCopied = text;
+    return write(text);
+  };
 }
 
 export type RowKind = 'row-host' | 'row-seg' | 'row-param' | 'row-hashseg' | 'row-hashparam';

@@ -131,9 +131,16 @@ test('the rows of a long URL scroll in a popup at its maximum height', async ({ 
   await expect(last).toBeInViewport();
 });
 
-test('a fragment route has no insert gaps, since inserting is not supported there', async ({ openPopup, site }) => {
-  const { popup } = await openPopup(`${site}/a/b?x=1&y=2#/users/42?tab=profile&sort=new`);
-  // One gap between the two path segments and one between the two parameters.
-  await expect(popup.getByTestId('insert-gap')).toHaveCount(2);
-  await expect(popup.getByRole('button', { name: 'Insert here' })).toHaveCount(2);
+test('a fragment route gets insert gaps between its rows too', async ({ openPopup, site }) => {
+  const { popup, target } = await openPopup(`${site}/a/b?x=1&y=2#/users/42?tab=profile&sort=new`);
+  // One gap in each of the four sections.
+  await expect(popup.getByTestId('insert-gap')).toHaveCount(4);
+  // A click on the divider line inserts, as on the path and query.
+  await popup.getByTestId('insert-gap').nth(2).click({ position: { x: 30, y: 4 } });
+  await typeOver(popup, 'Edit fragment path segment 2', 'team');
+  await expect(target).toHaveURL(`${site}/a/b?x=1&y=2#/users/team/42?tab=profile&sort=new`);
+  // The fragment path now has three segments, so the parameters' gap is the last one.
+  await popup.getByTestId('insert-gap').last().click({ position: { x: 30, y: 4 } });
+  await typeOver(popup, 'Edit name of fragment parameter 2', 'q');
+  await expect(target).toHaveURL(`${site}/a/b?x=1&y=2#/users/team/42?tab=profile&q=&sort=new`);
 });

@@ -24,6 +24,7 @@
     "dev:demo": "vite --config demo/vite.config.ts --open /demo/",
     "media": "pnpm build:demo && node tools/media.ts",
     "icons": "node tools/make-icons.ts",
+    "test:e2e:release": "VITE_E2E=1 wxt build && playwright test --project=release",
     "test:e2e:firefox": "VITE_E2E=1 wxt build -b firefox && playwright test --project=firefox",
     "test:golden": "UPDATE_GOLDEN=1 vitest run tests/unit/corpus.test.ts",
     "test:coverage": "vitest run --coverage"

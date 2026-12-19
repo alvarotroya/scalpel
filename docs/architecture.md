@@ -19,8 +19,7 @@ entrypoints/popup/   entrypoints/options/      DOM, events, the page's state
 ```
 
 Arrows point at what a layer may import. `src/core/` imports only other
-`src/core/` modules and the theme data in `src/ui/themes.ts` (pure data, used
-to validate a theme id). Biome's `noRestrictedGlobals` rule fails the lint
+`src/core/` modules. Biome's `noRestrictedGlobals` rule fails the lint
 when a file in `src/core/` reads `document`, `window`, `chrome`, `navigator`,
 `location` or another browser global.
 
@@ -33,9 +32,11 @@ when a file in `src/core/` reads `document`, `window`, `chrome`, `navigator`,
 | `value-inspect.ts` | `plainText`: the decoded form of a value (percent, nested URL, JWT, base64, JSON) for Copy decoded and the row preview; `decodeJwt`: a token's header and claims. |
 | `tracking.ts` | `TRACKING_PARAMS` and `stripTracking`: deletes every tracking parameter in one edit. |
 | `date-detect.ts` | Recognises ISO dates and datetimes, keeping the timezone suffix. |
+| `date-ranges.ts` | The date picker's arithmetic: quick ranges ("5 min ago") and splitting and formatting a date or datetime. |
 | `edit-flow.ts` | Decides whether finishing an edit commits, cancels, does nothing or stays open. |
 | `settings.ts` | The settings type, defaults, bounds and `normalizeSettings`. |
 | `restricted.ts` | Schemes an extension may read but not navigate (`chrome:`, `about:`, ...). |
+| `themes.ts` | The theme palettes; adding a theme is one entry in `THEMES`. |
 
 ### `src/browser/`
 
@@ -46,7 +47,7 @@ when a file in `src/core/` reads `document`, `window`, `chrome`, `navigator`,
 
 ### `src/ui/`
 
-`themes.ts` (palettes and the CSS generated from them), `icons.ts` (inline
+`themes.ts` (the CSS generated from the palettes in `src/core/themes.ts`), `icons.ts` (inline
 SVG), `look.ts` (applies theme and custom CSS to a page) and `styles.css`.
 
 ### `entrypoints/popup/`

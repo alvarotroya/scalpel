@@ -53,4 +53,18 @@ test('Copy URL reports a successful copy', async ({ driver, site }) => {
   await driver.openPopup(`${site}/a?b=1`);
   await driver.clickButton('Copy URL');
   await expect.poll(() => driver.toast()).toBe('Copied URL');
+  await expect.poll(() => driver.copied()).toBe(`${site}/a?b=1`);
+});
+
+test('Copy on a row copies that part as it is in the URL', async ({ driver, site }) => {
+  await driver.openPopup(`${site}/api/v2?name=a%20b`);
+  await driver.clickRowButton('row-param', 'a b', 'Copy');
+  await expect.poll(() => driver.copied()).toBe('a%20b');
+});
+
+test('a date typed in the picker navigates the tab', async ({ driver, site }) => {
+  await driver.openPopup(`${site}/?from=2026-01-15&x=1`);
+  await driver.clickRowButton('row-param', '2026-01-15', 'Pick a date');
+  await driver.submitPickerDate('2026-02-20');
+  await expect.poll(() => driver.targetUrl()).toBe(`${site}/?from=2026-02-20&x=1`);
 });
