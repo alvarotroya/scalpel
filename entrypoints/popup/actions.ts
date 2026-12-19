@@ -243,6 +243,10 @@ export function editPart(
     app.navigate(buildUrl(requireModel(state)));
   };
   state.editing = { finish };
+  const leave = () => {
+    if (!done && input.value !== initialText) app.toast.notice(DISCARDED);
+    finish(false);
+  };
 
   if (dateInfo && opts.openPicker) {
     const pop = buildDateTimePopover(
@@ -251,6 +255,7 @@ export function editPart(
       dateInfo,
       () => finish(true),
       () => finish(false),
+      leave,
     );
     popover = pop;
     const app$ = byId('app');
@@ -273,8 +278,7 @@ export function editPart(
 
   input.addEventListener('blur', (e) => {
     if (popover && e.relatedTarget instanceof Node && popover.contains(e.relatedTarget)) return;
-    if (!done && input.value !== initialText) app.toast.notice(DISCARDED);
-    finish(false);
+    leave();
   });
   input.addEventListener('input', () => {
     input.size = Math.max(4, Math.min(80, input.value.length + 1));
@@ -381,9 +385,14 @@ export function trimAfter(app: App, t: Token | null): void {
   offerUndo(app, `Trimmed after ${t.raw}`, before);
 }
 
-/** Toasts `msg` with an Undo that takes the tab back to `before`. */
+/**
+ * Toasts `msg` with an Undo that takes the tab back to `before`, as long as
+ * the bar still shows the URL this action left.
+ */
 function offerUndo(app: App, msg: string, before: string): void {
+  const after = app.state.tok.text;
   app.toast.withUndo(msg, () => {
+    if (app.state.tok.text !== after) return;
     const prev = parseUrl(before);
     if (!prev) return;
     app.state.model = prev;

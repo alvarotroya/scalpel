@@ -62,6 +62,20 @@ test('Tab from a date edit box moves into the picker and keeps the edit', async 
   await expect(picker.getByRole('button').first()).toBeFocused();
 });
 
+test('leaving the date picker after changing the edit box says it was discarded', async ({ openPopup, site }) => {
+  const url = `${site}/?from=2026-01-15`;
+  const { popup, target } = await openPopup(url);
+  await row(popup, 'row-param', '2026-01-15').getByRole('button', { name: 'Pick a date' }).click();
+  const input = popup.getByRole('textbox', { name: 'Edit value of from' });
+  await input.fill('2026-02-20');
+  await popup.keyboard.press('Tab');
+  await expect(popup.getByTestId('date-popover').getByRole('button').first()).toBeFocused();
+  await popup.getByRole('button', { name: 'Open settings' }).focus();
+  await expect(popup.getByTestId('date-popover')).toHaveCount(0);
+  await expect(popup.getByRole('status')).toHaveText('Edit discarded. Enter applies.');
+  await expect(target).toHaveURL(url);
+});
+
 test('leaving a changed edit box says it was discarded', async ({ openPopup, site }) => {
   const url = `${site}/a`;
   const { popup, target } = await openPopup(url);

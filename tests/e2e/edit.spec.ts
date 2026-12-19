@@ -123,6 +123,20 @@ test.describe('delete navigates the tab', () => {
     await expect(urlBar(popup)).toHaveText(url);
   });
 
+  test('Undo does nothing once a later edit has moved the tab on', async ({ openPopup, site }) => {
+    const { popup, target } = await openPopup(`${site}/?id=42&sort=asc`);
+    await row(popup, 'row-param', '42').getByRole('button', { name: 'Delete' }).click();
+    await expect(target).toHaveURL(`${site}/?sort=asc`);
+    const undo = popup.getByRole('status').getByRole('button', { name: 'Undo' });
+    await expect(undo).toBeVisible();
+    await editRow(popup, 'row-param', 'asc', 'desc');
+    await expect(target).toHaveURL(`${site}/?sort=desc`);
+    await undo.click();
+    await expect(popup.getByRole('status')).toBeHidden();
+    await expect(target).toHaveURL(`${site}/?sort=desc`);
+    await expect(urlBar(popup)).toHaveText(`${site}/?sort=desc`);
+  });
+
   test('Undo after Trim URL after here takes the tab back', async ({ openPopup, site }) => {
     const url = `${site}/a/b/c?x=1`;
     const { popup, target } = await openPopup(url);

@@ -41,6 +41,13 @@ test.describe('insert', () => {
     await expect(target).toHaveURL(`${site}/a/b/c`);
   });
 
+  test('each Insert here gap is an item of its list', async ({ openPopup, site }) => {
+    const { popup } = await openPopup(`${site}/?a=1&c=3`);
+    const list = popup.getByRole('list', { name: 'Query parameters' });
+    await expect(list.getByRole('listitem')).toHaveCount(3);
+    await expect(list.getByRole('listitem').nth(1).getByRole('button', { name: 'Insert here' })).toHaveCount(1);
+  });
+
   test('Insert here between two parameters inserts at that place', async ({ openPopup, site }) => {
     const { popup, target } = await openPopup(`${site}/?a=1&c=3`);
     // The path is empty, so the only gap is the one between the two parameters.

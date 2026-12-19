@@ -187,7 +187,7 @@ function makeGap(app: App, role: Role, index: number): HTMLDivElement {
     return spacer;
   }
   const gap = el('div', 'prow-gap');
-  gap.setAttribute('role', 'none');
+  gap.setAttribute('role', 'listitem');
   gap.dataset.testid = 'insert-gap';
   gap.dataset.role = role;
   gap.dataset.index = String(index);
