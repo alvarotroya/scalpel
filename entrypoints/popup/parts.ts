@@ -40,7 +40,7 @@ export function plainOf(t: Token): string {
   return plainText(t.raw, decoderOf(t));
 }
 
-function keyOf(tok: Tokenized, role: 'key' | 'hashkey', index: number | undefined): Token | undefined {
+export function keyOf(tok: Tokenized, role: 'key' | 'hashkey', index: number | undefined): Token | undefined {
   return tok.tokens.find((t) => t.role === role && t.index === index);
 }
 

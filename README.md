@@ -198,11 +198,11 @@ changed; see [Reference](#reference).
 | Copy decoded | row button and part menu, when the part decodes | Copies the decoded value: percent, base64, JSON, JWT or nested URL. |
 | Copy URL until here | path, query and fragment parts | Copies the URL up to the end of this part. |
 | Edit | every part except scheme, port and user info | Replaces the part with an input; <kbd>Enter</kbd> navigates, <kbd>Escape</kbd> cancels. |
-| Trim URL after here | path, query and fragment parts | Navigates to the URL up to the end of this part. |
-| Delete | path segments and parameters | Removes the part and navigates. |
+| Trim URL after here | path, query and fragment parts | Navigates to the URL up to the end of this part; the toast offers Undo for 5 s. |
+| Delete | path segments and parameters | Removes the part and navigates; the toast offers Undo for 5 s. |
 | Add segment / Add parameter | below the path and query rows | Appends a part and opens it for editing. |
 | Insert here | the divider between two rows | Inserts a part at that place. |
-| Drag | the grip at the left of a row | Moves a path segment or query parameter. |
+| Drag | the grip at the left of a row, or <kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>Alt</kbd>+<kbd>↓</kbd> on a row | Moves a path segment or query parameter. |
 | Copy URL / Copy as JSON / Edit full URL | next to the bar | The whole URL; Copy as JSON gives the path as an array and the query as an object. |
 | Show decoded value | the chevron on a value that decodes past its percent-encoding | Opens the decoded value under its row; a JWT shows its claims (signature not checked). |
 | Remove tracking parameters | above the query rows, when the query has any | Deletes every `utm_*`, `fbclid`, `gclid` and similar parameter and navigates once. |
@@ -218,10 +218,13 @@ changed; see [Reference](#reference).
 | Double click | Edit the part |
 | Triple click | Edit the full URL |
 | <kbd>←</kbd> <kbd>→</kbd> <kbd>Home</kbd> <kbd>End</kbd> | Move between parts in the bar |
+| <kbd>↓</kbd> | Move into the focused part's tray, when the hover tray is on |
 | <kbd>Enter</kbd> or <kbd>Space</kbd> | Edit the focused part |
 | <kbd>Backspace</kbd> or <kbd>Delete</kbd> | Delete the focused part |
 | <kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>C</kbd> | Copy the focused part |
 | <kbd>/</kbd> | Focus the parameter filter (ten or more parameters); <kbd>Escape</kbd> clears it |
+| <kbd>Escape</kbd> | Cancel an edit, close the tray |
+| <kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>Alt</kbd>+<kbd>↓</kbd> | Move the focused path segment or parameter row up or down |
 
 Each click count can be set to Copy, Edit, Edit full URL or Do nothing.
 
@@ -242,7 +245,7 @@ Every control saves when it changes.
 | Spacer height | 4–24 px | 8 px |
 | Reveal delay | 0–1000 ms before *Insert here* appears | 280 ms |
 | Custom CSS | up to 6000 characters, applied to the popup after the theme (not to the settings page) | empty |
-| Popup size | drag the grip in the popup's bottom-right corner, 480–800 × 280–600 px; double-click it to reset | 800 wide, as tall as the URL needs |
+| Popup size | drag the grip in the popup's bottom-right corner, 480–800 × 280–600 px; double-click it, or use *Reset popup size* on the settings page, to reset | 800 wide, as tall as the URL needs |
 
 Settings are kept in the browser's synced extension storage, or on the device
 when sync is not available. *Export* and *Import* on the settings page copy

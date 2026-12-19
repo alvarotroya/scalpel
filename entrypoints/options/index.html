@@ -17,14 +17,25 @@
         Press <kbd id="shortcut">&hellip;</kbd> on any tab to open Scalpel.
       </p>
       <p>
-        <a href="#" id="open-shortcuts" class="opts-link">Change it in your browser's shortcut settings &rarr;</a>
+        <button type="button" id="open-shortcuts" class="opts-link">Change it in your browser's shortcut settings &rarr;</button>
       </p>
       <p class="opts-note">On a brand-new install the shortcut may show as unassigned; set it there and it survives updates.</p>
+      <h3>In the popup</h3>
+      <dl class="opts-keys">
+        <dt><kbd>Tab</kbd></dt><dd>Move onto a part, then to the row buttons</dd>
+        <dt><kbd>&larr;</kbd> <kbd>&rarr;</kbd> <kbd>Home</kbd> <kbd>End</kbd></dt><dd>Move between the parts of the URL bar</dd>
+        <dt><kbd>&darr;</kbd></dt><dd>In the URL bar, move into the focused part's tray, when the hover tray is on</dd>
+        <dt><kbd>Enter</kbd></dt><dd>Edit the part; in an edit box, apply it</dd>
+        <dt><kbd>Escape</kbd></dt><dd>Cancel an edit, close the tray</dd>
+        <dt><kbd>Backspace</kbd> <kbd>Delete</kbd></dt><dd>Delete the part</dd>
+        <dt><kbd>Ctrl</kbd>+<kbd>C</kbd></dt><dd>Copy the part</dd>
+        <dt><kbd>Alt</kbd>+<kbd>&uarr;</kbd> <kbd>Alt</kbd>+<kbd>&darr;</kbd></dt><dd>Move a path segment or parameter row up or down</dd>
+      </dl>
     </section>
 
     <section>
       <h2>Theme</h2>
-      <p>Picks the popup palette. The date picker inherits it through <code>color-scheme</code>.</p>
+      <p>Picks the popup palette.</p>
       <div id="themes" class="themes" role="radiogroup" aria-label="Theme"></div>
     </section>
 
@@ -32,16 +43,16 @@
       <h2>Hover tray</h2>
       <p>The floating popover under a part when hovered. Each row already carries its own action buttons.</p>
       <label class="choice">
+        <input type="radio" name="iconStyle" value="off">
+        <span>Off &mdash; no popover. Only the inline row buttons act (default).</span>
+      </label>
+      <label class="choice">
         <input type="radio" name="iconStyle" value="menu">
         <span>Menu &mdash; a labelled list.</span>
       </label>
       <label class="choice">
         <input type="radio" name="iconStyle" value="hover">
         <span>Icons &mdash; a compact row of glyphs.</span>
-      </label>
-      <label class="choice">
-        <input type="radio" name="iconStyle" value="off">
-        <span>Off &mdash; no popover. Only the inline row buttons act (default).</span>
       </label>
     </section>
 
@@ -77,6 +88,8 @@
       <p>
         The gap between two rows where the <em>Insert here +</em> pill reveals on hover. A taller spacer is easier to hit on the way past a row; a longer dwell stops a casual sweep from triggering it.
       </p>
+      <details class="opts-vars">
+      <summary>Spacer height and reveal delay</summary>
       <div class="opts-sliders">
         <label class="slider-row">
           <span>Spacer height</span>
@@ -89,6 +102,13 @@
           <output name="gap.debounceMs-out" class="slider-out"></output>
         </label>
       </div>
+      </details>
+    </section>
+
+    <section>
+      <h2>Popup size</h2>
+      <p>Drag the grip in the popup's bottom-right corner to resize it.</p>
+      <button id="reset-size" type="button" class="opts-btn-secondary">Reset popup size</button>
     </section>
 
     <section>
@@ -103,7 +123,6 @@
 .prow-badge { text-transform: lowercase; }"></textarea>
       <div class="opts-actions">
         <button id="clear-css" type="button" class="opts-btn-secondary">Clear</button>
-        <span id="summary" class="summary" role="status" data-testid="save-status"></span>
       </div>
       <details class="opts-vars">
         <summary>Variables you can override</summary>
@@ -125,6 +144,7 @@
     </section>
 
     <p class="opts-note" id="where"></p>
+    <div class="opts-status"><span id="summary" class="summary" role="status" data-testid="save-status"></span></div>
   </main>
 
   <script type="module" src="./main.ts"></script>

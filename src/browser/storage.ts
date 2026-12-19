@@ -61,20 +61,33 @@ function call<T>(chrome: StorageChrome, invoke: (done: (result: T) => void) => v
  * none, local is read instead. Never rejects: unreadable settings are the defaults.
  */
 export async function loadSettings(chrome: StorageChrome | null | undefined): Promise<Settings> {
+  return (await loadSettingsWithArea(chrome)).settings;
+}
+
+/**
+ * loadSettings, plus the area the settings live in: the one they were read
+ * from, else the first one that answered (where a save would go). Null when
+ * there is no storage at all.
+ */
+export async function loadSettingsWithArea(
+  chrome: StorageChrome | null | undefined,
+): Promise<{ settings: Settings; area: 'sync' | 'local' | null }> {
   const area = areaOf(chrome);
-  if (!chrome || !area) return normalizeSettings(null);
+  if (!chrome || !area) return { settings: normalizeSettings(null), area: null };
   const local = chrome.storage?.local;
-  const areas = [area];
-  if (local && area !== local) areas.push(local);
-  for (const a of areas) {
+  const areas: ['sync' | 'local', StorageAreaLike][] = [[area === chrome.storage?.sync ? 'sync' : 'local', area]];
+  if (local && area !== local) areas.push(['local', local]);
+  let answered: 'sync' | 'local' | null = null;
+  for (const [name, a] of areas) {
     try {
       const result = await call<Record<string, unknown> | undefined>(chrome, done => a.get(STORAGE_KEY, done));
-      if (result && result[STORAGE_KEY] !== undefined) return normalizeSettings(result[STORAGE_KEY]);
+      answered ??= name;
+      if (result && result[STORAGE_KEY] !== undefined) return { settings: normalizeSettings(result[STORAGE_KEY]), area: name };
     } catch {
       // Try the next area.
     }
   }
-  return normalizeSettings(null);
+  return { settings: normalizeSettings(null), area: answered };
 }
 
 /**

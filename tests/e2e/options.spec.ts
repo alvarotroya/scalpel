@@ -139,11 +139,13 @@ test('click mapping: a double click can do nothing', async ({ openOptions, openP
 
 test('the spacer height is saved and sets the gap between rows', async ({ openOptions, openPopup, site }) => {
   const options = await openOptions();
+  await options.getByText('Spacer height and reveal delay').click();
   const height = options.getByLabel('Spacer height');
   await height.fill('20');
   await expect(options.getByTestId('save-status')).toHaveText('Saved.');
   await expect(options.getByText('20 px')).toBeVisible();
   await options.reload();
+  await options.getByText('Spacer height and reveal delay').click();
   await expect(height).toHaveValue('20');
 
   const { popup } = await openPopup(`${site}/a/b`);
@@ -152,10 +154,12 @@ test('the spacer height is saved and sets the gap between rows', async ({ openOp
 
 test('the reveal delay is saved', async ({ openOptions }) => {
   const options = await openOptions();
+  await options.getByText('Spacer height and reveal delay').click();
   const delay = options.getByLabel('Reveal delay');
   await delay.fill('600');
   await expect(options.getByTestId('save-status')).toHaveText('Saved.');
   await options.reload();
+  await options.getByText('Spacer height and reveal delay').click();
   await expect(delay).toHaveValue('600');
   await expect(options.getByText('600 ms')).toBeVisible();
 });
@@ -206,4 +210,16 @@ test('a settings change keeps an edit in progress', async ({ openOptions, openPo
   await input.fill('y');
   await input.press('Enter');
   await expect(target).toHaveURL(`${site}/a?x=1&y=`);
+});
+
+test('Reset popup size clears a saved size', async ({ openOptions }) => {
+  const options = await openOptions();
+  await options.evaluate(async () => {
+    const { settings } = await chrome.storage.sync.get('settings');
+    await chrome.storage.sync.set({ settings: { ...(settings as object | undefined), popupSize: { width: 600, height: 400 } } });
+  });
+  await options.getByRole('button', { name: 'Reset popup size' }).click();
+  await expect(options.getByTestId('save-status')).toHaveText('Saved.');
+  const size = await options.evaluate(async () => ((await chrome.storage.sync.get('settings')).settings as { popupSize: unknown }).popupSize);
+  expect(size).toBeNull();
 });

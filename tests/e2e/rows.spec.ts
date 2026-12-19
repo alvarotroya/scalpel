@@ -34,11 +34,18 @@ test.describe('insert', () => {
 
   test('Insert here between two segments inserts at that place', async ({ openPopup, site }) => {
     const { popup, target } = await openPopup(`${site}/a/c`);
-    const gap = popup.getByRole('list', { name: 'Parameters' }).getByTestId('insert-gap').first();
+    const gap = popup.getByRole('group', { name: 'Parameters' }).getByTestId('insert-gap').first();
     await gap.hover();
     await gap.getByRole('button', { name: 'Insert here' }).click();
     await typeOver(popup, 'Edit path segment 2', 'b');
     await expect(target).toHaveURL(`${site}/a/b/c`);
+  });
+
+  test('each Insert here gap is an item of its list', async ({ openPopup, site }) => {
+    const { popup } = await openPopup(`${site}/?a=1&c=3`);
+    const list = popup.getByRole('list', { name: 'Query parameters' });
+    await expect(list.getByRole('listitem')).toHaveCount(3);
+    await expect(list.getByRole('listitem').nth(1).getByRole('button', { name: 'Insert here' })).toHaveCount(1);
   });
 
   test('Insert here between two parameters inserts at that place', async ({ openPopup, site }) => {
@@ -56,7 +63,7 @@ test.describe('insert from the keyboard', () => {
   // The pill is hidden until its gap is hovered; keyboard focus must show it, or the focus ring is invisible.
   test('Tab to Insert here shows the pill, and Enter inserts there', async ({ openPopup, site }) => {
     const { popup, target } = await openPopup(`${site}/a/c`);
-    const gap = popup.getByRole('list', { name: 'Parameters' }).getByTestId('insert-gap').first();
+    const gap = popup.getByRole('group', { name: 'Parameters' }).getByTestId('insert-gap').first();
     const pill = gap.getByRole('button', { name: 'Insert here' });
     await expect(pill).toHaveCSS('opacity', '0');
     for (let i = 0; i < 50 && !(await pill.evaluate((b) => b === document.activeElement)); i++) {
@@ -76,7 +83,7 @@ test.describe('insert by clicking the divider', () => {
 
   test('between two segments', async ({ openPopup, site }) => {
     const { popup, target } = await openPopup(`${site}/a/c`);
-    const gap = popup.getByRole('list', { name: 'Parameters' }).getByTestId('insert-gap').first();
+    const gap = popup.getByRole('group', { name: 'Parameters' }).getByTestId('insert-gap').first();
     await gap.click(onTheLine);
     await typeOver(popup, 'Edit path segment 2', 'b');
     await expect(target).toHaveURL(`${site}/a/b/c`);
@@ -95,7 +102,7 @@ test.describe('reorder by drag', () => {
     const { popup, target } = await openPopup(`${site}/a/b/c`);
     await row(popup, 'row-seg', 'c').hover();
     await row(popup, 'row-seg', 'c')
-      .getByRole('button', { name: 'Drag to reorder' })
+      .getByRole('button', { name: /^Reorder/ })
       .dragTo(row(popup, 'row-seg', 'a'), { targetPosition: { x: 40, y: 2 } });
     await expect(target).toHaveURL(`${site}/c/a/b`);
   });
@@ -106,7 +113,7 @@ test.describe('reorder by drag', () => {
     const lastRow = row(popup, 'row-param', '3');
     const box = await lastRow.boundingBox();
     await row(popup, 'row-param', '1')
-      .getByRole('button', { name: 'Drag to reorder' })
+      .getByRole('button', { name: /^Reorder/ })
       .dragTo(lastRow, { targetPosition: { x: 40, y: (box?.height ?? 20) - 2 } });
     await expect(target).toHaveURL(`${site}/?b=2&c=3&a=1`);
   });

@@ -152,6 +152,11 @@ function bindContainer(app: App, container: HTMLElement, { arrows }: { arrows: b
         go(Math.max(0, at - 1));
         return;
       }
+      // Down opens the way into the part's tray (Copy decoded and the rest).
+      if (e.key === 'ArrowDown' && !e.altKey && app.tray.enter()) {
+        e.preventDefault();
+        return;
+      }
       if (e.key === 'Home') {
         e.preventDefault();
         go(0);

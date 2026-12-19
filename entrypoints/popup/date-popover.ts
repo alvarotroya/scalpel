@@ -29,7 +29,7 @@ function chevron(name: IconName, label: string, slot: string): Element {
 /**
  * Builds the popover. `onPick` runs after `input.value` holds a commit-ready
  * string; it should finish the parent edit with a commit. `onCancel` runs on
- * Escape inside the popover, or when focus leaves both it and `input`.
+ * Escape inside the popover; `onLeave` when focus leaves both it and `input`.
  */
 export function buildDateTimePopover(
   input: HTMLInputElement,
@@ -37,6 +37,7 @@ export function buildDateTimePopover(
   dateInfo: DateInfo,
   onPick: () => void,
   onCancel: () => void,
+  onLeave: () => void,
 ): HTMLDivElement {
   const popover = el('div', 'date-popover gf-pop');
   popover.dataset.testid = 'date-popover';
@@ -107,7 +108,7 @@ export function buildDateTimePopover(
   popover.addEventListener('focusout', (e) => {
     const to = e.relatedTarget as Node | null;
     if (to && (popover.contains(to) || to === input)) return;
-    onCancel();
+    onLeave();
   });
 
   const paintPreview = () => {

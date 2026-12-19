@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, row, test, urlBar } from './fixtures';
+import { expect, row, setTrayStyle, test, urlBar } from './fixtures';
 
 async function editRow(popup: Page, kind: string, text: string, next: string) {
   await row(popup, kind, text).getByRole('button', { name: 'Edit', exact: true }).click();
@@ -110,6 +110,52 @@ test.describe('delete navigates the tab', () => {
     const { popup, target } = await openPopup(`${site}/?id=42&sort=asc`);
     await row(popup, 'row-param', '42').getByRole('button', { name: 'Delete' }).click();
     await expect(target).toHaveURL(`${site}/?sort=asc`);
+  });
+
+  test('Undo after a delete takes the tab back', async ({ openPopup, site }) => {
+    const url = `${site}/?id=42&sort=asc`;
+    const { popup, target } = await openPopup(url);
+    await row(popup, 'row-param', '42').getByRole('button', { name: 'Delete' }).click();
+    await expect(target).toHaveURL(`${site}/?sort=asc`);
+    await expect(popup.getByRole('status')).toContainText('Deleted id');
+    await popup.getByRole('status').getByRole('button', { name: 'Undo' }).click();
+    await expect(target).toHaveURL(url);
+    await expect(urlBar(popup)).toHaveText(url);
+  });
+
+  test('Undo clicked with the mouse leaves focus and the tray alone', async ({ openPopup, site }) => {
+    const url = `${site}/?id=42&sort=asc`;
+    const { popup, target } = await openPopup(url);
+    await setTrayStyle(popup, 'menu');
+    await row(popup, 'row-param', '42').getByRole('button', { name: 'Delete' }).click();
+    await expect(target).toHaveURL(`${site}/?sort=asc`);
+    await popup.getByRole('status').getByRole('button', { name: 'Undo' }).click();
+    await expect(target).toHaveURL(url);
+    await expect(urlBar(popup).getByRole('button', { name: /^host: / })).not.toBeFocused();
+    await expect(popup.getByTestId('part-tray')).toHaveCount(0);
+  });
+
+  test('Undo does nothing once a later edit has moved the tab on', async ({ openPopup, site }) => {
+    const { popup, target } = await openPopup(`${site}/?id=42&sort=asc`);
+    await row(popup, 'row-param', '42').getByRole('button', { name: 'Delete' }).click();
+    await expect(target).toHaveURL(`${site}/?sort=asc`);
+    const undo = popup.getByRole('status').getByRole('button', { name: 'Undo' });
+    await expect(undo).toBeVisible();
+    await editRow(popup, 'row-param', 'asc', 'desc');
+    await expect(target).toHaveURL(`${site}/?sort=desc`);
+    await undo.click();
+    await expect(popup.getByRole('status')).toBeHidden();
+    await expect(target).toHaveURL(`${site}/?sort=desc`);
+    await expect(urlBar(popup)).toHaveText(`${site}/?sort=desc`);
+  });
+
+  test('Undo after Trim URL after here takes the tab back', async ({ openPopup, site }) => {
+    const url = `${site}/a/b/c?x=1`;
+    const { popup, target } = await openPopup(url);
+    await row(popup, 'row-seg', 'b').getByRole('button', { name: 'Trim URL after here' }).click();
+    await expect(target).toHaveURL(`${site}/a/b`);
+    await popup.getByRole('status').getByRole('button', { name: 'Undo' }).click();
+    await expect(target).toHaveURL(url);
   });
 
   test('fragment route segment and parameter', async ({ openPopup, site }) => {

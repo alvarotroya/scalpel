@@ -29,7 +29,7 @@ import { stripTracking } from '../../src/core/tracking';
 import { isPunct, type Token } from '../../src/core/url-tokens';
 import { buildDateTimePopover } from './date-popover';
 import { byId, el, flash } from './dom';
-import { CANNOT_EDIT, DELETABLE, accessibleName, isEditable, plainOf, tokenById } from './parts';
+import { CANNOT_EDIT, DELETABLE, accessibleName, isEditable, keyOf, plainOf, tokenById } from './parts';
 import { type App, requireModel } from './state';
 import { copyToClipboard } from './toast';
 
@@ -38,6 +38,9 @@ export type ContainerId = 'url-line' | 'params';
 function flashPart(id: string): void {
   for (const node of document.querySelectorAll(`.pt[data-id="${CSS.escape(id)}"]`)) flash(node);
 }
+
+/** Shown when a changed edit box loses focus: blur cancels, only Enter commits. */
+const DISCARDED = 'Edit discarded. Enter applies.';
 
 export function copyPart(app: App, t: Token | null, mode: 'raw' | 'decoded' = 'raw'): void {
   if (!t) return;
@@ -180,9 +183,11 @@ export function editPart(
   input.select();
 
   let popover: HTMLDivElement | null = null;
-  const closePopover = () => {
+  const closePopover = (): string | undefined => {
+    const fk = popover?.contains(document.activeElement) ? input.dataset.fk : undefined;
     popover?.remove();
     popover = null;
+    return fk;
   };
 
   let done = false;
@@ -213,8 +218,7 @@ export function editPart(
         if (fresh.kind === 'seg') model.segments.splice(fresh.index, 1);
         else model.entries.splice(fresh.index, 1);
       }
-      closePopover();
-      app.render();
+      app.render(closePopover());
       return;
     }
     const result = commitEdit(app, { ...t, text: initialText }, outcome.text);
@@ -234,12 +238,15 @@ export function editPart(
     }
     done = true;
     state.editing = null;
-    closePopover();
     // Dispose of the input before navigating, or a second Enter in it is silent.
-    app.render();
+    app.render(closePopover());
     app.navigate(buildUrl(requireModel(state)));
   };
   state.editing = { finish };
+  const leave = () => {
+    if (!done && input.value !== initialText) app.toast.notice(DISCARDED);
+    finish(false);
+  };
 
   if (dateInfo && opts.openPicker) {
     const pop = buildDateTimePopover(
@@ -248,6 +255,7 @@ export function editPart(
       dateInfo,
       () => finish(true),
       () => finish(false),
+      leave,
     );
     popover = pop;
     const app$ = byId('app');
@@ -270,13 +278,21 @@ export function editPart(
 
   input.addEventListener('blur', (e) => {
     if (popover && e.relatedTarget instanceof Node && popover.contains(e.relatedTarget)) return;
-    finish(false);
+    leave();
   });
   input.addEventListener('input', () => {
     input.size = Math.max(4, Math.min(80, input.value.length + 1));
   });
   input.addEventListener('keydown', (e) => {
     e.stopPropagation();
+    // Tab moves into the open date picker instead of past it and out of the edit.
+    if (e.key === 'Tab' && !e.shiftKey && popover) {
+      const first = popover.querySelector<HTMLElement>('button, input, select, [tabindex]');
+      if (first) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
     if (e.key === 'Enter') {
       e.preventDefault();
       finish(true);
@@ -331,7 +347,10 @@ export function editFullUrl(app: App): void {
     app.navigate(buildUrl(parsed));
   };
   state.editing = { finish };
-  input.addEventListener('blur', () => finish(false));
+  input.addEventListener('blur', () => {
+    if (!done && input.value.trim() !== state.tok.text) app.toast.notice(DISCARDED);
+    finish(false);
+  });
   input.addEventListener('keydown', (e) => {
     e.stopPropagation();
     if (e.key === 'Enter') {
@@ -358,10 +377,29 @@ export function trimAfter(app: App, t: Token | null): void {
     app.toast.error('Cannot trim here.');
     return;
   }
+  const before = state.tok.text;
   state.model = next;
   state.activeId = null;
   app.render();
   app.navigate(buildUrl(next));
+  offerUndo(app, `Trimmed after ${t.raw}`, before);
+}
+
+/**
+ * Toasts `msg` with an Undo that takes the tab back to `before`, as long as
+ * the bar still shows the URL this action left.
+ */
+function offerUndo(app: App, msg: string, before: string): void {
+  const after = app.state.tok.text;
+  app.toast.withUndo(msg, () => {
+    if (app.state.tok.text !== after) return;
+    const prev = parseUrl(before);
+    if (!prev) return;
+    app.state.model = prev;
+    app.state.activeId = null;
+    app.render();
+    app.navigate(before);
+  });
 }
 
 export function deletePart(app: App, t: Token): void {
@@ -372,6 +410,11 @@ export function deletePart(app: App, t: Token): void {
   }
   if (!DELETABLE.has(t.role)) return;
   const model = requireModel(state);
+  const before = buildUrl(model);
+  // A parameter is named by its key, whichever of its parts was deleted.
+  const named = t.role === 'val' || t.role === 'hashval'
+    ? (keyOf(state.tok, t.role === 'val' ? 'key' : 'hashkey', t.index)?.text ?? t.text)
+    : t.text;
   const index = t.index ?? 0;
   const result: EditResult =
     t.role === 'seg'
@@ -398,6 +441,7 @@ export function deletePart(app: App, t: Token): void {
     parts[Math.min(focusedAt, parts.length - 1)]?.focus();
   }
   app.navigate(buildUrl(model));
+  offerUndo(app, `Deleted ${named}`, before);
 }
 
 /** Opens the editor on a just-added placeholder part, marked fresh so cancel drops it. */
