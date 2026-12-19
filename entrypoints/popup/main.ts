@@ -4,7 +4,7 @@
 import '../../src/ui/styles.css';
 import { DEFAULT_SETTINGS } from '../../src/core/settings';
 import { isRestrictedUrl, schemeOf } from '../../src/core/restricted';
-import { buildUrl, parseUrl } from '../../src/core/url-model';
+import { parseUrl } from '../../src/core/url-model';
 import { icon } from '../../src/ui/icons';
 import { applyPopupSize, bindResizeGrip } from './resize';
 import { tokenizeModel } from '../../src/core/url-tokens';
@@ -16,7 +16,7 @@ import { renderBar, showEmptyState } from './bar';
 import { byId } from './dom';
 import { renderParams } from './params';
 import { CANNOT_EDIT, DELETABLE, isEditable, parts, tokenById } from './parts';
-import { type App, BROWSER, createState } from './state';
+import { type App, BROWSER, createState, followTab } from './state';
 import { createToast, setNotice } from './toast';
 import { createTray } from './tray';
 
@@ -217,10 +217,7 @@ function loadCurrentTab(app: App): void {
     // The tab may land somewhere else than asked (a redirect); the next edit must start from there.
     onTargetTabUrl((url) => {
       state.tabUrl = url;
-      const next = parseUrl(url);
-      if (!next || state.editing || !state.model || buildUrl(state.model) === url) return;
-      state.model = next;
-      app.render();
+      if (!state.editing && followTab(state)) app.render();
     });
   });
 }
