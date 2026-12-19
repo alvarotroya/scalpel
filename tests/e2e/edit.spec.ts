@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, row, test, urlBar } from './fixtures';
+import { expect, row, setTrayStyle, test, urlBar } from './fixtures';
 
 async function editRow(popup: Page, kind: string, text: string, next: string) {
   await row(popup, kind, text).getByRole('button', { name: 'Edit', exact: true }).click();
@@ -121,6 +121,18 @@ test.describe('delete navigates the tab', () => {
     await popup.getByRole('status').getByRole('button', { name: 'Undo' }).click();
     await expect(target).toHaveURL(url);
     await expect(urlBar(popup)).toHaveText(url);
+  });
+
+  test('Undo clicked with the mouse leaves focus and the tray alone', async ({ openPopup, site }) => {
+    const url = `${site}/?id=42&sort=asc`;
+    const { popup, target } = await openPopup(url);
+    await setTrayStyle(popup, 'menu');
+    await row(popup, 'row-param', '42').getByRole('button', { name: 'Delete' }).click();
+    await expect(target).toHaveURL(`${site}/?sort=asc`);
+    await popup.getByRole('status').getByRole('button', { name: 'Undo' }).click();
+    await expect(target).toHaveURL(url);
+    await expect(urlBar(popup).getByRole('button', { name: /^host: / })).not.toBeFocused();
+    await expect(popup.getByTestId('part-tray')).toHaveCount(0);
   });
 
   test('Undo does nothing once a later edit has moved the tab on', async ({ openPopup, site }) => {

@@ -18,17 +18,17 @@ export function createToast(node: HTMLElement): Toast {
   let timer: ReturnType<typeof setTimeout> | undefined;
   let ms = 1800;
   let returnTo: string | undefined;
-  const hide = () => {
+  const hide = (restoreFocus = true) => {
     clearTimeout(timer);
     const hadFocus = node.contains(document.activeElement);
     node.classList.add('hidden');
-    if (!hadFocus) return;
+    if (!hadFocus || !restoreFocus) return;
     const back = returnTo && document.querySelector<HTMLElement>(`[data-fk="${CSS.escape(returnTo)}"]`);
     (back || document.querySelector<HTMLElement>('[data-fk]'))?.focus();
   };
   const arm = () => {
     clearTimeout(timer);
-    timer = setTimeout(hide, ms);
+    timer = setTimeout(() => hide(), ms);
   };
   node.addEventListener('mouseenter', () => clearTimeout(timer));
   node.addEventListener('focusin', () => clearTimeout(timer));
@@ -56,8 +56,8 @@ export function createToast(node: HTMLElement): Toast {
       button.type = 'button';
       button.className = 'toast-undo';
       button.textContent = 'Undo';
-      button.addEventListener('click', () => {
-        hide();
+      button.addEventListener('click', (e) => {
+        hide(e.detail === 0);
         undo();
       });
       node.append(' · ', button);
