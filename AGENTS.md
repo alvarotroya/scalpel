@@ -45,7 +45,9 @@ for 16 px) by `pnpm icons`. Do not hand-edit the PNGs.
 - CI (`.github/workflows/ci.yml`) runs `typecheck`, `lint`, `unit`, `build`
   (both zips and `web-ext lint`), `e2e` and `e2e-firefox` as separate jobs;
   `e2e-release` (`pnpm test:e2e:release`, the real toolbar popup) runs only on
-  release-please PRs and manual runs.
+  release-please PRs and manual runs. Its build (`VITE_E2E=release`, in
+  `.output-e2e-release`) has the fixed `key` but not `tabs`, and the spec runs
+  the action through CDP `Extensions.triggerAction`, so it covers activeTab.
 
 ## End-to-end tests
 
@@ -278,8 +280,7 @@ once the add-on is on AMO.
 ## Where things stand
 
 The changelog has the released state. Open work is in the issues, each with
-files and a proposed fix. Good first picks: #94 (keyboard focus on the
-"Insert here" pill), #83 and #84 (URL model bugs). #77 (side panel) needs the owner's decision because of the new
+files and a proposed fix. Good first pick: #84 (a URL model bug). #77 (side panel) needs the owner's decision because of the new
 permission. #70 is the manual test
 record.
 

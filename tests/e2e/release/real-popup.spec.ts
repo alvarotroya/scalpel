@@ -1,8 +1,10 @@
-// The real toolbar popup, opened with chrome.action.openPopup(), on the
-// active tab: the activeTab path, which the other specs replace with
-// `popup.html?tabId=N`. Playwright does not expose an action popup as a
-// page, so the popup is read over the DevTools protocol. Runs in the release
-// tier only (`pnpm test:e2e:release`).
+// The real toolbar popup on the active tab: the activeTab path, which the
+// other specs replace with `popup.html?tabId=N`. The build (VITE_E2E=release)
+// has the fixed key but not `tabs`, so the popup reads the tab only if the
+// action grants activeTab. The action is run with the DevTools protocol's
+// Extensions.triggerAction, as a toolbar click would. Playwright does not
+// expose an action popup as a page, so the popup is read over the DevTools
+// protocol too. Runs in the release tier only (`pnpm test:e2e:release`).
 
 import { mkdtempSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -12,7 +14,7 @@ import path from 'node:path';
 import { chromium, expect, test } from '@playwright/test';
 import { extensionId } from '../fixtures';
 
-const extensionPath = path.resolve(import.meta.dirname, '../../../.output-e2e/chrome-mv3');
+const extensionPath = path.resolve(import.meta.dirname, '../../../.output-e2e-release/chrome-mv3');
 
 /** Evaluates `expression` in the open action popup and returns its value. */
 async function inPopup<T>(port: string, expression: string): Promise<T> {
@@ -36,16 +38,25 @@ test('the toolbar popup reads the active tab through activeTab', async () => {
   const context = await chromium.launchPersistentContext(userDataDir, {
     channel: 'chromium',
     headless: process.env.HEADED !== '1',
-    args: [`--disable-extensions-except=${extensionPath}`, `--load-extension=${extensionPath}`, '--remote-debugging-port=0'],
+    args: [
+      `--disable-extensions-except=${extensionPath}`,
+      `--load-extension=${extensionPath}`,
+      '--remote-debugging-port=0',
+      // Opens the Extensions domain of the protocol, for triggerAction.
+      '--enable-unsafe-extension-debugging',
+    ],
   });
   try {
     const port = readFileSync(path.join(userDataDir, 'DevToolsActivePort'), 'utf8').split('\n')[0]!;
     const tab = await context.newPage();
     await tab.goto(`${site}/reports/q3?id=42`);
-    const options = await context.newPage();
-    await options.goto(`chrome-extension://${extensionId}/options.html`);
     await tab.bringToFront();
-    await options.evaluate(() => chrome.action.openPopup());
+    const browser = await context.browser()!.newBrowserCDPSession();
+    // The action runs on a tab target, not the page target Playwright drives.
+    const { targetInfos } = await browser.send('Target.getTargets', { filter: [{ type: 'tab' }] });
+    const tabTarget = targetInfos.find((t) => t.url === tab.url());
+    if (!tabTarget) throw new Error(`No tab target for ${tab.url()}`);
+    await browser.send('Extensions.triggerAction', { id: extensionId, targetId: tabTarget.targetId });
     // The bar names each part; read them as a screen reader would.
     await expect
       .poll(() =>
