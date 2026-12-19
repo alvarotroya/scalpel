@@ -183,9 +183,11 @@ export function editPart(
   input.select();
 
   let popover: HTMLDivElement | null = null;
-  const closePopover = () => {
+  const closePopover = (): string | undefined => {
+    const fk = popover?.contains(document.activeElement) ? input.dataset.fk : undefined;
     popover?.remove();
     popover = null;
+    return fk;
   };
 
   let done = false;
@@ -216,8 +218,7 @@ export function editPart(
         if (fresh.kind === 'seg') model.segments.splice(fresh.index, 1);
         else model.entries.splice(fresh.index, 1);
       }
-      closePopover();
-      app.render();
+      app.render(closePopover());
       return;
     }
     const result = commitEdit(app, { ...t, text: initialText }, outcome.text);
@@ -237,9 +238,8 @@ export function editPart(
     }
     done = true;
     state.editing = null;
-    closePopover();
     // Dispose of the input before navigating, or a second Enter in it is silent.
-    app.render();
+    app.render(closePopover());
     app.navigate(buildUrl(requireModel(state)));
   };
   state.editing = { finish };

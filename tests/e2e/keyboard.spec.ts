@@ -51,6 +51,49 @@ test('Escape in the tray menu closes it and returns focus to the part', async ({
   await expect(tray).toHaveCount(0);
 });
 
+test('a tray action chosen from the keyboard leaves focus on the part', async ({ openPopup, site }) => {
+  const { popup } = await openPopup(`${site}/api`);
+  await setTrayStyle(popup, 'menu');
+  await clearClipboard(popup);
+  const part = urlBar(popup).getByRole('button', { name: 'path segment 1: api' });
+  await part.focus();
+  await popup.keyboard.press('ArrowDown');
+  await expect(popup.getByTestId('part-tray').getByRole('menuitem', { name: 'Copy', exact: true })).toBeFocused();
+  await popup.keyboard.press('Enter');
+  await expect.poll(() => clipboard(popup)).toBe('api');
+  await expect(part).toBeFocused();
+});
+
+test('Escape in the date picker hands focus back to the part', async ({ openPopup, site }) => {
+  const url = `${site}/?from=2026-01-15`;
+  const { popup, target } = await openPopup(url);
+  const paramRow = row(popup, 'row-param', '2026-01-15');
+  await paramRow.getByRole('button', { name: 'Pick a date' }).click();
+  await popup.getByRole('textbox', { name: 'Edit value of from' }).focus();
+  await popup.keyboard.press('Tab');
+  await expect(popup.getByTestId('date-popover').getByRole('button').first()).toBeFocused();
+  await popup.keyboard.press('Escape');
+  await expect(popup.getByTestId('date-popover')).toHaveCount(0);
+  await expect(paramRow.getByRole('button', { name: 'value of from: 2026-01-15' })).toBeFocused();
+  await expect(target).toHaveURL(url);
+});
+
+test('Undo stays while it has focus and hands focus back to the bar', async ({ openPopup, site }) => {
+  const url = `${site}/a/b/c`;
+  const { popup, target } = await openPopup(url);
+  await urlBar(popup).getByRole('button', { name: 'path segment 2: b' }).focus();
+  await popup.keyboard.press('Backspace');
+  await expect(target).toHaveURL(`${site}/a/c`);
+  const undo = popup.getByRole('status').getByRole('button', { name: 'Undo' });
+  await undo.focus();
+  await popup.waitForTimeout(5500);
+  await expect(undo).toBeVisible();
+  await popup.keyboard.press('Enter');
+  await expect(target).toHaveURL(url);
+  await expect(popup.getByRole('status')).toBeHidden();
+  await expect(urlBar(popup).getByRole('button', { name: 'path segment 2: b' })).toBeFocused();
+});
+
 test('Tab from a date edit box moves into the picker and keeps the edit', async ({ openPopup, site }) => {
   const { popup } = await openPopup(`${site}/?from=2026-01-15`);
   await row(popup, 'row-param', '2026-01-15').getByRole('button', { name: 'Pick a date' }).click();

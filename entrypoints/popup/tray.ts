@@ -124,6 +124,7 @@ export function createTray(getApp: () => App): Tray {
       b.title = label;
       b.addEventListener('click', (e) => {
         e.stopPropagation();
+        if (tray.contains(document.activeElement)) anchor.focus();
         hide();
         run();
       });
@@ -136,6 +137,7 @@ export function createTray(getApp: () => App): Tray {
       b.append(el('span', 'lb', label));
       b.addEventListener('click', (e) => {
         e.stopPropagation();
+        if (tray.contains(document.activeElement)) anchor.focus();
         hide();
         run();
       });
