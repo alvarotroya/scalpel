@@ -9,6 +9,7 @@ import {
   type ClickAction,
   type Clicks,
   CUSTOM_CSS_MAX,
+  clipCustomCss,
   type Gap,
   ICON_STYLES,
   type IconStyle,
@@ -308,14 +309,23 @@ async function main(): Promise<void> {
 
   const css = byId<HTMLTextAreaElement>('customCss');
   css.value = settings.customCss;
-  css.maxLength = CUSTOM_CSS_MAX;
   byId('css-limit').textContent = CUSTOM_CSS_MAX.toLocaleString();
+  let acceptedCss = css.value;
   css.addEventListener('input', () => {
+    if (clipCustomCss(css.value) !== css.value) {
+      const caret = Math.max(0, css.selectionStart - (css.value.length - acceptedCss.length));
+      css.value = acceptedCss;
+      css.setSelectionRange(caret, caret);
+      showSummary(`Custom CSS is limited to ${CUSTOM_CSS_MAX.toLocaleString()} bytes.`, 'failed');
+      return;
+    }
+    acceptedCss = css.value;
     clearTimeout(cssTimer);
     cssTimer = setTimeout(() => save({ customCss: css.value }), 400);
   });
   byId('clear-css').addEventListener('click', () => {
     css.value = '';
+    acceptedCss = '';
     save({ customCss: '' });
   });
 
@@ -352,7 +362,11 @@ async function main(): Promise<void> {
     }
     settings.gap = next.gap;
     keepEditing.checked = next.keepEditing;
-    if (css.value !== next.customCss) css.value = next.customCss;
+    // While the user types, the textarea is ahead of the save that comes back here.
+    if (document.activeElement !== css && css.value !== next.customCss) {
+      css.value = next.customCss;
+      acceptedCss = next.customCss;
+    }
   };
   onSettingsChanged(chrome, paint);
 

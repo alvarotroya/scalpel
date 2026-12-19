@@ -6,7 +6,7 @@ test('Copy URL copies the whole URL with its escapes kept', async ({ openPopup, 
   await clearClipboard(popup);
   await popup.getByRole('toolbar', { name: 'URL actions' }).getByRole('button', { name: 'Copy URL' }).click();
   await expect.poll(() => clipboard(popup)).toBe(url);
-  await expect(popup.getByRole('status')).toHaveText('Copied!');
+  await expect(popup.getByRole('status')).toHaveText('Copied URL');
 });
 
 test('Copy on a row copies that part as it is in the URL', async ({ openPopup, site }) => {
@@ -30,8 +30,18 @@ test('Copy URL until here copies the URL up to the end of the part', async ({ op
   await clearClipboard(popup);
   await row(popup, 'row-seg', 'v2').getByRole('button', { name: 'Copy URL until here' }).click();
   await expect.poll(() => clipboard(popup)).toBe(`${site}/api/v2`);
+  await expect(popup.getByRole('status')).toHaveText('Copied URL up to /v2');
   await row(popup, 'row-param', '42').getByRole('button', { name: 'Copy URL until here' }).click();
   await expect.poll(() => clipboard(popup)).toBe(`${site}/api/v2/users?id=42`);
+});
+
+test('Copy URL until here keeps a long part short in its message', async ({ openPopup, site }) => {
+  const long = 'a'.repeat(100);
+  const { popup } = await openPopup(`${site}/api/${long}`);
+  await clearClipboard(popup);
+  await row(popup, 'row-seg', long).getByRole('button', { name: 'Copy URL until here' }).click();
+  await expect.poll(() => clipboard(popup)).toBe(`${site}/api/${long}`);
+  await expect(popup.getByRole('status')).toHaveText(`Copied URL up to /${'a'.repeat(38)}…`);
 });
 
 test('the host row has no Copy URL until here', async ({ openPopup, site }) => {

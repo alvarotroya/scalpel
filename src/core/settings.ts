@@ -71,9 +71,16 @@ export const GAP_SIZE_MAX = 24;
 export const GAP_DEBOUNCE_MIN = 0;
 export const GAP_DEBOUNCE_MAX = 1000;
 
-/** Hard cap on the custom-CSS blob, to keep writes under sync's per-item
- *  limit (8 KB). Enough for a theme tweak and a few rule overrides. */
+/** Hard cap on the custom-CSS blob in UTF-8 bytes, to keep writes under
+ *  sync's per-item limit (8 KB, counted in bytes). Enough for a theme tweak
+ *  and a few rule overrides. */
 export const CUSTOM_CSS_MAX = 6000;
+
+/** The longest prefix of `css` within CUSTOM_CSS_MAX UTF-8 bytes. */
+export function clipCustomCss(css: string): string {
+  // encodeInto writes whole characters only, so the cut never splits one.
+  return css.slice(0, new TextEncoder().encodeInto(css, new Uint8Array(CUSTOM_CSS_MAX)).read);
+}
 
 /** Where the settings sit in a storage area. */
 export const STORAGE_KEY = 'settings';
@@ -97,8 +104,7 @@ export function normalizeSettings(raw: unknown): Settings {
   const ids = themeIds();
   const theme = typeof fields.theme === 'string' && ids.includes(fields.theme) ? fields.theme : DEFAULT_SETTINGS.theme;
   const iconStyle = isIconStyle(fields.iconStyle) ? fields.iconStyle : DEFAULT_SETTINGS.iconStyle;
-  let customCss = typeof fields.customCss === 'string' ? fields.customCss : '';
-  if (customCss.length > CUSTOM_CSS_MAX) customCss = customCss.slice(0, CUSTOM_CSS_MAX);
+  const customCss = clipCustomCss(typeof fields.customCss === 'string' ? fields.customCss : '');
   const defClicks = DEFAULT_SETTINGS.clicks;
   const pickClick = (v: unknown, def: ClickAction): ClickAction => isClickAction(v) ? v : def;
   const rawClicks: Record<string, unknown> = fieldsOf(fields.clicks) ?? {};

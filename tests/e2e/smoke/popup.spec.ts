@@ -52,5 +52,5 @@ test('a theme picked in the options reaches the popup', async ({ driver, site })
 test('Copy URL reports a successful copy', async ({ driver, site }) => {
   await driver.openPopup(`${site}/a?b=1`);
   await driver.clickButton('Copy URL');
-  await expect.poll(() => driver.toast()).toBe('Copied!');
+  await expect.poll(() => driver.toast()).toBe('Copied URL');
 });

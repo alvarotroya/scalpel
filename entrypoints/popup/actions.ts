@@ -25,12 +25,13 @@ import {
   setValue,
   toJson,
 } from '../../src/core/url-model';
+import { isRestrictedUrl, schemeOf } from '../../src/core/restricted';
 import { stripTracking } from '../../src/core/tracking';
 import { isPunct, type Token } from '../../src/core/url-tokens';
 import { buildDateTimePopover } from './date-popover';
 import { byId, el, flash } from './dom';
 import { CANNOT_EDIT, DELETABLE, accessibleName, isEditable, keyOf, plainOf, tokenById } from './parts';
-import { type App, requireModel } from './state';
+import { type App, BROWSER, followTab, requireModel } from './state';
 import { copyToClipboard } from './toast';
 
 export type ContainerId = 'url-line' | 'params';
@@ -44,7 +45,11 @@ const DISCARDED = 'Edit discarded. Enter applies.';
 
 export function copyPart(app: App, t: Token | null, mode: 'raw' | 'decoded' = 'raw'): void {
   if (!t) return;
-  copyToClipboard(mode === 'decoded' ? plainOf(t) : t.raw, app.toast);
+  copyToClipboard(
+    mode === 'decoded' ? plainOf(t) : t.raw,
+    app.toast,
+    mode === 'decoded' ? 'Copied decoded value' : 'Copied!',
+  );
   flashPart(t.id);
 }
 
@@ -56,20 +61,22 @@ export function copyPart(app: App, t: Token | null, mode: 'raw' | 'decoded' = 'r
 export function copyUntilHere(app: App, t: Token | null): void {
   if (!t) return;
   const { tok } = app.state;
-  copyToClipboard(tok.text.slice(0, t.end), app.toast);
+  const label = [...tok.text.slice(Math.max(0, t.start - 1), t.end)];
+  const shown = label.length > 40 ? `${label.slice(0, 39).join('')}…` : label.join('');
+  copyToClipboard(tok.text.slice(0, t.end), app.toast, `Copied URL up to ${shown}`);
   for (const x of tok.tokens) {
     if (!isPunct(x.role) && x.end <= t.end) flashPart(x.id);
   }
 }
 
 export function copyWholeUrl(app: App): void {
-  copyToClipboard(buildUrl(requireModel(app.state)), app.toast);
+  copyToClipboard(buildUrl(requireModel(app.state)), app.toast, 'Copied URL');
   flash(byId('url-line'));
 }
 
 /** The URL as JSON (path array, query map, and the fragment route's own). */
 export function copyAsJson(app: App): void {
-  copyToClipboard(JSON.stringify(toJson(requireModel(app.state)), null, 2), app.toast);
+  copyToClipboard(JSON.stringify(toJson(requireModel(app.state)), null, 2), app.toast, 'Copied URL as JSON');
   flash(byId('url-line'));
 }
 
@@ -218,6 +225,7 @@ export function editPart(
         if (fresh.kind === 'seg') model.segments.splice(fresh.index, 1);
         else model.entries.splice(fresh.index, 1);
       }
+      followTab(state);
       app.render(closePopover());
       return;
     }
@@ -330,15 +338,23 @@ export function editFullUrl(app: App): void {
     state.editing = null;
     const next = input.value.trim();
     if (!go || next === '' || next === state.tok.text) {
+      followTab(state);
       app.render();
       return;
     }
-    const parsed = parseUrl(next);
-    if (!parsed) {
-      app.toast.error('Not a valid URL.');
+    const refuse = (message: string) => {
+      app.toast.error(message);
       done = false;
       state.editing = { finish };
       input.select();
+    };
+    const parsed = parseUrl(next);
+    if (!parsed) {
+      refuse('Not a valid URL.');
+      return;
+    }
+    if (isRestrictedUrl(parsed.href, BROWSER)) {
+      refuse(`Extensions can't open ${schemeOf(parsed.href)}: pages.`);
       return;
     }
     state.model = parsed;

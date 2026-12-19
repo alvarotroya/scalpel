@@ -3,20 +3,19 @@
 
 import '../../src/ui/styles.css';
 import { DEFAULT_SETTINGS } from '../../src/core/settings';
-import { isRestrictedUrl, schemeOf } from '../../src/core/restricted';
-import { parseUrl } from '../../src/core/url-model';
+import { schemeOf } from '../../src/core/restricted';
 import { icon } from '../../src/ui/icons';
 import { applyPopupSize, bindResizeGrip } from './resize';
 import { tokenizeModel } from '../../src/core/url-tokens';
 import { loadSettings, onSettingsChanged } from '../../src/browser/storage';
-import { navigateTab, openOptionsPage, withTargetTab } from '../../src/browser/tabs';
+import { navigateTab, onTargetTabUrl, openOptionsPage, withTargetTab } from '../../src/browser/tabs';
 import { applyLook } from '../../src/ui/look';
 import { type ContainerId, copyPart, deletePart, editPart, markActive, runClickAction } from './actions';
 import { renderBar, showEmptyState } from './bar';
 import { byId } from './dom';
 import { renderParams } from './params';
 import { CANNOT_EDIT, DELETABLE, isEditable, parts, tokenById } from './parts';
-import { type App, createState } from './state';
+import { type App, createState, followTab } from './state';
 import { createToast, setNotice } from './toast';
 import { createTray } from './tray';
 
@@ -29,6 +28,11 @@ function createApp(): App {
     tray: createTray(() => app),
     render(focusKey = (document.activeElement as HTMLElement | null)?.dataset?.fk) {
       if (!state.model) return;
+      setNotice(
+        byId('notice'),
+        state.restricted ? `Extensions can't change ${schemeOf(state.tabUrl)}: pages. Parts are still copyable.` : null,
+      );
+      app.tray.hide();
       state.tok = tokenizeModel(state.model);
       renderBar(app);
       renderParams(app);
@@ -43,7 +47,7 @@ function createApp(): App {
         () => {
           // The edit is already in the model; show the URL the tab is really on.
           toast.error(CANNOT_EDIT);
-          state.model = parseUrl(state.tabUrl) ?? state.model;
+          followTab(state);
           app.render();
         },
         () => {
@@ -198,22 +202,20 @@ function loadCurrentTab(app: App): void {
       showEmptyState('Scalpel works on web pages.\nSwitch to an http or https tab.');
       return;
     }
-    state.restricted = isRestrictedUrl(tab.url, import.meta.env.FIREFOX ? 'firefox' : 'chrome');
     state.tabUrl = tab.url;
-    state.model = parseUrl(tab.url);
-    if (!state.model) {
+    if (!followTab(state)) {
       setNotice(notice, "Couldn't parse this URL.", 'error');
       showEmptyState(tab.url);
       return;
     }
-    if (state.restricted) {
-      setNotice(notice, `Extensions can't change ${schemeOf(tab.url)}: pages. Parts are still copyable.`);
-    } else {
-      setNotice(notice, null);
-    }
     app.render();
     bindContainer(app, byId('url-line'), { arrows: true });
     bindContainer(app, byId('params'), { arrows: false });
+    // The tab may land somewhere else than asked (a redirect); the next edit must start from there.
+    onTargetTabUrl((url) => {
+      state.tabUrl = url;
+      if (!state.editing && followTab(state)) app.render();
+    });
   });
 }
 

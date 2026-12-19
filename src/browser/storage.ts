@@ -130,6 +130,8 @@ export function onSettingsChanged(
   const handler: ChangeListener = (changes, _area) => {
     if (!(STORAGE_KEY in changes)) return;
     const next = changes[STORAGE_KEY]!.newValue;
+    // A removal is the fallback save clearing sync's copy, not a reset; the settings live on in local.
+    if (next === undefined) return;
     listener(normalizeSettings(next));
   };
   onChanged.addListener(handler);

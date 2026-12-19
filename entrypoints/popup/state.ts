@@ -1,8 +1,9 @@
 // Everything the popup knows, in one object passed to each module instead of
 // module-level globals.
 
-import type { UrlModel } from '../../src/core/url-model';
+import { buildUrl, parseUrl, type UrlModel } from '../../src/core/url-model';
 import type { Tokenized } from '../../src/core/url-tokens';
+import { type Browser, isRestrictedUrl } from '../../src/core/restricted';
 import { DEFAULT_SETTINGS, type Settings } from '../../src/core/settings';
 import type { Toast } from './toast';
 import type { Tray } from './tray';
@@ -37,6 +38,9 @@ export interface PopupState {
   expanded: Set<string>;
 }
 
+/** The browser the popup runs in, for isRestrictedUrl. */
+export const BROWSER: Browser = import.meta.env.FIREFOX ? 'firefox' : 'chrome';
+
 export function createState(): PopupState {
   return {
     model: null,
@@ -65,4 +69,17 @@ export interface App {
 export function requireModel(state: PopupState): UrlModel {
   if (!state.model) throw new Error('No URL is loaded');
   return state.model;
+}
+
+/**
+ * Points the model at `tabUrl` when it shows something else (the first load,
+ * a redirect), and marks whether that URL is copy only; true when it changed.
+ */
+export function followTab(state: PopupState): boolean {
+  if (state.model && buildUrl(state.model) === state.tabUrl) return false;
+  const next = parseUrl(state.tabUrl);
+  if (!next) return false;
+  state.model = next;
+  state.restricted = isRestrictedUrl(state.tabUrl, BROWSER);
+  return true;
 }
