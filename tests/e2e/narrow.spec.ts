@@ -23,7 +23,10 @@ test('on a phone the resize grip is hidden and tray buttons are 44 px tap target
   await expect(popup.getByTestId('resize-grip')).toBeHidden();
   await setTrayStyle(popup, 'hover');
   await urlBar(popup).getByRole('button', { name: 'path segment 1: api' }).focus();
-  const copy = popup.getByTestId('part-tray').getByRole('button', { name: 'Copy', exact: true });
+  const tray = popup.getByTestId('part-tray');
+  const copy = tray.getByRole('button', { name: 'Copy', exact: true });
+  // Measure once the tray's slide-in has ended; mid-animation the box is off by a sub-pixel.
+  await tray.evaluate((node) => Promise.all(node.getAnimations({ subtree: true }).map((a) => a.finished)));
   const box = await copy.boundingBox();
   expect(box?.width).toBeGreaterThanOrEqual(44);
   expect(box?.height).toBeGreaterThanOrEqual(44);
