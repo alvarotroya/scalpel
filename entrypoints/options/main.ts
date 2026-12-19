@@ -253,18 +253,22 @@ async function main(): Promise<void> {
   const css = byId<HTMLTextAreaElement>('customCss');
   css.value = settings.customCss;
   byId('css-limit').textContent = CUSTOM_CSS_MAX.toLocaleString();
+  let acceptedCss = css.value;
   css.addEventListener('input', () => {
-    const clipped = clipCustomCss(css.value);
-    if (clipped !== css.value) {
-      const caret = Math.min(css.selectionStart, clipped.length);
-      css.value = clipped;
+    if (clipCustomCss(css.value) !== css.value) {
+      const caret = Math.max(0, css.selectionStart - (css.value.length - acceptedCss.length));
+      css.value = acceptedCss;
       css.setSelectionRange(caret, caret);
+      showSummary(`Custom CSS is limited to ${CUSTOM_CSS_MAX.toLocaleString()} bytes.`, 'failed');
+      return;
     }
+    acceptedCss = css.value;
     clearTimeout(cssTimer);
     cssTimer = setTimeout(() => save({ customCss: css.value }), 400);
   });
   byId('clear-css').addEventListener('click', () => {
     css.value = '';
+    acceptedCss = '';
     save({ customCss: '' });
   });
 
@@ -300,7 +304,10 @@ async function main(): Promise<void> {
     }
     settings.gap = next.gap;
     // While the user types, the textarea is ahead of the save that comes back here.
-    if (document.activeElement !== css && css.value !== next.customCss) css.value = next.customCss;
+    if (document.activeElement !== css && css.value !== next.customCss) {
+      css.value = next.customCss;
+      acceptedCss = next.customCss;
+    }
   });
 }
 
