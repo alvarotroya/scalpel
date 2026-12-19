@@ -421,6 +421,7 @@ export function startInsert(app: App, role: 'seg' | 'key' | string, index: numbe
     app.toast.error(result.error);
     return;
   }
+  if (role === 'key') app.state.paramFilter = '';
   app.render();
   const kind = role === 'seg' ? 'seg' : 'key';
   const inserted = app.state.tok.tokens.filter((t) => t.role === kind)[index];
@@ -452,6 +453,7 @@ export function addQueryParam(app: App): void {
     app.toast.error(result.error);
     return;
   }
+  app.state.paramFilter = '';
   app.render();
   const keys = app.state.tok.tokens.filter((x) => x.role === 'key');
   editFresh(app, keys[keys.length - 1], { kind: 'key', index: model.entries.length - 1, placeholder: 'key' });
