@@ -27,7 +27,7 @@ const DEFAULT_GAP = { size: 8, debounceMs: 280 };
 test('normalizeSettings keeps a valid theme, icon style, and custom CSS', () => {
   assert.deepEqual(
     normalizeSettings({ theme: 'midnight', iconStyle: 'hover', customCss: '/* hi */' }),
-    { theme: 'midnight', iconStyle: 'hover', customCss: '/* hi */', clicks: DEFAULT_CLICKS, gap: DEFAULT_GAP, popupSize: null },
+    { theme: 'midnight', iconStyle: 'hover', customCss: '/* hi */', clicks: DEFAULT_CLICKS, gap: DEFAULT_GAP, popupSize: null, keepEditing: false },
   );
 });
 
@@ -48,7 +48,7 @@ test('normalizeSettings drops unknown fields such as a legacy groups list', () =
   const stored = { theme: 'paper', iconStyle: 'hover', groups: [['a.com', 'b.com']], extra: 42 };
   assert.deepEqual(
     normalizeSettings(stored),
-    { theme: 'paper', iconStyle: 'hover', customCss: '', clicks: DEFAULT_CLICKS, gap: DEFAULT_GAP, popupSize: null },
+    { theme: 'paper', iconStyle: 'hover', customCss: '', clicks: DEFAULT_CLICKS, gap: DEFAULT_GAP, popupSize: null, keepEditing: false },
   );
 });
 
@@ -99,7 +99,7 @@ test('a popup size is clamped to the popup bounds; anything else is the default'
 test('the defaults have no tray and are frozen', () => {
   assert.deepEqual(DEFAULT_SETTINGS, {
     theme: 'graphite', iconStyle: 'off', customCss: '',
-    clicks: DEFAULT_CLICKS, gap: DEFAULT_GAP, popupSize: null,
+    clicks: DEFAULT_CLICKS, gap: DEFAULT_GAP, popupSize: null, keepEditing: false,
   });
   assert.ok(Object.isFrozen(DEFAULT_SETTINGS));
   assert.ok(Object.isFrozen(DEFAULT_SETTINGS.clicks));
@@ -146,6 +146,7 @@ const PICKED: Settings = {
   clicks: { single: 'copy', double: 'edit', triple: 'edit-full-url' },
   gap: DEFAULT_GAP,
   popupSize: { width: 640, height: 420 },
+  keepEditing: true,
 };
 
 test('settings round trip through sync', async () => {
@@ -203,9 +204,16 @@ test('loading with nothing stored, or no storage at all, gives the defaults', as
 test('saving cleans what it is given; legacy keys are dropped', async () => {
   const { chrome, stores } = fakeChrome();
   await saveSettings(chrome, { theme: 'midnight', iconStyle: 'menu', customCss: '', groups: [['a', 'b']], extra: true } as unknown as Settings);
-  assert.deepEqual(stores.sync[STORAGE_KEY], { theme: 'midnight', iconStyle: 'menu', customCss: '', clicks: DEFAULT_CLICKS, gap: DEFAULT_GAP, popupSize: null });
+  assert.deepEqual(stores.sync[STORAGE_KEY], { theme: 'midnight', iconStyle: 'menu', customCss: '', clicks: DEFAULT_CLICKS, gap: DEFAULT_GAP, popupSize: null, keepEditing: false });
 });
 
 test('saving with no storage rejects', async () => {
   await assert.rejects(saveSettings({ runtime: {} }, PICKED));
+});
+
+test('keepEditing is on only for a literal true', () => {
+  assert.equal(normalizeSettings({}).keepEditing, false);
+  assert.equal(normalizeSettings({ keepEditing: true }).keepEditing, true);
+  assert.equal(normalizeSettings({ keepEditing: 'true' }).keepEditing, false);
+  assert.equal(normalizeSettings({ keepEditing: 1 }).keepEditing, false);
 });

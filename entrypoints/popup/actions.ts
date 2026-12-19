@@ -23,7 +23,9 @@ import {
   setKey,
   setSegment,
   setValue,
+  toJson,
 } from '../../src/core/url-model';
+import { stripTracking } from '../../src/core/tracking';
 import { isPunct, type Token } from '../../src/core/url-tokens';
 import { buildDateTimePopover } from './date-popover';
 import { byId, el, flash } from './dom';
@@ -60,6 +62,31 @@ export function copyUntilHere(app: App, t: Token | null): void {
 export function copyWholeUrl(app: App): void {
   copyToClipboard(buildUrl(requireModel(app.state)), app.toast);
   flash(byId('url-line'));
+}
+
+/** The URL as JSON (path array, query map, and the fragment route's own). */
+export function copyAsJson(app: App): void {
+  copyToClipboard(JSON.stringify(toJson(requireModel(app.state)), null, 2), app.toast);
+  flash(byId('url-line'));
+}
+
+/** Deletes every tracking parameter (utm_*, fbclid, ...) and navigates once. */
+export function stripTrackingParams(app: App): void {
+  const { state } = app;
+  if (state.restricted) {
+    app.toast.error(CANNOT_EDIT);
+    return;
+  }
+  if (state.editing) state.editing.finish(false);
+  const model = requireModel(state);
+  const result = stripTracking(model);
+  if (!result.ok) {
+    app.toast.error(result.error);
+    return;
+  }
+  state.activeId = null;
+  app.render();
+  app.navigate(buildUrl(model));
 }
 
 export function markActive(app: App): void {
@@ -144,7 +171,8 @@ export function editPart(
     input.size = Math.max(4, Math.min(80, input.value.length + 1));
   }
   // What the user starts from (a fragment shows its `#`); Enter on it unchanged is a no-op.
-  const initialText = input.value;
+  // With "Keep editing after Enter" each commit becomes the new starting point.
+  let initialText = input.value;
   input.setAttribute('aria-label', `Edit ${accessibleName(state.tok, t)}`);
   if (host.dataset.fk) input.dataset.fk = host.dataset.fk;
   host.replaceWith(input);
@@ -189,10 +217,19 @@ export function editPart(
       app.render();
       return;
     }
-    const result = commitEdit(app, t, outcome.text);
+    const result = commitEdit(app, { ...t, text: initialText }, outcome.text);
     if (!result.ok) {
       // The error toast has fired; keep the input open with the text selected.
       input.select();
+      return;
+    }
+    if (state.settings.keepEditing && !popover) {
+      // Navigate, but leave the input open on the committed value. No re-render:
+      // it would replace the input. The next Escape or blur redraws the rows.
+      initialText = outcome.text;
+      if (state.editing) state.editing.fresh = undefined;
+      input.select();
+      app.navigate(buildUrl(requireModel(state)));
       return;
     }
     done = true;

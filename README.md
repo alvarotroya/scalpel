@@ -74,7 +74,9 @@ the tab straight away. It has no account, no server and no tracking.
     <td width="50%" valign="top">
       <h3>Decoded values</h3>
       <p><em>Copy decoded</em> reads percent-encoding, base64, JSON, JWTs and
-      nested URLs, so a token or a redirect target is one click away.</p>
+      nested URLs, so a token or a redirect target is one click away. The
+      chevron next to such a value shows it decoded under its row; a JWT
+      opens into a table of its claims.</p>
     </td>
     <td width="50%"><img src="store/screenshots/3-copy-decoded.png" alt="The part menu on a JWT value, with Copy decoded highlighted"></td>
   </tr>
@@ -103,7 +105,15 @@ Also:
 - **Insert and reorder.** *Add segment* and *Add parameter* append a part;
   clicking the divider between two rows (or its *Insert here* button) inserts
   one there; the grip on the left of a row drags it to a new place.
-- **Whole URL.** Copy URL and Edit full URL sit next to the bar.
+- **Whole URL.** Copy URL, Copy as JSON (the path as an array, the query as
+  an object) and Edit full URL sit next to the bar.
+- **Tracking parameters.** *Remove tracking parameters* above the query rows
+  deletes every `utm_*`, `fbclid`, `gclid` and similar parameter at once.
+- **Long queries.** From ten parameters on, a filter box above the rows hides
+  the keys that do not match; `/` jumps to it.
+- **Keep editing after Enter.** An option leaves the edit box open after each
+  Enter, for trying several values in a row.
+- **Export and import settings** as JSON from the settings page.
 - **Read-only pages.** On pages extensions may not navigate (`chrome://`,
   `about:`, `view-source:` and similar) every part can still be copied.
 
