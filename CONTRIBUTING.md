@@ -21,7 +21,8 @@ Edge or Firefox.
 
 ```sh
 pnpm typecheck   # tsc --noEmit, strict
-pnpm lint        # Biome
+pnpm lint        # Biome lint and formatting checks
+pnpm format      # format files with Biome
 pnpm test        # unit, corpus and property tests (Vitest)
 pnpm test:coverage   # the same, with a coverage report for src/core and storage
 pnpm test:e2e    # end-to-end tests (Playwright, Chromium)

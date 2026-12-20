@@ -344,7 +344,8 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request, and
 | `pnpm build` / `pnpm build:firefox` | Build into `.output/<browser>-mv3` |
 | `pnpm zip` / `pnpm zip:firefox` | Store zips; Firefox also gets the sources zip |
 | `pnpm typecheck` | `tsc --noEmit` |
-| `pnpm lint` | Biome |
+| `pnpm lint` | Biome lint and formatting checks |
+| `pnpm format` | Format the code with Biome |
 | `pnpm test` | Unit tests (Vitest) |
 | `pnpm test:e2e` | End-to-end tests (Playwright, Chromium) |
 | `pnpm dev:demo` | The GitHub Pages demo, served locally |
