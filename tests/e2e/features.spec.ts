@@ -8,10 +8,12 @@ test('Copy as JSON copies the path array and query map', async ({ openPopup, sit
   const { popup } = await openPopup(`${site}/api/a%20b?tag=x&tag=y&q=1#top`);
   await clearClipboard(popup);
   await popup.getByRole('toolbar', { name: 'URL actions' }).getByRole('button', { name: 'Copy as JSON' }).click();
-  await expect.poll(async () => JSON.parse((await clipboard(popup)) || 'null')).toEqual({
-    path: ['api', 'a b'],
-    query: { tag: ['x', 'y'], q: '1' },
-  });
+  await expect
+    .poll(async () => JSON.parse((await clipboard(popup)) || 'null'))
+    .toEqual({
+      path: ['api', 'a b'],
+      query: { tag: ['x', 'y'], q: '1' },
+    });
 });
 
 test('Remove tracking parameters deletes them all in one navigation', async ({ openPopup, site }) => {

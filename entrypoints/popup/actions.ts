@@ -447,10 +447,14 @@ export function deletePart(app: App, t: Token): void {
   const model = requireModel(state);
   const before = buildUrl(model);
   // A parameter is named by its key, whichever of its parts was deleted.
-  const named = t.role === 'val' || t.role === 'hashval'
-    ? (keyOf(state.tok, t.role === 'val' ? 'key' : 'hashkey', t.index)?.text ?? t.text)
-    : t.text;
-  const result = DELETE[t.role]?.(model, t.index ?? -1) ?? { ok: false, error: `Cannot delete ${accessibleName(state.tok, t)}.` };
+  const named =
+    t.role === 'val' || t.role === 'hashval'
+      ? (keyOf(state.tok, t.role === 'val' ? 'key' : 'hashkey', t.index)?.text ?? t.text)
+      : t.text;
+  const result = DELETE[t.role]?.(model, t.index ?? -1) ?? {
+    ok: false,
+    error: `Cannot delete ${accessibleName(state.tok, t)}.`,
+  };
   if (!result.ok) {
     app.toast.error(result.error);
     return;

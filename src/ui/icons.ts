@@ -66,7 +66,13 @@ const ICONS = {
   // mark stretches the full icon height for visual weight.
   copyUntil: [stroked(path('M4 4v16'), path('M8 12h12'), path('M13 7l-5 5 5 5')), COPY],
   // Copy as JSON: the plain copy icon with a pair of braces.
-  copyJson: [COPY, stroked(path('M8 4H7a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2 2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h1'), path('M16 4h1a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2 2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-1'))],
+  copyJson: [
+    COPY,
+    stroked(
+      path('M8 4H7a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2 2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h1'),
+      path('M16 4h1a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2 2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-1'),
+    ),
+  ],
   // Copy decoded: the plain copy icon with a "T" (Lucide "type") for readable text.
   copyDecoded: [COPY, stroked(path('M4 7V4h16v3'), path('M9 20h6'), path('M12 4v16'))],
   edit: [stroked(path('M12 20h9'), path('M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z'))],

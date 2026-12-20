@@ -4,10 +4,9 @@ import type { DateInfo } from '../../src/core/date-detect';
 import { decideEditOutcome } from '../../src/core/edit-flow';
 
 test('go=false cancels regardless of the input value', () => {
-  assert.deepEqual(
-    decideEditOutcome({ go: false, initialText: 'a', inputText: 'b', dateInfo: null }),
-    { kind: 'cancel' },
-  );
+  assert.deepEqual(decideEditOutcome({ go: false, initialText: 'a', inputText: 'b', dateInfo: null }), {
+    kind: 'cancel',
+  });
 });
 
 test('go=false cancels even when dateInfo is set', () => {
@@ -23,17 +22,16 @@ test('go=false cancels even when dateInfo is set', () => {
 });
 
 test('text unchanged is a noop', () => {
-  assert.deepEqual(
-    decideEditOutcome({ go: true, initialText: 'hello', inputText: 'hello', dateInfo: null }),
-    { kind: 'noop' },
-  );
+  assert.deepEqual(decideEditOutcome({ go: true, initialText: 'hello', inputText: 'hello', dateInfo: null }), {
+    kind: 'noop',
+  });
 });
 
 test('text changed commits the new text verbatim', () => {
-  assert.deepEqual(
-    decideEditOutcome({ go: true, initialText: 'old', inputText: 'new', dateInfo: null }),
-    { kind: 'commit', text: 'new' },
-  );
+  assert.deepEqual(decideEditOutcome({ go: true, initialText: 'old', inputText: 'new', dateInfo: null }), {
+    kind: 'commit',
+    text: 'new',
+  });
 });
 
 test('date unchanged is a noop', () => {
@@ -128,12 +126,18 @@ test('a cleared text-mode date commits the empty value instead of blocking', () 
 // a fresh session on the same token commits again, not a no-op.
 test('a fresh session after commit can commit again (regression)', () => {
   const first = decideEditOutcome({
-    go: true, initialText: 'orders', inputText: 'baskets', dateInfo: null,
+    go: true,
+    initialText: 'orders',
+    inputText: 'baskets',
+    dateInfo: null,
   });
   assert.deepEqual(first, { kind: 'commit', text: 'baskets' });
 
   const second = decideEditOutcome({
-    go: true, initialText: 'baskets', inputText: 'crates', dateInfo: null,
+    go: true,
+    initialText: 'baskets',
+    inputText: 'crates',
+    dateInfo: null,
   });
   assert.deepEqual(second, { kind: 'commit', text: 'crates' });
 });

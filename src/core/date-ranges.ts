@@ -70,12 +70,14 @@ export function quickRanges(info: DateInfo): QuickRange[] {
   }
   const { tz } = info;
   const seconds = /^\d{2}:\d{2}:\d{2}/.test(info.time);
-  const at = (minutesBack: number, startOfDay = false) => (now: Date, offset: number) => {
-    const d = wallClock(now, tz, offset);
-    d.setUTCMinutes(d.getUTCMinutes() - minutesBack);
-    if (startOfDay) d.setUTCHours(0, 0, 0, 0);
-    return `${formatDate(d)}T${formatTime(d, seconds)}${tz}`;
-  };
+  const at =
+    (minutesBack: number, startOfDay = false) =>
+    (now: Date, offset: number) => {
+      const d = wallClock(now, tz, offset);
+      d.setUTCMinutes(d.getUTCMinutes() - minutesBack);
+      if (startOfDay) d.setUTCHours(0, 0, 0, 0);
+      return `${formatDate(d)}T${formatTime(d, seconds)}${tz}`;
+    };
   return [
     { label: 'Now', value: at(0) },
     { label: '5 min ago', value: at(5) },

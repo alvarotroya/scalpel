@@ -34,10 +34,15 @@ const DEFAULT_CLICKS = { single: 'copy', double: 'edit', triple: 'edit-full-url'
 const DEFAULT_GAP = { size: 8, debounceMs: 280 };
 
 test('normalizeSettings keeps a valid theme, icon style, and custom CSS', () => {
-  assert.deepEqual(
-    normalizeSettings({ theme: 'midnight', iconStyle: 'hover', customCss: '/* hi */' }),
-    { theme: 'midnight', iconStyle: 'hover', customCss: '/* hi */', clicks: DEFAULT_CLICKS, gap: DEFAULT_GAP, popupSize: null, keepEditing: false },
-  );
+  assert.deepEqual(normalizeSettings({ theme: 'midnight', iconStyle: 'hover', customCss: '/* hi */' }), {
+    theme: 'midnight',
+    iconStyle: 'hover',
+    customCss: '/* hi */',
+    clicks: DEFAULT_CLICKS,
+    gap: DEFAULT_GAP,
+    popupSize: null,
+    keepEditing: false,
+  });
 });
 
 test('normalizeSettings accepts the newer theme ids', () => {
@@ -47,18 +52,20 @@ test('normalizeSettings accepts the newer theme ids', () => {
 });
 
 test('normalizeSettings falls back on an unknown theme or icon style', () => {
-  assert.deepEqual(
-    normalizeSettings({ theme: 'nope', iconStyle: 'nope' }),
-    DEFAULT_SETTINGS,
-  );
+  assert.deepEqual(normalizeSettings({ theme: 'nope', iconStyle: 'nope' }), DEFAULT_SETTINGS);
 });
 
 test('normalizeSettings drops unknown fields such as a legacy groups list', () => {
   const stored = { theme: 'paper', iconStyle: 'hover', groups: [['a.com', 'b.com']], extra: 42 };
-  assert.deepEqual(
-    normalizeSettings(stored),
-    { theme: 'paper', iconStyle: 'hover', customCss: '', clicks: DEFAULT_CLICKS, gap: DEFAULT_GAP, popupSize: null, keepEditing: false },
-  );
+  assert.deepEqual(normalizeSettings(stored), {
+    theme: 'paper',
+    iconStyle: 'hover',
+    customCss: '',
+    clicks: DEFAULT_CLICKS,
+    gap: DEFAULT_GAP,
+    popupSize: null,
+    keepEditing: false,
+  });
 });
 
 test('normalizeSettings clamps gap size and debounce to their bounds', () => {
@@ -66,20 +73,25 @@ test('normalizeSettings clamps gap size and debounce to their bounds', () => {
   assert.deepEqual(normalizeSettings({ gap: { size: 999, debounceMs: 99999 } }).gap, { size: 24, debounceMs: 1000 });
   assert.deepEqual(normalizeSettings({ gap: { size: 'nope', debounceMs: 'nope' } }).gap, DEFAULT_GAP);
   assert.deepEqual(normalizeSettings({ gap: { size: null, debounceMs: '' } }).gap, DEFAULT_GAP);
-  assert.deepEqual(normalizeSettings({ gap: { size: '12', debounceMs: true } }).gap, { size: 12, debounceMs: DEFAULT_GAP.debounceMs });
+  assert.deepEqual(normalizeSettings({ gap: { size: '12', debounceMs: true } }).gap, {
+    size: 12,
+    debounceMs: DEFAULT_GAP.debounceMs,
+  });
   assert.equal(normalizeSettings({ popupSize: { width: null, height: 400 } }).popupSize, null);
   assert.deepEqual(normalizeSettings({ gap: { size: 12.6, debounceMs: 199.4 } }).gap, { size: 13, debounceMs: 199 });
 });
 
 test('normalizeSettings accepts a valid clicks config and falls back on garbage', () => {
-  assert.deepEqual(
-    normalizeSettings({ clicks: { single: 'edit', double: 'copy', triple: 'none' } }).clicks,
-    { single: 'edit', double: 'copy', triple: 'none' },
-  );
-  assert.deepEqual(
-    normalizeSettings({ clicks: { single: 'bogus', double: 'edit', triple: 42 } }).clicks,
-    { single: 'copy', double: 'edit', triple: 'edit-full-url' },
-  );
+  assert.deepEqual(normalizeSettings({ clicks: { single: 'edit', double: 'copy', triple: 'none' } }).clicks, {
+    single: 'edit',
+    double: 'copy',
+    triple: 'none',
+  });
+  assert.deepEqual(normalizeSettings({ clicks: { single: 'bogus', double: 'edit', triple: 42 } }).clicks, {
+    single: 'copy',
+    double: 'edit',
+    triple: 'edit-full-url',
+  });
 });
 
 test('normalizeSettings with no input returns the defaults', () => {
@@ -109,8 +121,14 @@ test('normalizeSettings caps customCss by UTF-8 bytes without splitting a charac
 });
 
 test('a popup size is clamped to the popup bounds; anything else is the default', () => {
-  assert.deepEqual(normalizeSettings({ popupSize: { width: 640.4, height: 420 } }).popupSize, { width: 640, height: 420 });
-  assert.deepEqual(normalizeSettings({ popupSize: { width: 100, height: 9999 } }).popupSize, { width: 480, height: 600 });
+  assert.deepEqual(normalizeSettings({ popupSize: { width: 640.4, height: 420 } }).popupSize, {
+    width: 640,
+    height: 420,
+  });
+  assert.deepEqual(normalizeSettings({ popupSize: { width: 100, height: 9999 } }).popupSize, {
+    width: 480,
+    height: 600,
+  });
   assert.equal(normalizeSettings({ popupSize: { width: 'wide', height: 400 } }).popupSize, null);
   assert.equal(normalizeSettings({ popupSize: 'big' }).popupSize, null);
   assert.equal(normalizeSettings({}).popupSize, null);
@@ -118,8 +136,13 @@ test('a popup size is clamped to the popup bounds; anything else is the default'
 
 test('the defaults have no tray and are frozen', () => {
   assert.deepEqual(DEFAULT_SETTINGS, {
-    theme: 'system', iconStyle: 'off', customCss: '',
-    clicks: DEFAULT_CLICKS, gap: DEFAULT_GAP, popupSize: null, keepEditing: false,
+    theme: 'system',
+    iconStyle: 'off',
+    customCss: '',
+    clicks: DEFAULT_CLICKS,
+    gap: DEFAULT_GAP,
+    popupSize: null,
+    keepEditing: false,
   });
   assert.ok(Object.isFrozen(DEFAULT_SETTINGS));
   assert.ok(Object.isFrozen(DEFAULT_SETTINGS.clicks));
@@ -141,11 +164,21 @@ interface FakeChrome {
 function fakeArea(store: Store, { fail = false } = {}) {
   return {
     get(key: string, cb: Callback) {
-      if (fail) { chromeStub.runtime.lastError = { message: 'sync is unavailable' }; cb(undefined); chromeStub.runtime.lastError = undefined; return; }
+      if (fail) {
+        chromeStub.runtime.lastError = { message: 'sync is unavailable' };
+        cb(undefined);
+        chromeStub.runtime.lastError = undefined;
+        return;
+      }
       cb({ [key]: store[key] });
     },
     set(items: Store, cb: Callback) {
-      if (fail) { chromeStub.runtime.lastError = { message: 'sync is unavailable' }; cb(); chromeStub.runtime.lastError = undefined; return; }
+      if (fail) {
+        chromeStub.runtime.lastError = { message: 'sync is unavailable' };
+        cb();
+        chromeStub.runtime.lastError = undefined;
+        return;
+      }
       Object.assign(store, items);
       cb();
     },
@@ -162,7 +195,9 @@ function fakeChrome({ sync = true, syncFails = false, local = true } = {}) {
 }
 
 const PICKED: Settings = {
-  theme: 'tokyonight', iconStyle: 'hover', customCss: ':root { --mauve: hotpink; }',
+  theme: 'tokyonight',
+  iconStyle: 'hover',
+  customCss: ':root { --mauve: hotpink; }',
   clicks: { single: 'copy', double: 'edit', triple: 'edit-full-url' },
   gap: DEFAULT_GAP,
   popupSize: { width: 640, height: 420 },
@@ -192,16 +227,39 @@ test('local is used when sync errors', async () => {
 });
 
 test('settings saved to local after sync refuses the write are the ones loaded', async () => {
-  const stores = { sync: { [STORAGE_KEY]: { theme: 'catppuccin', iconStyle: 'hover', customCss: '', clicks: DEFAULT_CLICKS, gap: DEFAULT_GAP } }, local: {} };
+  const stores = {
+    sync: {
+      [STORAGE_KEY]: {
+        theme: 'catppuccin',
+        iconStyle: 'hover',
+        customCss: '',
+        clicks: DEFAULT_CLICKS,
+        gap: DEFAULT_GAP,
+      },
+    },
+    local: {},
+  };
   const chrome: FakeChrome = { runtime: {}, storage: {} };
   const area = (store: Store) => ({
-    get(key: string, cb: Callback) { cb(key in store ? { [key]: store[key] } : {}); },
-    set(items: Store, cb: Callback) { Object.assign(store, items); cb(); },
-    remove(key: string, cb: Callback) { delete store[key]; cb(); },
+    get(key: string, cb: Callback) {
+      cb(key in store ? { [key]: store[key] } : {});
+    },
+    set(items: Store, cb: Callback) {
+      Object.assign(store, items);
+      cb();
+    },
+    remove(key: string, cb: Callback) {
+      delete store[key];
+      cb();
+    },
   });
   chrome.storage.sync = {
     ...area(stores.sync),
-    set(_items: Store, cb: Callback) { chrome.runtime.lastError = { message: 'QUOTA_BYTES_PER_ITEM quota exceeded' }; cb(); chrome.runtime.lastError = undefined; },
+    set(_items: Store, cb: Callback) {
+      chrome.runtime.lastError = { message: 'QUOTA_BYTES_PER_ITEM quota exceeded' };
+      cb();
+      chrome.runtime.lastError = undefined;
+    },
   };
   chrome.storage.local = area(stores.local);
   assert.equal(await saveSettings(chrome as StorageChrome, PICKED), 'local');
@@ -223,8 +281,22 @@ test('loading with nothing stored, or no storage at all, gives the defaults', as
 
 test('saving cleans what it is given; legacy keys are dropped', async () => {
   const { chrome, stores } = fakeChrome();
-  await saveSettings(chrome, { theme: 'midnight', iconStyle: 'menu', customCss: '', groups: [['a', 'b']], extra: true } as unknown as Settings);
-  assert.deepEqual(stores.sync[STORAGE_KEY], { theme: 'midnight', iconStyle: 'menu', customCss: '', clicks: DEFAULT_CLICKS, gap: DEFAULT_GAP, popupSize: null, keepEditing: false });
+  await saveSettings(chrome, {
+    theme: 'midnight',
+    iconStyle: 'menu',
+    customCss: '',
+    groups: [['a', 'b']],
+    extra: true,
+  } as unknown as Settings);
+  assert.deepEqual(stores.sync[STORAGE_KEY], {
+    theme: 'midnight',
+    iconStyle: 'menu',
+    customCss: '',
+    clicks: DEFAULT_CLICKS,
+    gap: DEFAULT_GAP,
+    popupSize: null,
+    keepEditing: false,
+  });
 });
 
 test('saving with no storage rejects', async () => {
@@ -252,7 +324,16 @@ test('the area the settings live in is reported: local after a fallback, local w
 
 test('a change that removes the settings (the fallback clearing sync) is ignored, not read as defaults', () => {
   let fire: (changes: SettingsChanges, area: string) => void = () => {};
-  const chrome: StorageChrome = { storage: { onChanged: { addListener: (cb) => { fire = cb; }, removeListener: () => {} } } };
+  const chrome: StorageChrome = {
+    storage: {
+      onChanged: {
+        addListener: (cb) => {
+          fire = cb;
+        },
+        removeListener: () => {},
+      },
+    },
+  };
   const seen: Settings[] = [];
   onSettingsChanged(chrome, (next) => seen.push(next));
   fire({ [STORAGE_KEY]: { newValue: PICKED } }, 'local');

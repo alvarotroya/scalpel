@@ -102,7 +102,12 @@ function renderThemes(current: string): void {
   const paper = paletteOf('paper');
   const graphite = paletteOf('graphite');
   addSection('Automatic', [
-    themeCard(SYSTEM_THEME.id, SYSTEM_THEME.label, 'auto', current, [paper.base, graphite.base, paper.mauve, graphite.mauve]),
+    themeCard(SYSTEM_THEME.id, SYSTEM_THEME.label, 'auto', current, [
+      paper.base,
+      graphite.base,
+      paper.mauve,
+      graphite.mauve,
+    ]),
   ]);
   const swatches = (t: Theme) => [t.palette.base, t.palette.text, t.palette.mauve, t.palette.green];
   addSection(

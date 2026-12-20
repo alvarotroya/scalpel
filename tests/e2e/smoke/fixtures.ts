@@ -7,7 +7,8 @@ import { WebDriverDriver } from '../driver/webdriver';
 export const test = base.extend<{ driver: ScalpelDriver }>({
   extensionErrors: async ({}, use) => use(undefined),
   driver: async ({}, use, testInfo) => {
-    const driver = testInfo.project.name === 'firefox' ? await WebDriverDriver.launch() : await PlaywrightDriver.launch();
+    const driver =
+      testInfo.project.name === 'firefox' ? await WebDriverDriver.launch() : await PlaywrightDriver.launch();
     await use(driver);
     if (testInfo.status !== testInfo.expectedStatus) {
       const body = await driver.screenshot().catch(() => null);

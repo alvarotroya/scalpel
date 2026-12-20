@@ -227,7 +227,13 @@ function makeAddRow(label: string, testid: string, run: () => void): HTMLDivElem
   return item;
 }
 
-function makeHostRow(app: App, scheme: Token | undefined, userinfo: Token | undefined, host: Token, port: Token | undefined) {
+function makeHostRow(
+  app: App,
+  scheme: Token | undefined,
+  userinfo: Token | undefined,
+  host: Token,
+  port: Token | undefined,
+) {
   const row = el('div', 'prow prow-host');
   row.setAttribute('role', 'listitem');
   row.dataset.testid = 'row-host';
@@ -312,7 +318,11 @@ function makePreview(v: Token): HTMLElement {
     return box;
   }
   const table = el('table', 'prow-claims');
-  const caption = el('caption', undefined, `JWT claims${typeof jwt.header.alg === 'string' ? ` (${jwt.header.alg})` : ''}`);
+  const caption = el(
+    'caption',
+    undefined,
+    `JWT claims${typeof jwt.header.alg === 'string' ? ` (${jwt.header.alg})` : ''}`,
+  );
   table.append(caption);
   for (const [name, value] of Object.entries(jwt.payload)) {
     const tr = table.insertRow();
@@ -488,7 +498,13 @@ function partTitle(app: App, t: Token): string {
     if (action === 'edit-full-url' && !restricted) return 'edit full URL';
     return 'copy';
   };
-  const hints = ([['click', clicks.single], ['double-click', clicks.double], ['triple-click', clicks.triple]] as const)
+  const hints = (
+    [
+      ['click', clicks.single],
+      ['double-click', clicks.double],
+      ['triple-click', clicks.triple],
+    ] as const
+  )
     .map(([count, action]) => [count, hint(action)])
     .filter(([, h]) => h)
     .map(([count, h]) => `${count}: ${h}`);

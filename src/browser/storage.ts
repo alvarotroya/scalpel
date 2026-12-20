@@ -44,7 +44,7 @@ function areaOf(chrome: StorageChrome | null | undefined): StorageAreaLike | nul
 function call<T>(chrome: StorageChrome, invoke: (done: (result: T) => void) => void): Promise<T> {
   return new Promise((resolve, reject) => {
     try {
-      invoke(result => {
+      invoke((result) => {
         const err = chrome.runtime?.lastError;
         if (err) reject(new Error(err.message || String(err)));
         else resolve(result);
@@ -80,9 +80,10 @@ export async function loadSettingsWithArea(
   let answered: 'sync' | 'local' | null = null;
   for (const [name, a] of areas) {
     try {
-      const result = await call<Record<string, unknown> | undefined>(chrome, done => a.get(STORAGE_KEY, done));
+      const result = await call<Record<string, unknown> | undefined>(chrome, (done) => a.get(STORAGE_KEY, done));
       answered ??= name;
-      if (result && result[STORAGE_KEY] !== undefined) return { settings: normalizeSettings(result[STORAGE_KEY]), area: name };
+      if (result && result[STORAGE_KEY] !== undefined)
+        return { settings: normalizeSettings(result[STORAGE_KEY]), area: name };
     } catch {
       // Try the next area.
     }
@@ -96,7 +97,10 @@ export async function loadSettingsWithArea(
  * then sync's older copy is removed so it cannot hide the local one. Resolves
  * to the name of the area that kept them; rejects only when neither would.
  */
-export async function saveSettings(chrome: StorageChrome | null | undefined, settings: Settings): Promise<'sync' | 'local'> {
+export async function saveSettings(
+  chrome: StorageChrome | null | undefined,
+  settings: Settings,
+): Promise<'sync' | 'local'> {
   const clean = normalizeSettings(settings);
   const area = areaOf(chrome);
   if (!chrome || !area) throw new Error('No storage available.');
@@ -106,8 +110,8 @@ export async function saveSettings(chrome: StorageChrome | null | undefined, set
   let lastError: unknown = null;
   for (const [name, a] of candidates) {
     try {
-      await call<void>(chrome, done => a.set({ [STORAGE_KEY]: clean }, done));
-      if (a !== area) await call<void>(chrome, done => area.remove(STORAGE_KEY, done)).catch(() => {});
+      await call<void>(chrome, (done) => a.set({ [STORAGE_KEY]: clean }, done));
+      if (a !== area) await call<void>(chrome, (done) => area.remove(STORAGE_KEY, done)).catch(() => {});
       return name;
     } catch (e) {
       lastError = e;

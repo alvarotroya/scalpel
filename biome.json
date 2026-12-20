@@ -6,13 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": [
-      "**/*.ts",
-      "**/*.css",
-      "**/*.json",
-      "!pnpm-lock.yaml",
-      "!vendor"
-    ]
+    "includes": ["**/*.ts", "**/*.css", "**/*.json", "!pnpm-lock.yaml", "!vendor"]
   },
   "formatter": {
     "enabled": true,
@@ -42,9 +36,7 @@
   },
   "overrides": [
     {
-      "includes": [
-        "tests/**"
-      ],
+      "includes": ["tests/**"],
       "linter": {
         "rules": {
           "correctness": {
@@ -55,9 +47,7 @@
       }
     },
     {
-      "includes": [
-        "src/core/**"
-      ],
+      "includes": ["src/core/**"],
       "linter": {
         "rules": {
           "style": {

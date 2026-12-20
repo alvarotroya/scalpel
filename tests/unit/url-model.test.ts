@@ -94,11 +94,14 @@ test('an opaque path splits into the scheme and its segments', () => {
   assert.deepEqual(originParts(model), [{ role: 'scheme', raw: 'about:' }]);
   assert.equal(hostOf(model), '');
   assert.deepEqual(parseUrl('data:text/html,hi')!.segments, [{ raw: 'text/html,hi', text: 'text/html,hi' }]);
-  assert.equal(edit('mailto:a@b.example?subject=hi', m => setSegment(m, 0, 'c@d.example')), 'mailto:c@d.example?subject=hi');
+  assert.equal(
+    edit('mailto:a@b.example?subject=hi', (m) => setSegment(m, 0, 'c@d.example')),
+    'mailto:c@d.example?subject=hi',
+  );
 });
 
 test("a ' in a query value is escaped, as the browser would", () => {
-  const built = edit('https://example.com/?q=1', m => setValue(m, 0, "it's"));
+  const built = edit('https://example.com/?q=1', (m) => setValue(m, 0, "it's"));
   assert.equal(built, 'https://example.com/?q=it%27s');
   assert.equal(new URL(built).href, built);
 });
@@ -110,14 +113,29 @@ test('a . or .. path segment is refused, since the browser would resolve it away
     assert.deepEqual(insertSegment(model, 0, text), { ok: false, error: DOT_SEGMENT });
     assert.equal(buildUrl(model), 'https://example.com/a/b');
   }
-  assert.equal(edit('https://example.com/a/b', m => setSegment(m, 0, '...')), 'https://example.com/.../b');
+  assert.equal(
+    edit('https://example.com/a/b', (m) => setSegment(m, 0, '...')),
+    'https://example.com/.../b',
+  );
 });
 
 test('emptying the query drops a `?` the URL arrived with', () => {
-  assert.equal(edit('https://example.com/?a=1', m => deleteEntry(m, 0)), 'https://example.com/');
-  assert.equal(edit('https://example.com/?a=1&b', m => clearEntries(m)), 'https://example.com/');
-  assert.equal(edit('https://example.com/#/x?a=1', m => deleteHashEntry(m, 0)), 'https://example.com/#/x');
-  assert.equal(edit('https://example.com/a?', m => setSegment(m, 0, 'b')), 'https://example.com/b?');
+  assert.equal(
+    edit('https://example.com/?a=1', (m) => deleteEntry(m, 0)),
+    'https://example.com/',
+  );
+  assert.equal(
+    edit('https://example.com/?a=1&b', (m) => clearEntries(m)),
+    'https://example.com/',
+  );
+  assert.equal(
+    edit('https://example.com/#/x?a=1', (m) => deleteHashEntry(m, 0)),
+    'https://example.com/#/x',
+  );
+  assert.equal(
+    edit('https://example.com/a?', (m) => setSegment(m, 0, 'b')),
+    'https://example.com/b?',
+  );
 });
 
 test('parseUrl returns null for a non-URL', () => {
@@ -127,25 +145,25 @@ test('parseUrl returns null for a non-URL', () => {
 // --- F1: an edit changes only what it touches ---
 
 test('editing one value leaves every other byte alone', () => {
-  const after = edit(REPORT_URL, m => setValue(m, 0, 'hello there'));
+  const after = edit(REPORT_URL, (m) => setValue(m, 0, 'hello there'));
   assert.equal(
     after,
-    'http://127.0.0.1:8765/docs/guide/?q=hello%20there&tags=a,b&redirect=https://x.io/cb&debug&tag=a&tag=b#section-2'
+    'http://127.0.0.1:8765/docs/guide/?q=hello%20there&tags=a,b&redirect=https://x.io/cb&debug&tag=a&tag=b#section-2',
   );
 });
 
 test('a trailing slash survives an edit', () => {
-  const after = edit('https://example.com/docs/guide/?q=1', m => setValue(m, 0, '2'));
+  const after = edit('https://example.com/docs/guide/?q=1', (m) => setValue(m, 0, '2'));
   assert.equal(after, 'https://example.com/docs/guide/?q=2');
 });
 
 test('the absence of a trailing slash also survives', () => {
-  const after = edit('https://example.com/docs/guide?q=1', m => setValue(m, 0, '2'));
+  const after = edit('https://example.com/docs/guide?q=1', (m) => setValue(m, 0, '2'));
   assert.equal(after, 'https://example.com/docs/guide?q=2');
 });
 
 test('a space is written as %20, never as +', () => {
-  const after = edit('https://example.com/p?q=x', m => setValue(m, 0, 'a b'));
+  const after = edit('https://example.com/p?q=x', (m) => setValue(m, 0, 'a b'));
   assert.equal(after, 'https://example.com/p?q=a%20b');
 });
 
@@ -157,59 +175,54 @@ test('an untouched + is kept as + but reads as a space', () => {
 });
 
 test('a comma is not re-encoded in a value the user edits', () => {
-  const after = edit('https://example.com/p?tags=a,b', m => setValue(m, 0, 'a,b,c'));
+  const after = edit('https://example.com/p?tags=a,b', (m) => setValue(m, 0, 'a,b,c'));
   assert.equal(after, 'https://example.com/p?tags=a,b,c');
 });
 
 test('a URL inside a value keeps its : and /', () => {
-  const after = edit('https://example.com/p?redirect=x', m =>
-    setValue(m, 0, 'https://x.io/cb')
-  );
+  const after = edit('https://example.com/p?redirect=x', (m) => setValue(m, 0, 'https://x.io/cb'));
   assert.equal(after, 'https://example.com/p?redirect=https://x.io/cb');
 });
 
 test('an & or = typed into a value is escaped so it cannot split the query', () => {
-  const after = edit('https://example.com/p?a=1&b=2', m => setValue(m, 0, 'x&y=z'));
+  const after = edit('https://example.com/p?a=1&b=2', (m) => setValue(m, 0, 'x&y=z'));
   assert.equal(after, 'https://example.com/p?a=x%26y%3Dz&b=2');
 });
 
 test('a # typed into a value is escaped so it cannot start a fragment', () => {
-  const after = edit('https://example.com/p?a=1#frag', m => setValue(m, 0, 'x#y'));
+  const after = edit('https://example.com/p?a=1#frag', (m) => setValue(m, 0, 'x#y'));
   assert.equal(after, 'https://example.com/p?a=x%23y#frag');
 });
 
 // --- F1: bare flags ---
 
 test('a bare flag stays bare when another param is edited', () => {
-  const after = edit('https://example.com/p?debug&a=1', m => setValue(m, 1, '2'));
+  const after = edit('https://example.com/p?debug&a=1', (m) => setValue(m, 1, '2'));
   assert.equal(after, 'https://example.com/p?debug&a=2');
 });
 
 test('a bare flag reads as an empty value', () => {
   const model = parseUrl('https://example.com/p?debug')!;
-  assert.deepEqual(
-    { key: model.entries[0]!.key, value: model.entries[0]!.value },
-    { key: 'debug', value: '' }
-  );
+  assert.deepEqual({ key: model.entries[0]!.key, value: model.entries[0]!.value }, { key: 'debug', value: '' });
 });
 
 test('clearing a bare flag leaves it bare rather than making it debug=', () => {
-  const after = edit('https://example.com/p?debug', m => setValue(m, 0, ''));
+  const after = edit('https://example.com/p?debug', (m) => setValue(m, 0, ''));
   assert.equal(after, 'https://example.com/p?debug');
 });
 
 test('giving a bare flag a value turns it into a normal param', () => {
-  const after = edit('https://example.com/p?debug', m => setValue(m, 0, 'on'));
+  const after = edit('https://example.com/p?debug', (m) => setValue(m, 0, 'on'));
   assert.equal(after, 'https://example.com/p?debug=on');
 });
 
 test('renaming a bare flag keeps it bare', () => {
-  const after = edit('https://example.com/p?debug', m => setKey(m, 0, 'verbose'));
+  const after = edit('https://example.com/p?debug', (m) => setKey(m, 0, 'verbose'));
   assert.equal(after, 'https://example.com/p?verbose');
 });
 
 test('an empty value keeps its = (empty= is not the same as a bare flag)', () => {
-  const after = edit('https://example.com/p?empty=&a=1', m => setValue(m, 1, '2'));
+  const after = edit('https://example.com/p?empty=&a=1', (m) => setValue(m, 1, '2'));
   assert.equal(after, 'https://example.com/p?empty=&a=2');
 });
 
@@ -218,18 +231,21 @@ test('an empty value keeps its = (empty= is not the same as a bare flag)', () =>
 test('duplicate keys are kept as separate rows', () => {
   const model = parseUrl('https://example.com/p?tag=a&tag=b')!;
   assert.deepEqual(
-    model.entries.map(e => [e.key, e.value]),
-    [['tag', 'a'], ['tag', 'b']]
+    model.entries.map((e) => [e.key, e.value]),
+    [
+      ['tag', 'a'],
+      ['tag', 'b'],
+    ],
   );
 });
 
 test('editing one of two duplicate keys leaves the other alone', () => {
-  const after = edit('https://example.com/p?tag=a&tag=b', m => setValue(m, 1, 'c'));
+  const after = edit('https://example.com/p?tag=a&tag=b', (m) => setValue(m, 1, 'c'));
   assert.equal(after, 'https://example.com/p?tag=a&tag=c');
 });
 
 test('deleting one of two duplicate keys keeps the other', () => {
-  const after = edit('https://example.com/p?tag=a&tag=b', m => deleteEntry(m, 0));
+  const after = edit('https://example.com/p?tag=a&tag=b', (m) => deleteEntry(m, 0));
   assert.equal(after, 'https://example.com/p?tag=b');
 });
 
@@ -237,15 +253,21 @@ test('deleting one of two duplicate keys keeps the other', () => {
 
 test('a malformed escape in a segment decodes to itself instead of throwing', () => {
   const model = parseUrl('https://example.com/files/report%zz.pdf?download=1&v=2')!;
-  assert.deepEqual(model.segments.map(s => s.text), ['files', 'report%zz.pdf']);
-  assert.deepEqual(model.entries.map(e => [e.key, e.value]), [
-    ['download', '1'],
-    ['v', '2'],
-  ]);
+  assert.deepEqual(
+    model.segments.map((s) => s.text),
+    ['files', 'report%zz.pdf'],
+  );
+  assert.deepEqual(
+    model.entries.map((e) => [e.key, e.value]),
+    [
+      ['download', '1'],
+      ['v', '2'],
+    ],
+  );
 });
 
 test('a malformed escape survives an edit elsewhere', () => {
-  const after = edit('https://example.com/files/report%zz.pdf?v=2', m => setValue(m, 0, '3'));
+  const after = edit('https://example.com/files/report%zz.pdf?v=2', (m) => setValue(m, 0, '3'));
   assert.equal(after, 'https://example.com/files/report%zz.pdf?v=3');
 });
 
@@ -288,73 +310,71 @@ test('setSegment rejects a blank segment and changes nothing', () => {
 // --- @ in a segment ---
 
 test('an @ in a segment is not re-encoded when that segment is edited', () => {
-  const after = edit('https://example.com/u/placeholder', m =>
-    setSegment(m, 1, 'me@corp.com')
-  );
+  const after = edit('https://example.com/u/placeholder', (m) => setSegment(m, 1, 'me@corp.com'));
   assert.equal(after, 'https://example.com/u/me@corp.com');
 });
 
 test('an untouched @ segment is left alone', () => {
-  const after = edit('https://example.com/u/me@corp.com?a=1', m => setValue(m, 0, '2'));
+  const after = edit('https://example.com/u/me@corp.com?a=1', (m) => setValue(m, 0, '2'));
   assert.equal(after, 'https://example.com/u/me@corp.com?a=2');
 });
 
 test('a segment editor escapes / so it cannot add a segment', () => {
-  const after = edit('https://example.com/a/b', m => setSegment(m, 1, 'x/y'));
+  const after = edit('https://example.com/a/b', (m) => setSegment(m, 1, 'x/y'));
   assert.equal(after, 'https://example.com/a/x%2Fy');
 });
 
 test('a space in a segment becomes %20', () => {
-  const after = edit('https://example.com/a/b', m => setSegment(m, 1, 'my file'));
+  const after = edit('https://example.com/a/b', (m) => setSegment(m, 1, 'my file'));
   assert.equal(after, 'https://example.com/a/my%20file');
 });
 
 // --- Structural edits ---
 
 test('deleting the last segment leaves a root path', () => {
-  const after = edit('https://example.com/only?a=1', m => deleteSegment(m, 0));
+  const after = edit('https://example.com/only?a=1', (m) => deleteSegment(m, 0));
   assert.equal(after, 'https://example.com/?a=1');
 });
 
 test('deleting a middle segment keeps the trailing slash', () => {
-  const after = edit('https://example.com/a/b/c/', m => deleteSegment(m, 1));
+  const after = edit('https://example.com/a/b/c/', (m) => deleteSegment(m, 1));
   assert.equal(after, 'https://example.com/a/c/');
 });
 
 test('adding a param to a URL with no query adds the ?', () => {
-  const after = edit('https://example.com/p', m => addEntry(m, 'a', 'b c'));
+  const after = edit('https://example.com/p', (m) => addEntry(m, 'a', 'b c'));
   assert.equal(after, 'https://example.com/p?a=b%20c');
 });
 
 test('adding a param appends without touching the existing ones', () => {
-  const after = edit(REPORT_URL, m => addEntry(m, 'new', 'v'));
+  const after = edit(REPORT_URL, (m) => addEntry(m, 'new', 'v'));
   assert.equal(after, REPORT_URL.replace('#section-2', '&new=v#section-2'));
 });
 
 test('clearing every param drops the ? and keeps the hash', () => {
-  const after = edit('https://example.com/p/?a=1&b=2#frag', m => clearEntries(m));
+  const after = edit('https://example.com/p/?a=1&b=2#frag', (m) => clearEntries(m));
   assert.equal(after, 'https://example.com/p/#frag');
 });
 
 // --- Reorder and insert ---
 
 test('moveSegment moves a segment to an earlier position', () => {
-  const after = edit('https://example.com/a/b/c', m => moveSegment(m, 2, 0));
+  const after = edit('https://example.com/a/b/c', (m) => moveSegment(m, 2, 0));
   assert.equal(after, 'https://example.com/c/a/b');
 });
 
 test('moveSegment moves a segment to a later position', () => {
-  const after = edit('https://example.com/a/b/c', m => moveSegment(m, 0, 2));
+  const after = edit('https://example.com/a/b/c', (m) => moveSegment(m, 0, 2));
   assert.equal(after, 'https://example.com/b/c/a');
 });
 
 test('moveSegment to the same index is a noop', () => {
-  const after = edit('https://example.com/a/b/c', m => moveSegment(m, 1, 1));
+  const after = edit('https://example.com/a/b/c', (m) => moveSegment(m, 1, 1));
   assert.equal(after, 'https://example.com/a/b/c');
 });
 
 test('moveSegment clamps an out-of-range target to the end', () => {
-  const after = edit('https://example.com/a/b/c', m => moveSegment(m, 0, 99));
+  const after = edit('https://example.com/a/b/c', (m) => moveSegment(m, 0, 99));
   assert.equal(after, 'https://example.com/b/c/a');
 });
 
@@ -366,27 +386,27 @@ test('moveSegment on an out-of-range source rejects and changes nothing', () => 
 });
 
 test('moveEntry reorders query params', () => {
-  const after = edit('https://example.com/p?a=1&b=2&c=3', m => moveEntry(m, 0, 2));
+  const after = edit('https://example.com/p?a=1&b=2&c=3', (m) => moveEntry(m, 0, 2));
   assert.equal(after, 'https://example.com/p?b=2&c=3&a=1');
 });
 
 test('moveEntry preserves raw encoding of each entry', () => {
-  const after = edit('https://example.com/p?q=hello%20world&x=1', m => moveEntry(m, 1, 0));
+  const after = edit('https://example.com/p?q=hello%20world&x=1', (m) => moveEntry(m, 1, 0));
   assert.equal(after, 'https://example.com/p?x=1&q=hello%20world');
 });
 
 test('insertSegment at 0 pushes the rest right', () => {
-  const after = edit('https://example.com/b/c', m => insertSegment(m, 0, 'a'));
+  const after = edit('https://example.com/b/c', (m) => insertSegment(m, 0, 'a'));
   assert.equal(after, 'https://example.com/a/b/c');
 });
 
 test('insertSegment in the middle keeps the trailing slash', () => {
-  const after = edit('https://example.com/a/c/', m => insertSegment(m, 1, 'b'));
+  const after = edit('https://example.com/a/c/', (m) => insertSegment(m, 1, 'b'));
   assert.equal(after, 'https://example.com/a/b/c/');
 });
 
 test('insertSegment at a too-large index appends to the end', () => {
-  const after = edit('https://example.com/a', m => insertSegment(m, 99, 'b'));
+  const after = edit('https://example.com/a', (m) => insertSegment(m, 99, 'b'));
   assert.equal(after, 'https://example.com/a/b');
 });
 
@@ -397,12 +417,12 @@ test('insertSegment rejects a blank segment', () => {
 });
 
 test('insertEntry inserts a query param at a position', () => {
-  const after = edit('https://example.com/p?a=1&c=3', m => insertEntry(m, 1, 'b', '2'));
+  const after = edit('https://example.com/p?a=1&c=3', (m) => insertEntry(m, 1, 'b', '2'));
   assert.equal(after, 'https://example.com/p?a=1&b=2&c=3');
 });
 
 test('insertEntry on a URL with no query adds the ?', () => {
-  const after = edit('https://example.com/p', m => insertEntry(m, 0, 'a', 'v'));
+  const after = edit('https://example.com/p', (m) => insertEntry(m, 0, 'a', 'v'));
   assert.equal(after, 'https://example.com/p?a=v');
 });
 
@@ -414,7 +434,10 @@ test('insertEntry rejects a blank key', () => {
 
 test('an empty path segment is preserved rather than collapsed', () => {
   const model = parseUrl('http://127.0.0.1:8765//guide?x=1')!;
-  assert.deepEqual(model.segments.map(s => s.raw), ['', 'guide']);
+  assert.deepEqual(
+    model.segments.map((s) => s.raw),
+    ['', 'guide'],
+  );
   setValue(model, 0, '2');
   assert.equal(buildUrl(model), 'http://127.0.0.1:8765//guide?x=2');
 });
@@ -474,7 +497,7 @@ test('originParts splits the prefix and joins back to it exactly', () => {
   ]) {
     const model = parseUrl(url)!;
     const parts = originParts(model);
-    assert.equal(parts.map(p => p.raw).join(''), model.prefix, url);
+    assert.equal(parts.map((p) => p.raw).join(''), model.prefix, url);
   }
 });
 
@@ -503,29 +526,52 @@ test('originParts falls back to one host part when the pieces do not add up', ()
 
 test('setHost changes only the host, byte for byte', () => {
   assert.equal(
-    edit(REPORT_URL, m => setHost(m, 'example-demo.com')),
-    'http://example-demo.com/docs/guide/?q=hello%20world&tags=a,b&redirect=https://x.io/cb&debug&tag=a&tag=b#section-2'
+    edit(REPORT_URL, (m) => setHost(m, 'example-demo.com')),
+    'http://example-demo.com/docs/guide/?q=hello%20world&tags=a,b&redirect=https://x.io/cb&debug&tag=a&tag=b#section-2',
   );
   assert.equal(
-    edit('https://shop.example.com:8443/eu/women%27s%20shoes?q=a%20b&debug#reviews', m => setHost(m, 'shop-demo.example.com:8443')),
-    'https://shop-demo.example.com:8443/eu/women%27s%20shoes?q=a%20b&debug#reviews'
+    edit('https://shop.example.com:8443/eu/women%27s%20shoes?q=a%20b&debug#reviews', (m) =>
+      setHost(m, 'shop-demo.example.com:8443'),
+    ),
+    'https://shop-demo.example.com:8443/eu/women%27s%20shoes?q=a%20b&debug#reviews',
   );
 });
 
 test('setHost keeps the scheme and the user info', () => {
-  assert.equal(edit('https://user:pw@example.com/p?x=1', m => setHost(m, 'localhost')), 'https://user:pw@localhost/p?x=1');
-  assert.equal(edit('http://example.com/p', m => setHost(m, 'example-demo.com')), 'http://example-demo.com/p');
+  assert.equal(
+    edit('https://user:pw@example.com/p?x=1', (m) => setHost(m, 'localhost')),
+    'https://user:pw@localhost/p?x=1',
+  );
+  assert.equal(
+    edit('http://example.com/p', (m) => setHost(m, 'example-demo.com')),
+    'http://example-demo.com/p',
+  );
 });
 
 test('the text carries the port: one in it replaces the port, none drops it', () => {
-  assert.equal(edit('https://example.com/p', m => setHost(m, 'localhost:3000')), 'https://localhost:3000/p');
-  assert.equal(edit('https://localhost:3000/p', m => setHost(m, 'example.com')), 'https://example.com/p');
-  assert.equal(edit('https://localhost:3000/p', m => setHost(m, 'localhost:4000')), 'https://localhost:4000/p');
-  assert.equal(edit('http://[::1]:8080/p', m => setHost(m, '[::1]:9090')), 'http://[::1]:9090/p');
+  assert.equal(
+    edit('https://example.com/p', (m) => setHost(m, 'localhost:3000')),
+    'https://localhost:3000/p',
+  );
+  assert.equal(
+    edit('https://localhost:3000/p', (m) => setHost(m, 'example.com')),
+    'https://example.com/p',
+  );
+  assert.equal(
+    edit('https://localhost:3000/p', (m) => setHost(m, 'localhost:4000')),
+    'https://localhost:4000/p',
+  );
+  assert.equal(
+    edit('http://[::1]:8080/p', (m) => setHost(m, '[::1]:9090')),
+    'http://[::1]:9090/p',
+  );
 });
 
 test('setHost normalises the way the address bar does', () => {
-  assert.equal(edit('https://example.com/p', m => setHost(m, ' Example-Demo.COM ')), 'https://example-demo.com/p');
+  assert.equal(
+    edit('https://example.com/p', (m) => setHost(m, ' Example-Demo.COM ')),
+    'https://example-demo.com/p',
+  );
   const model = parseUrl('https://example.com:8443/p')!;
   assert.deepEqual(setHost(model, 'example.com:443'), { ok: true });
   assert.equal(buildUrl(model), 'https://example.com/p');
@@ -600,7 +646,12 @@ const textOf = (check: HostCheck) => (check.ok ? check.text : undefined);
 test('normalizeHost keeps a written default port unless a scheme makes it the default', () => {
   assert.equal(textOf(normalizeHost('example.com:80')), 'example.com:80');
   assert.equal(textOf(normalizeHost('example.com:443')), 'example.com:443');
-  assert.deepEqual(normalizeHost('HTTP://LocalHost:3000'), { ok: true, scheme: 'http:', host: 'localhost:3000', text: 'http://localhost:3000' });
+  assert.deepEqual(normalizeHost('HTTP://LocalHost:3000'), {
+    ok: true,
+    scheme: 'http:',
+    host: 'localhost:3000',
+    text: 'http://localhost:3000',
+  });
   assert.equal(textOf(normalizeHost('https://example.com:443')), 'https://example.com');
   assert.equal(textOf(normalizeHost('http://example.com:443')), 'http://example.com:443');
 });
@@ -621,11 +672,26 @@ test('isHostOf compares under the URL scheme, and a written scheme must agree', 
 });
 
 test('setHost with a scheme sets the scheme too; without one the scheme is kept', () => {
-  assert.equal(edit('https://example.com/p?x=1#f', m => setHost(m, 'http://localhost:3000')), 'http://localhost:3000/p?x=1#f');
-  assert.equal(edit('http://localhost:3000/p', m => setHost(m, 'https://example.com')), 'https://example.com/p');
-  assert.equal(edit('https://user:pw@example.com/p', m => setHost(m, 'http://localhost:3000')), 'http://user:pw@localhost:3000/p');
-  assert.equal(edit('https://example.com/p', m => setHost(m, 'https://example-demo.com:443')), 'https://example-demo.com/p');
-  assert.equal(edit('https://example.com/p', m => setHost(m, 'localhost:3000')), 'https://localhost:3000/p');
+  assert.equal(
+    edit('https://example.com/p?x=1#f', (m) => setHost(m, 'http://localhost:3000')),
+    'http://localhost:3000/p?x=1#f',
+  );
+  assert.equal(
+    edit('http://localhost:3000/p', (m) => setHost(m, 'https://example.com')),
+    'https://example.com/p',
+  );
+  assert.equal(
+    edit('https://user:pw@example.com/p', (m) => setHost(m, 'http://localhost:3000')),
+    'http://user:pw@localhost:3000/p',
+  );
+  assert.equal(
+    edit('https://example.com/p', (m) => setHost(m, 'https://example-demo.com:443')),
+    'https://example-demo.com/p',
+  );
+  assert.equal(
+    edit('https://example.com/p', (m) => setHost(m, 'localhost:3000')),
+    'https://localhost:3000/p',
+  );
   const model = parseUrl('https://example.com/p')!;
   setHost(model, 'http://localhost:3000');
   assert.equal(hostOf(model), 'localhost:3000');
@@ -657,14 +723,23 @@ test('a plain fragment is still a free-text hash', async () => {
 });
 
 test('a hash that starts with #/ parses as a SPA route', async () => {
-  const url = 'https://test-iq.smight-mgt.de/#/insights/0d4aac50-febc-4c88-947e-4a448465f806?from=2026-11-03T23:00:00.000Z&until=2026-12-03T22:59:59.999Z';
+  const url =
+    'https://test-iq.smight-mgt.de/#/insights/0d4aac50-febc-4c88-947e-4a448465f806?from=2026-11-03T23:00:00.000Z&until=2026-12-03T22:59:59.999Z';
   const model = parseUrl(url)!;
   assert.equal(model.hash, '');
   assert.ok(model.hashRoute);
   assert.equal(model.hashRoute!.prefix, '#/');
-  assert.deepEqual(model.hashRoute!.segments.map(s => s.text), ['insights', '0d4aac50-febc-4c88-947e-4a448465f806']);
-  assert.deepEqual(model.hashRoute!.entries.map(e => [e.key, e.value]),
-    [['from', '2026-11-03T23:00:00.000Z'], ['until', '2026-12-03T22:59:59.999Z']]);
+  assert.deepEqual(
+    model.hashRoute!.segments.map((s) => s.text),
+    ['insights', '0d4aac50-febc-4c88-947e-4a448465f806'],
+  );
+  assert.deepEqual(
+    model.hashRoute!.entries.map((e) => [e.key, e.value]),
+    [
+      ['from', '2026-11-03T23:00:00.000Z'],
+      ['until', '2026-12-03T22:59:59.999Z'],
+    ],
+  );
   assert.equal(buildUrl(model), url);
 });
 
@@ -672,7 +747,10 @@ test('#!/ is recognised and kept on round-trip', () => {
   const url = 'https://example.com/#!/dashboard?view=week';
   const model = parseUrl(url)!;
   assert.equal(model.hashRoute!.prefix, '#!/');
-  assert.deepEqual(model.hashRoute!.segments.map(s => s.text), ['dashboard']);
+  assert.deepEqual(
+    model.hashRoute!.segments.map((s) => s.text),
+    ['dashboard'],
+  );
   assert.equal(buildUrl(model), url);
 });
 

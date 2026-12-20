@@ -55,7 +55,9 @@ test('arrowing through themes keeps focus after each storage write', async ({ op
   }
 });
 
-test('a theme change in another Options page updates the checked radio without moving focus', async ({ openOptions }) => {
+test('a theme change in another Options page updates the checked radio without moving focus', async ({
+  openOptions,
+}) => {
   const options = await openOptions();
   const graphite = options.getByTestId('theme-graphite');
   await graphite.focus();
@@ -233,10 +235,14 @@ test('Reset popup size clears a saved size', async ({ openOptions }) => {
   const options = await openOptions();
   await options.evaluate(async () => {
     const { settings } = await chrome.storage.sync.get('settings');
-    await chrome.storage.sync.set({ settings: { ...(settings as object | undefined), popupSize: { width: 600, height: 400 } } });
+    await chrome.storage.sync.set({
+      settings: { ...(settings as object | undefined), popupSize: { width: 600, height: 400 } },
+    });
   });
   await options.getByRole('button', { name: 'Reset popup size' }).click();
   await expect(options.getByTestId('save-status')).toHaveText('Saved.');
-  const size = await options.evaluate(async () => ((await chrome.storage.sync.get('settings')).settings as { popupSize: unknown }).popupSize);
+  const size = await options.evaluate(
+    async () => ((await chrome.storage.sync.get('settings')).settings as { popupSize: unknown }).popupSize,
+  );
   expect(size).toBeNull();
 });

@@ -17,7 +17,10 @@ function installStub(): Plugin {
         if (!ctx.filename.includes('/entrypoints/')) return html;
         return html
           .replace(/\s*<meta name="manifest\.[^>]*>/g, '')
-          .replace('<script type="module"', '<script type="module" src="/demo/stub.ts"></script>\n  <script type="module"');
+          .replace(
+            '<script type="module"',
+            '<script type="module" src="/demo/stub.ts"></script>\n  <script type="module"',
+          );
       },
     },
   };

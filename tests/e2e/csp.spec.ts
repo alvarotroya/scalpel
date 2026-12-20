@@ -6,7 +6,10 @@ import { expect, test } from './fixtures';
 // url() would leak it. The extension pages' CSP must block the request.
 test('custom CSS cannot load a remote image from the popup', async ({ openOptions, openPopup, site }) => {
   // The blocked request is logged as a console error; that is the point of the test.
-  test.info().annotations.push({ type: 'expected-error', description: 'violates the following Content Security Policy directive' });
+  test.info().annotations.push({
+    type: 'expected-error',
+    description: 'violates the following Content Security Policy directive',
+  });
   const hits: string[] = [];
   const server = createServer((req, res) => {
     hits.push(req.url ?? '');
@@ -21,9 +24,7 @@ test('custom CSS cannot load a remote image from the popup', async ({ openOption
     await expect(options.getByTestId('save-status')).toHaveText('Saved.');
 
     const { popup } = await openPopup(`${site}/a?q=secret`);
-    await expect
-      .poll(() => popup.evaluate(() => getComputedStyle(document.body).outlineColor))
-      .toBe('rgb(255, 0, 0)');
+    await expect.poll(() => popup.evaluate(() => getComputedStyle(document.body).outlineColor)).toBe('rgb(255, 0, 0)');
     await popup.waitForTimeout(500);
     expect(hits).toEqual([]);
   } finally {

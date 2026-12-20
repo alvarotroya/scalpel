@@ -23,7 +23,7 @@ const QUERY_KEEP = /%(2C|3B|3A|40|24|2F|3F|21|27|28|29|2A)/gi;
 
 function encodeWith(keep: RegExp, text: string): string {
   // A lone surrogate would make encodeURIComponent throw; U+FFFD is what the URL parser writes for it.
-  return encodeURIComponent(text.toWellFormed()).replace(keep, m => decodeURIComponent(m));
+  return encodeURIComponent(text.toWellFormed()).replace(keep, (m) => decodeURIComponent(m));
 }
 
 export function encodeSegment(text: string): string {
@@ -125,9 +125,7 @@ export function parseUrl(url: string): UrlModel | null {
   const beforeHash = u.href.slice(0, u.href.length - hash.length);
   const search = u.search || (beforeHash.endsWith('?') ? '?' : '');
   const tail = u.pathname + search + hash;
-  const prefix = u.href.endsWith(tail)
-    ? u.href.slice(0, u.href.length - tail.length)
-    : u.origin;
+  const prefix = u.href.endsWith(tail) ? u.href.slice(0, u.href.length - tail.length) : u.origin;
 
   const hashRoute = parseHashRoute(hash);
   return {
@@ -172,7 +170,8 @@ function parsePath(pathname: string): Pick<UrlModel, 'segments' | 'trailingSlash
   if (pathname === '') return { segments: [], trailingSlash: false };
   // An opaque path (`about:config`, `data:text/html,hi`) is not hierarchical:
   // it is one segment, `/` and all.
-  if (!pathname.startsWith('/')) return { segments: [{ raw: pathname, text: safeDecode(pathname) }], trailingSlash: false };
+  if (!pathname.startsWith('/'))
+    return { segments: [{ raw: pathname, text: safeDecode(pathname) }], trailingSlash: false };
   const parts = pathname.startsWith('/') ? pathname.slice(1).split('/') : pathname.split('/');
   let trailingSlash = false;
   if (parts.length > 0 && parts[parts.length - 1] === '') {
@@ -180,7 +179,7 @@ function parsePath(pathname: string): Pick<UrlModel, 'segments' | 'trailingSlash
     trailingSlash = true;
   }
   return {
-    segments: parts.map(raw => ({ raw, text: safeDecode(raw) })),
+    segments: parts.map((raw) => ({ raw, text: safeDecode(raw) })),
     trailingSlash,
   };
 }
@@ -189,7 +188,10 @@ function parseQuery(search: string): Entry[] {
   const q = search.startsWith('?') ? search.slice(1) : search;
   if (q === '') return [];
   // An empty chunk (`a=1&&b=2`) carries nothing to edit, so it is dropped.
-  return q.split('&').filter(chunk => chunk !== '').map(toEntry);
+  return q
+    .split('&')
+    .filter((chunk) => chunk !== '')
+    .map(toEntry);
 }
 
 function toEntry(chunk: string): Entry {
@@ -230,13 +232,15 @@ export function originParts(model: UrlModel): OriginPart[] {
   }
   if (model.prefix === u.protocol) return [{ role: 'scheme', raw: u.protocol }];
   const userinfo = u.username + (u.password ? ':' + u.password : '');
-  const parts = ([
-    { role: 'scheme', raw: u.protocol + '//' },
-    userinfo ? { role: 'userinfo', raw: userinfo + '@' } : null,
-    { role: 'host', raw: u.hostname },
-    u.port ? { role: 'port', raw: ':' + u.port } : null,
-  ] satisfies (OriginPart | null)[]).filter((p): p is OriginPart => p !== null);
-  return parts.map(p => p.raw).join('') === model.prefix ? parts : whole;
+  const parts = (
+    [
+      { role: 'scheme', raw: u.protocol + '//' },
+      userinfo ? { role: 'userinfo', raw: userinfo + '@' } : null,
+      { role: 'host', raw: u.hostname },
+      u.port ? { role: 'port', raw: ':' + u.port } : null,
+    ] satisfies (OriginPart | null)[]
+  ).filter((p): p is OriginPart => p !== null);
+  return parts.map((p) => p.raw).join('') === model.prefix ? parts : whole;
 }
 
 /**
@@ -246,18 +250,20 @@ export function originParts(model: UrlModel): OriginPart[] {
 export function hostOf(model: UrlModel): string {
   const parts = originParts(model);
   if (parts.length === 1 && parts[0]!.raw === model.prefix) return '';
-  return parts.filter(p => p.role === 'host' || p.role === 'port').map(p => p.raw).join('');
+  return parts
+    .filter((p) => p.role === 'host' || p.role === 'port')
+    .map((p) => p.raw)
+    .join('');
 }
 
 // --- Hosts ---
 
 export const BLANK_HOST = 'Host cannot be empty.';
-export const BAD_HOST = 'Not a valid host: write it the way the address bar shows it, such as example.com, localhost:3000 or http://localhost:3000.';
+export const BAD_HOST =
+  'Not a valid host: write it the way the address bar shows it, such as example.com, localhost:3000 or http://localhost:3000.';
 export const FIXED_HOST = "The host of this URL can't be changed.";
 
-export type HostCheck =
-  | { ok: true; scheme: string; host: string; text: string }
-  | { ok: false; error: string };
+export type HostCheck = { ok: true; scheme: string; host: string; text: string } | { ok: false; error: string };
 
 /**
  * Check a host as a user would write it: `example.com`, `localhost:3000`,
@@ -322,27 +328,27 @@ export function buildUrl(model: UrlModel): string {
   return model.prefix + buildPath(model) + buildQuery(model) + buildHash(model);
 }
 
-function buildPath({ segments, trailingSlash, opaquePath }: Pick<UrlModel, 'segments' | 'trailingSlash' | 'opaquePath'>): string {
+function buildPath({
+  segments,
+  trailingSlash,
+  opaquePath,
+}: Pick<UrlModel, 'segments' | 'trailingSlash' | 'opaquePath'>): string {
   const lead = opaquePath ? '' : '/';
   if (segments.length === 0) return lead;
-  return lead + segments.map(s => s.raw).join('/') + (trailingSlash ? '/' : '');
+  return lead + segments.map((s) => s.raw).join('/') + (trailingSlash ? '/' : '');
 }
 
 function buildQuery({ entries, hasQuery }: Pick<UrlModel, 'entries' | 'hasQuery'>): string {
   // A URL that arrived with a bare `?` keeps it; an edit that empties the
   // query (Clear All, deleting the last entry) clears hasQuery and drops it.
   if (entries.length === 0) return hasQuery ? '?' : '';
-  return '?' + entries
-    .map(e => (e.rawValue === null ? e.rawKey : e.rawKey + '=' + e.rawValue))
-    .join('&');
+  return '?' + entries.map((e) => (e.rawValue === null ? e.rawKey : e.rawKey + '=' + e.rawValue)).join('&');
 }
 
 function buildHash(model: UrlModel): string {
   if (!model.hashRoute) return model.hash;
   const hr = model.hashRoute;
-  const path = hr.segments.length === 0
-    ? ''
-    : hr.segments.map(s => s.raw).join('/') + (hr.trailingSlash ? '/' : '');
+  const path = hr.segments.length === 0 ? '' : hr.segments.map((s) => s.raw).join('/') + (hr.trailingSlash ? '/' : '');
   return hr.prefix + path + buildQuery(hr);
 }
 
@@ -421,7 +427,8 @@ const edit = {
     sec.segments.splice(Math.max(0, Math.min(index, sec.segments.length)), 0, segment);
     return OK;
   },
-  moveSegment: (sec: Section, from: number, to: number) => moveItem(sec.segments, from, to, 'Segment index out of range.'),
+  moveSegment: (sec: Section, from: number, to: number) =>
+    moveItem(sec.segments, from, to, 'Segment index out of range.'),
   setKey(sec: Section, index: number, text: string): EditResult {
     if (!inRange(sec.entries, index)) return reject(OUT_OF_RANGE);
     const trimmed = text.trim();
@@ -514,7 +521,10 @@ export function setHost(model: UrlModel, text: string): EditResult {
   u.hostname = wanted.hostname;
   u.port = wanted.port;
   if (u.protocol !== scheme || u.hostname !== wanted.hostname || u.port !== wanted.port) return reject(BAD_HOST);
-  const userinfo = parts.filter(p => p.role === 'userinfo').map(p => p.raw).join('');
+  const userinfo = parts
+    .filter((p) => p.role === 'userinfo')
+    .map((p) => p.raw)
+    .join('');
   model.prefix = u.protocol + '//' + userinfo + u.host;
   model.href = u.href;
   return OK;
@@ -550,12 +560,12 @@ export function toJson(model: UrlModel): UrlJson {
     return q;
   };
   const out: UrlJson = {
-    path: model.segments.map(s => s.text),
+    path: model.segments.map((s) => s.text),
     query: makeQuery(model.entries),
   };
   if (model.hashRoute) {
     out.hash = {
-      path: model.hashRoute.segments.map(s => s.text),
+      path: model.hashRoute.segments.map((s) => s.text),
       query: makeQuery(model.hashRoute.entries),
     };
   }
@@ -577,20 +587,24 @@ const onRoute = (m: UrlModel, fn: (route: HashRoute) => EditResult): EditResult 
   m.hashRoute ? fn(m.hashRoute) : noHashRoute();
 
 // A hash route is not resolved by the URL parser, so `.` and `..` are kept as typed.
-export const setHashSegment = (m: UrlModel, i: number, text: string) => onRoute(m, r => edit.setSegment(r, i, text, false));
-export const deleteHashSegment = (m: UrlModel, i: number) => onRoute(m, r => edit.deleteSegment(r, i));
-export const addHashSegment = (m: UrlModel, text: string) => onRoute(m, r => edit.insertSegment(r, r.segments.length, text, false));
-export const insertHashSegment = (m: UrlModel, i: number, text: string) => onRoute(m, r => edit.insertSegment(r, i, text, false));
-export const moveHashSegment = (m: UrlModel, from: number, to: number) => onRoute(m, r => edit.moveSegment(r, from, to));
-export const setHashKey = (m: UrlModel, i: number, text: string) => onRoute(m, r => edit.setKey(r, i, text));
-export const setHashValue = (m: UrlModel, i: number, text: string) => onRoute(m, r => edit.setValue(r, i, text));
-export const deleteHashEntry = (m: UrlModel, i: number) => onRoute(m, r => edit.deleteEntry(r, i));
+export const setHashSegment = (m: UrlModel, i: number, text: string) =>
+  onRoute(m, (r) => edit.setSegment(r, i, text, false));
+export const deleteHashSegment = (m: UrlModel, i: number) => onRoute(m, (r) => edit.deleteSegment(r, i));
+export const addHashSegment = (m: UrlModel, text: string) =>
+  onRoute(m, (r) => edit.insertSegment(r, r.segments.length, text, false));
+export const insertHashSegment = (m: UrlModel, i: number, text: string) =>
+  onRoute(m, (r) => edit.insertSegment(r, i, text, false));
+export const moveHashSegment = (m: UrlModel, from: number, to: number) =>
+  onRoute(m, (r) => edit.moveSegment(r, from, to));
+export const setHashKey = (m: UrlModel, i: number, text: string) => onRoute(m, (r) => edit.setKey(r, i, text));
+export const setHashValue = (m: UrlModel, i: number, text: string) => onRoute(m, (r) => edit.setValue(r, i, text));
+export const deleteHashEntry = (m: UrlModel, i: number) => onRoute(m, (r) => edit.deleteEntry(r, i));
 export const addHashEntry = (m: UrlModel, key: string, value: string) =>
-  onRoute(m, r => edit.insertEntry(r, r.entries.length, key, value));
+  onRoute(m, (r) => edit.insertEntry(r, r.entries.length, key, value));
 export const insertHashEntry = (m: UrlModel, i: number, key: string, value: string) =>
-  onRoute(m, r => edit.insertEntry(r, i, key, value));
-export const moveHashEntry = (m: UrlModel, from: number, to: number) => onRoute(m, r => edit.moveEntry(r, from, to));
-export const clearHashEntries = (m: UrlModel) => onRoute(m, r => edit.clearEntries(r));
+  onRoute(m, (r) => edit.insertEntry(r, i, key, value));
+export const moveHashEntry = (m: UrlModel, from: number, to: number) => onRoute(m, (r) => edit.moveEntry(r, from, to));
+export const clearHashEntries = (m: UrlModel) => onRoute(m, (r) => edit.clearEntries(r));
 
 /** Replace the whole fragment with a free-text one; drops any hash-route structure. */
 export function setHash(model: UrlModel, text: string): EditResult {

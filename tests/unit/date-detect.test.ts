@@ -7,33 +7,52 @@ test('date-only is detected', () => {
 });
 
 test('ISO datetime without tz', () => {
-  assert.deepEqual(parseDateValue('2026-01-15T10:30'),
-    { kind: 'datetime', date: '2026-01-15', time: '10:30', tz: '' });
+  assert.deepEqual(parseDateValue('2026-01-15T10:30'), { kind: 'datetime', date: '2026-01-15', time: '10:30', tz: '' });
 });
 
 test('ISO datetime with seconds', () => {
-  assert.deepEqual(parseDateValue('2026-01-15T10:30:45'),
-    { kind: 'datetime', date: '2026-01-15', time: '10:30:45', tz: '' });
+  assert.deepEqual(parseDateValue('2026-01-15T10:30:45'), {
+    kind: 'datetime',
+    date: '2026-01-15',
+    time: '10:30:45',
+    tz: '',
+  });
 });
 
 test('ISO datetime with Z', () => {
-  assert.deepEqual(parseDateValue('2026-01-15T10:30:00Z'),
-    { kind: 'datetime', date: '2026-01-15', time: '10:30:00', tz: 'Z' });
+  assert.deepEqual(parseDateValue('2026-01-15T10:30:00Z'), {
+    kind: 'datetime',
+    date: '2026-01-15',
+    time: '10:30:00',
+    tz: 'Z',
+  });
 });
 
 test('ISO datetime with numeric offset', () => {
-  assert.deepEqual(parseDateValue('2026-01-15T10:30:00+01:00'),
-    { kind: 'datetime', date: '2026-01-15', time: '10:30:00', tz: '+01:00' });
+  assert.deepEqual(parseDateValue('2026-01-15T10:30:00+01:00'), {
+    kind: 'datetime',
+    date: '2026-01-15',
+    time: '10:30:00',
+    tz: '+01:00',
+  });
 });
 
 test('ISO datetime with offset, no colon', () => {
-  assert.deepEqual(parseDateValue('2026-01-15T10:30:00-0400'),
-    { kind: 'datetime', date: '2026-01-15', time: '10:30:00', tz: '-0400' });
+  assert.deepEqual(parseDateValue('2026-01-15T10:30:00-0400'), {
+    kind: 'datetime',
+    date: '2026-01-15',
+    time: '10:30:00',
+    tz: '-0400',
+  });
 });
 
 test('ISO datetime with milliseconds', () => {
-  assert.deepEqual(parseDateValue('2026-01-15T10:30:00.123Z'),
-    { kind: 'datetime', date: '2026-01-15', time: '10:30:00.123', tz: 'Z' });
+  assert.deepEqual(parseDateValue('2026-01-15T10:30:00.123Z'), {
+    kind: 'datetime',
+    date: '2026-01-15',
+    time: '10:30:00.123',
+    tz: 'Z',
+  });
 });
 
 test('non-dates return null', () => {
@@ -53,16 +72,7 @@ test('formatDateValue for date-only passes through', () => {
 });
 
 test('formatDateValue for datetime re-appends tz', () => {
-  assert.equal(
-    formatDateValue({ kind: 'datetime', tz: 'Z' }, '2026-01-15T11:45'),
-    '2026-01-15T11:45Z',
-  );
-  assert.equal(
-    formatDateValue({ kind: 'datetime', tz: '+02:00' }, '2026-01-15T11:45:30'),
-    '2026-01-15T11:45:30+02:00',
-  );
-  assert.equal(
-    formatDateValue({ kind: 'datetime', tz: '' }, '2026-01-15T11:45'),
-    '2026-01-15T11:45',
-  );
+  assert.equal(formatDateValue({ kind: 'datetime', tz: 'Z' }, '2026-01-15T11:45'), '2026-01-15T11:45Z');
+  assert.equal(formatDateValue({ kind: 'datetime', tz: '+02:00' }, '2026-01-15T11:45:30'), '2026-01-15T11:45:30+02:00');
+  assert.equal(formatDateValue({ kind: 'datetime', tz: '' }, '2026-01-15T11:45'), '2026-01-15T11:45');
 });

@@ -57,7 +57,9 @@ test.describe('edit navigates the tab', () => {
   test('Enter on an unchanged fragment leaves the tab alone', async ({ openPopup, site }) => {
     const url = `${site}/page#100%25`;
     const { popup, target } = await openPopup(url);
-    await urlBar(popup).getByRole('button', { name: /^fragment: / }).dblclick();
+    await urlBar(popup)
+      .getByRole('button', { name: /^fragment: / })
+      .dblclick();
     const input = popup.getByRole('textbox', { name: 'Edit fragment' });
     await expect(input).toHaveValue('#100%');
     await input.press('Enter');

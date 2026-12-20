@@ -12,7 +12,9 @@ function extensionIdFromKey(key: string): string {
   return [...hex].map((c) => String.fromCharCode(97 + Number.parseInt(c, 16))).join('');
 }
 
-export const extensionId = extensionIdFromKey(readFileSync(path.join(import.meta.dirname, 'extension-key.txt'), 'utf8'));
+export const extensionId = extensionIdFromKey(
+  readFileSync(path.join(import.meta.dirname, 'extension-key.txt'), 'utf8'),
+);
 
 export interface Opened {
   /** The popup, running as an ordinary tab and pointed at `target`. */
@@ -82,8 +84,14 @@ export const test = base.extend<Fixtures, { serverPort: number }>({
       context.on('page', watch);
       await use(undefined);
       // A test that provokes an error on purpose names it in an `expected-error` annotation.
-      const expected = test.info().annotations.filter((a) => a.type === 'expected-error').map((a) => a.description ?? '');
-      expect(errors.filter((e) => !expected.some((x) => e.includes(x))), 'errors in extension pages').toEqual([]);
+      const expected = test
+        .info()
+        .annotations.filter((a) => a.type === 'expected-error')
+        .map((a) => a.description ?? '');
+      expect(
+        errors.filter((e) => !expected.some((x) => e.includes(x))),
+        'errors in extension pages',
+      ).toEqual([]);
     },
     { auto: true },
   ],
