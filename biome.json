@@ -6,7 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**/*.ts", "**/*.css", "**/*.json", "!pnpm-lock.yaml", "!vendor"]
+    "includes": ["**/*.ts", "**/*.css", "**/*.json", "!pnpm-lock.yaml", "!.release-please-manifest.json", "!vendor"]
   },
   "formatter": {
     "enabled": true,
