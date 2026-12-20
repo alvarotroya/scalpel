@@ -118,7 +118,7 @@ test('a popup size is clamped to the popup bounds; anything else is the default'
 
 test('the defaults have no tray and are frozen', () => {
   assert.deepEqual(DEFAULT_SETTINGS, {
-    theme: 'graphite', iconStyle: 'off', customCss: '',
+    theme: 'system', iconStyle: 'off', customCss: '',
     clicks: DEFAULT_CLICKS, gap: DEFAULT_GAP, popupSize: null, keepEditing: false,
   });
   assert.ok(Object.isFrozen(DEFAULT_SETTINGS));

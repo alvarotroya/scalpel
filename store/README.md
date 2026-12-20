@@ -10,7 +10,7 @@ Scalpel
 
 ## Summary (132 characters max)
 
-Split the current tab's URL into its parts. Copy, edit, insert, reorder or delete one part and navigate to the result.
+URL surgery: a sharper take on the address bar.
 
 ## Description
 

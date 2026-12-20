@@ -20,7 +20,7 @@ test('a theme choice is saved and applied to the popup', async ({ openOptions, o
 
 test('a theme change reaches a popup that is already open', async ({ openOptions, openPopup, site }) => {
   const { popup } = await openPopup(`${site}/a`);
-  await expect.poll(() => themeOf(popup)).toBe('graphite');
+  await expect.poll(() => themeOf(popup)).toBe('system');
   const options = await openOptions();
   await options.getByTestId('theme-dracula').check({ force: true });
   await expect.poll(() => themeOf(popup)).toBe('dracula');
@@ -29,7 +29,7 @@ test('a theme change reaches a popup that is already open', async ({ openOptions
 test('arrowing through themes keeps focus after each storage write', async ({ openOptions }) => {
   const options = await openOptions();
   const graphite = options.getByTestId('theme-graphite');
-  await expect(graphite).toBeChecked();
+  await graphite.check({ force: true });
   await graphite.focus();
 
   for (const id of ['midnight', 'catppuccin']) {

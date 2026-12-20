@@ -238,7 +238,7 @@ Every control saves when it changes.
 
 | Setting | Values | Default |
 | --- | --- | --- |
-| Theme | System or one of nine themes | Graphite |
+| Theme | System or one of nine themes | System |
 | Hover tray | Off, Menu (labelled list), Icons | Off |
 | Click actions | Copy, Edit, Edit full URL or Do nothing, per click count | Copy / Edit / Edit full URL |
 | Keep editing after Enter | On: <kbd>Enter</kbd> navigates and the input stays open on the new value | Off |

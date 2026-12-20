@@ -28,7 +28,7 @@ export default defineConfig({
   manifest: ({ browser }) => ({
     name: 'Scalpel',
     description:
-      "Split the current tab's URL into its parts. Copy, edit, insert, reorder or delete one part and navigate to the result.",
+      'URL surgery: a sharper take on the address bar.',
     // `tabs` only in the end-to-end build: it lets popup.html?tabId=N run in a tab.
     permissions: ['activeTab', 'storage', ...(e2e ? (['tabs'] as const) : [])],
     // A fixed key gives the Chromium end-to-end builds a known extension id (Firefox pins its UUID by pref).

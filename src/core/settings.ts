@@ -48,7 +48,7 @@ export const ICON_STYLES: readonly IconStyle[] = Object.freeze(['off', 'hover', 
 export const CLICK_ACTIONS: readonly ClickAction[] = Object.freeze(['copy', 'edit', 'edit-full-url', 'none']);
 
 export const DEFAULT_SETTINGS: Readonly<Settings> = Object.freeze({
-  theme: 'graphite',
+  theme: 'system',
   iconStyle: 'off',
   customCss: '',
   clicks: Object.freeze({ single: 'copy', double: 'edit', triple: 'edit-full-url' }),
