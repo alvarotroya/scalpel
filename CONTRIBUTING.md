@@ -12,8 +12,9 @@ You need Node.js (the version in `.nvmrc`), pnpm (the version in
 Edge or Firefox.
 
 1. Fork and clone the repository.
-2. `pnpm install`.
-3. `pnpm dev` starts Chrome with the extension loaded and reloads it on every
+2. `git config blame.ignoreRevsFile .git-blame-ignore-revs`.
+3. `pnpm install`.
+4. `pnpm dev` starts Chrome with the extension loaded and reloads it on every
    change (`pnpm dev:firefox` for Firefox). Or build once and load the output
    as described in [Install from source](README.md#install-from-source).
 
