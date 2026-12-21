@@ -27,7 +27,7 @@ it on every pull request).
 | --- | --- |
 | Name | Scalpel |
 | Add-on URL slug | `scalpel-url` if `scalpel` is taken |
-| Summary (250 characters max) | the manifest description |
+| Summary (250 characters max) | URL surgery: a sharper take on the address bar. |
 | Description | [README.md](README.md#description) (AMO accepts limited Markdown) |
 | Categories | Web Development; Tabs |
 | Tags | url, developer tools, query string, utm, web development |

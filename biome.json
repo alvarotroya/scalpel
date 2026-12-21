@@ -6,16 +6,13 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": [
-      "**/*.ts",
-      "**/*.css",
-      "**/*.json",
-      "!pnpm-lock.yaml",
-      "!vendor"
-    ]
+    "includes": ["**/*.ts", "**/*.css", "**/*.json", "!pnpm-lock.yaml", "!.release-please-manifest.json", "!vendor"]
   },
   "formatter": {
-    "enabled": false
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 120
   },
   "assist": {
     "enabled": false
@@ -39,9 +36,7 @@
   },
   "overrides": [
     {
-      "includes": [
-        "tests/**"
-      ],
+      "includes": ["tests/**"],
       "linter": {
         "rules": {
           "correctness": {
@@ -52,9 +47,7 @@
       }
     },
     {
-      "includes": [
-        "src/core/**"
-      ],
+      "includes": ["src/core/**"],
       "linter": {
         "rules": {
           "style": {
@@ -80,5 +73,11 @@
         }
       }
     }
-  ]
+  ],
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "single",
+      "semicolons": "always"
+    }
+  }
 }

@@ -13,7 +13,7 @@ Upload `scalpel-<version>-chrome.zip` from the GitHub release (or
 | Field | Value |
 | --- | --- |
 | Name | from the manifest: Scalpel |
-| Summary | from the manifest (132 characters max) |
+| Summary | URL surgery: a sharper take on the address bar. |
 | Description | [README.md](README.md#description) |
 | Category | Developer Tools |
 | Language | English |

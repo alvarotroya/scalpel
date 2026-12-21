@@ -204,7 +204,15 @@ async function demoGif(): Promise<void> {
   const gif = path.join(mediaDir, 'demo.gif');
   // Skip the page load before `started`; 8 fps, 800 px wide, one shared palette.
   const total = Number(
-    execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', path.join(videoDir, video)])
+    execFileSync('ffprobe', [
+      '-v',
+      'error',
+      '-show_entries',
+      'format=duration',
+      '-of',
+      'csv=p=0',
+      path.join(videoDir, video),
+    ])
       .toString()
       .trim(),
   );

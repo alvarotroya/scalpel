@@ -10,7 +10,18 @@ const parse = (url: string): UrlModel => {
 };
 
 test('utm_* by prefix and the usual click ids by name, any case', () => {
-  for (const k of ['utm_source', 'utm_medium', 'UTM_Campaign', 'utm_anything', 'fbclid', 'gclid', 'mc_cid', 'mc_eid', '_ga', 'msclkid']) {
+  for (const k of [
+    'utm_source',
+    'utm_medium',
+    'UTM_Campaign',
+    'utm_anything',
+    'fbclid',
+    'gclid',
+    'mc_cid',
+    'mc_eid',
+    '_ga',
+    'msclkid',
+  ]) {
     assert.ok(isTrackingKey(k), k);
   }
   for (const k of ['id', 'q', 'utm', 'source', 'page', 'ga', 'clid', '']) {

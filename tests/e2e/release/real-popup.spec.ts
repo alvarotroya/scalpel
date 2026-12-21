@@ -18,13 +18,24 @@ const extensionPath = path.resolve(import.meta.dirname, '../../../.output-e2e-re
 
 /** Evaluates `expression` in the open action popup and returns its value. */
 async function inPopup<T>(port: string, expression: string): Promise<T> {
-  const targets = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()) as { url: string; webSocketDebuggerUrl: string }[];
+  const targets = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()) as {
+    url: string;
+    webSocketDebuggerUrl: string;
+  }[];
   const popup = targets.find((t) => t.url === `chrome-extension://${extensionId}/popup.html`);
   if (!popup) throw new Error('The action popup is not open');
   const ws = new WebSocket(popup.webSocketDebuggerUrl);
   await new Promise((resolve) => ws.addEventListener('open', resolve, { once: true }));
-  const reply = new Promise<string>((resolve) => ws.addEventListener('message', (m) => resolve(String(m.data)), { once: true }));
-  ws.send(JSON.stringify({ id: 1, method: 'Runtime.evaluate', params: { expression, returnByValue: true, awaitPromise: true } }));
+  const reply = new Promise<string>((resolve) =>
+    ws.addEventListener('message', (m) => resolve(String(m.data)), { once: true }),
+  );
+  ws.send(
+    JSON.stringify({
+      id: 1,
+      method: 'Runtime.evaluate',
+      params: { expression, returnByValue: true, awaitPromise: true },
+    }),
+  );
   const { result } = JSON.parse(await reply) as { result: { result: { value: T } } };
   ws.close();
   return result.result.value;
@@ -60,9 +71,19 @@ test('the toolbar popup reads the active tab through activeTab', async () => {
     // The bar names each part; read them as a screen reader would.
     await expect
       .poll(() =>
-        inPopup<string[]>(port, `[...document.querySelectorAll('[aria-label="URL of this tab"] [role="button"]')].map((n) => n.getAttribute('aria-label'))`).catch(() => []),
+        inPopup<string[]>(
+          port,
+          `[...document.querySelectorAll('[aria-label="URL of this tab"] [role="button"]')].map((n) => n.getAttribute('aria-label'))`,
+        ).catch(() => []),
       )
-      .toEqual(['host: 127.0.0.1', `port: :${new URL(site).port}`, 'path segment 1: reports', 'path segment 2: q3', 'name of parameter 1: id', 'value of id: 42']);
+      .toEqual([
+        'host: 127.0.0.1',
+        `port: :${new URL(site).port}`,
+        'path segment 1: reports',
+        'path segment 2: q3',
+        'name of parameter 1: id',
+        'value of id: 42',
+      ]);
   } finally {
     await context.close();
     server.close();

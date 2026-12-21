@@ -238,7 +238,7 @@ Every control saves when it changes.
 
 | Setting | Values | Default |
 | --- | --- | --- |
-| Theme | System or one of nine themes | Graphite |
+| Theme | System or one of nine themes | System |
 | Hover tray | Off, Menu (labelled list), Icons | Off |
 | Click actions | Copy, Edit, Edit full URL or Do nothing, per click count | Copy / Edit / Edit full URL |
 | Keep editing after Enter | On: <kbd>Enter</kbd> navigates and the input stays open on the new value | Off |
@@ -344,7 +344,8 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request, and
 | `pnpm build` / `pnpm build:firefox` | Build into `.output/<browser>-mv3` |
 | `pnpm zip` / `pnpm zip:firefox` | Store zips; Firefox also gets the sources zip |
 | `pnpm typecheck` | `tsc --noEmit` |
-| `pnpm lint` | Biome |
+| `pnpm lint` | Biome lint and formatting checks |
+| `pnpm format` | Format the code with Biome |
 | `pnpm test` | Unit tests (Vitest) |
 | `pnpm test:e2e` | End-to-end tests (Playwright, Chromium) |
 | `pnpm dev:demo` | The GitHub Pages demo, served locally |

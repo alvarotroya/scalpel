@@ -22,7 +22,12 @@ export function withTargetTab(callback: (tab: chrome.tabs.Tab | undefined) => vo
  * Navigates tab `tabId` (the one read at load, not whatever is active now) to
  * `url`; `onError` runs when that is refused, `onDone` when it is accepted.
  */
-export function navigateTab(tabId: number | undefined, url: string, onError: () => void, onDone: () => void = () => {}): void {
+export function navigateTab(
+  tabId: number | undefined,
+  url: string,
+  onError: () => void,
+  onDone: () => void = () => {},
+): void {
   if (tabId === undefined) {
     onError();
     return;

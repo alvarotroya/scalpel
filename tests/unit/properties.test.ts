@@ -60,10 +60,7 @@ const partText = (chars: string, minLength = 0) =>
 const SEGMENT_CHARS = "abcXYZ019-._~!$&'()*+,;=:@ ";
 const QUERY_CHARS = "abcXYZ019-._~!$'()*+,;:@/? =";
 
-const host = fc.oneof(
-  fc.domain(),
-  fc.constantFrom('localhost', '127.0.0.1', '[::1]', 'bücher.example'),
-);
+const host = fc.oneof(fc.domain(), fc.constantFrom('localhost', '127.0.0.1', '[::1]', 'bücher.example'));
 const port = fc.option(fc.integer({ min: 1, max: 65535 }), { nil: undefined });
 const segments = fc.array(partText(SEGMENT_CHARS), { maxLength: 5 });
 const entry = fc.tuple(partText(QUERY_CHARS, 1), fc.option(partText(`${QUERY_CHARS}=`), { nil: null }));

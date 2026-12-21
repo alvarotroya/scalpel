@@ -27,10 +27,7 @@ export interface EditArgs {
 }
 
 export type EditOutcome =
-  | { kind: 'cancel' }
-  | { kind: 'keep-open'; reason: string }
-  | { kind: 'noop' }
-  | { kind: 'commit'; text: string };
+  { kind: 'cancel' } | { kind: 'keep-open'; reason: string } | { kind: 'noop' } | { kind: 'commit'; text: string };
 
 export function decideEditOutcome({ go, initialText, inputText, dateInfo, pickerOpen = false }: EditArgs): EditOutcome {
   if (!go) return { kind: 'cancel' };

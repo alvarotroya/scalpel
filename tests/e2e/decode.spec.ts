@@ -1,7 +1,6 @@
 import { clearClipboard, clipboard, expect, setTrayStyle, rows, test, urlBar } from './fixtures';
 
-const JWT =
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI0MiIsIm5hbWUiOiJBZGEifQ.c2lnbmF0dXJl';
+const JWT = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI0MiIsIm5hbWUiOiJBZGEifQ.c2lnbmF0dXJl';
 
 const cases: { name: string; value: string; decoded: string }[] = [
   { name: 'percent-encoding', value: 'hello%20world%21', decoded: 'hello world!' },
@@ -35,7 +34,9 @@ test('the tray menu offers Copy decoded too', async ({ openPopup, site }) => {
   await setTrayStyle(popup, 'menu');
   await clearClipboard(popup);
   // The row, not the bar: a long value scrolls the bar, and a scroll hides the tray.
-  await rows(popup, 'row-param').getByRole('button', { name: /^value of v: / }).hover();
+  await rows(popup, 'row-param')
+    .getByRole('button', { name: /^value of v: / })
+    .hover();
   await popup.getByTestId('part-tray').getByRole('menuitem', { name: 'Copy decoded' }).click();
   await expect.poll(() => clipboard(popup)).toBe('hello world');
 });

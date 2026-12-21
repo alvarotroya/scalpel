@@ -96,8 +96,18 @@ export const ROLE_LABEL: Record<Role, string> = {
   hashamp: 'separator',
 };
 
-const PUNCT = new Set<Role>(['scheme', 'sep', 'qmark', 'eq', 'amp',
-  'hashprefix', 'hashsep', 'hashqmark', 'hasheq', 'hashamp']);
+const PUNCT = new Set<Role>([
+  'scheme',
+  'sep',
+  'qmark',
+  'eq',
+  'amp',
+  'hashprefix',
+  'hashsep',
+  'hashqmark',
+  'hasheq',
+  'hashamp',
+]);
 
 /** Punctuation: the characters between parts, never a part themselves. */
 export function isPunct(role: Role): boolean {
@@ -129,7 +139,14 @@ export function tokenizeModel(model: UrlModel): Tokenized {
   // Segments after a leading `/` (none for the first of an opaque path or a
   // hash route, whose prefix already ends in `/`). An empty segment (`/a//b`)
   // is a real, zero-width token so its index stays right.
-  const pushSegments = (segments: Segment[], trailingSlash: boolean, first: boolean, sep: Role, role: Role, group: Group) => {
+  const pushSegments = (
+    segments: Segment[],
+    trailingSlash: boolean,
+    first: boolean,
+    sep: Role,
+    role: Role,
+    group: Group,
+  ) => {
     segments.forEach((seg, index) => {
       if (index > 0 || first) push(sep, '/', group);
       push(role, seg.raw, group, { text: seg.text, index });
@@ -137,7 +154,12 @@ export function tokenizeModel(model: UrlModel): Tokenized {
     if (trailingSlash && segments.length > 0) push(sep, '/', group);
   };
   // A bare flag has a key and nothing else; a bare `?` is only its mark.
-  const pushQuery = (entries: Entry[], hasQuery: boolean, r: Record<'qmark' | 'amp' | 'key' | 'eq' | 'val', Role>, group: Group) => {
+  const pushQuery = (
+    entries: Entry[],
+    hasQuery: boolean,
+    r: Record<'qmark' | 'amp' | 'key' | 'eq' | 'val', Role>,
+    group: Group,
+  ) => {
     if (hasQuery) push(r.qmark, '?', group);
     entries.forEach((entry, index) => {
       if (index > 0) push(r.amp, '&', group);
@@ -158,7 +180,12 @@ export function tokenizeModel(model: UrlModel): Tokenized {
     const hr = model.hashRoute;
     push('hashprefix', hr.prefix, 'hash');
     pushSegments(hr.segments, hr.trailingSlash, false, 'hashsep', 'hashseg', 'hash');
-    pushQuery(hr.entries, hr.hasQuery, { qmark: 'hashqmark', amp: 'hashamp', key: 'hashkey', eq: 'hasheq', val: 'hashval' }, 'hash');
+    pushQuery(
+      hr.entries,
+      hr.hasQuery,
+      { qmark: 'hashqmark', amp: 'hashamp', key: 'hashkey', eq: 'hasheq', val: 'hashval' },
+      'hash',
+    );
   } else if (model.hash) {
     push('hash', model.hash, 'hash', { text: safeDecode(model.hash.slice(1)) });
   }
@@ -178,9 +205,7 @@ export function tokenize(url: string): TokenizeResult {
  * token that starts there; the very end of the text belongs to the last one.
  */
 export function tokenAt(tokens: readonly Token[], offset: number): Token | null {
-  return tokens.find(t => offset >= t.start && offset < t.end)
-    || tokens.find(t => offset === t.end)
-    || null;
+  return tokens.find((t) => offset >= t.start && offset < t.end) || tokens.find((t) => offset === t.end) || null;
 }
 
 /**
@@ -195,17 +220,17 @@ export function tokensIn(tokens: readonly Token[], from: number, to: number): To
   if (from === to) {
     const here = tokenAt(tokens, from);
     if (here && isPunct(here.role)) {
-      const before = tokens.find(t => t.end === from && !isPunct(t.role));
+      const before = tokens.find((t) => t.end === from && !isPunct(t.role));
       if (before) return [before];
     }
     return here ? [here] : [];
   }
-  return tokens.filter(t => t.start < to && t.end > from);
+  return tokens.filter((t) => t.start < to && t.end > from);
 }
 
 /** The character range covering a whole group, e.g. the entire query. */
 export function groupRange(tokens: readonly Token[], group: Group): { start: number; end: number } | null {
-  const inGroup = tokens.filter(t => t.group === group);
+  const inGroup = tokens.filter((t) => t.group === group);
   if (inGroup.length === 0) return null;
   return { start: inGroup[0]!.start, end: inGroup[inGroup.length - 1]!.end };
 }

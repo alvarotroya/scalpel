@@ -27,10 +27,7 @@ export function parseDateValue(s: string): DateInfo | null {
  *   date      -> inputValue as-is ("YYYY-MM-DD")
  *   datetime  -> inputValue + the original tz suffix
  */
-export function formatDateValue(
-  info: { kind: 'date' } | { kind: 'datetime'; tz: string },
-  inputValue: string,
-): string {
+export function formatDateValue(info: { kind: 'date' } | { kind: 'datetime'; tz: string }, inputValue: string): string {
   if (info.kind === 'date') return inputValue;
   return inputValue + info.tz;
 }

@@ -56,7 +56,8 @@ export class WebDriverDriver implements ScalpelDriver {
 
   async parts() {
     return this.b.execute(
-      (sel: string) => [...document.querySelectorAll(sel)].map((n) => n.getAttribute('aria-label') ?? '').filter(Boolean),
+      (sel: string) =>
+        [...document.querySelectorAll(sel)].map((n) => n.getAttribute('aria-label') ?? '').filter(Boolean),
       PART,
     );
   }

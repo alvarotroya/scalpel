@@ -25,16 +25,16 @@ const REPORT_URL =
 // known to tile.
 const SAMPLES = [
   'https://example.com/docs/guide?page=2',
-  'https://shop.example.com:8443/eu/catalog/women%27s%20shoes/item'
-    + '?q=running%20shoes&sort=price_desc&tags=sale,new'
-    + '&ref=https%3A%2F%2Fpartner.io%2Fgo%3Fcid%3D42%26utm%3Demail'
-    + '&debug&tag=a&tag=b#reviews',
-  'https://analytics.example.co.uk:8443/v2/reports/2026/q3/campaign%20roll-up/export'
-    + '?state=eyJ1c2VyIjoiYWx2YXJvIiwicm9sZSI6ImFkbWluIiwic2NvcGUiOlsicmVhZCIsIndyaXRlIl19'
-    + '&filters=country%3Ade%2Ces%7Cdevice%3Amobile%7Cplan%3Apro%2Cteam'
-    + '&from=2026-07-01&to=2026-09-30&granularity=week&currency=EUR'
-    + '&next=https%3A%2F%2Fapp.example.co.uk%2Fdash%3Ftab%3Dspend%26range%3D90d'
-    + '&utm_source=newsletter&utm_medium=email&utm_campaign=q3%20wrap&debug#panel-spend',
+  'https://shop.example.com:8443/eu/catalog/women%27s%20shoes/item' +
+    '?q=running%20shoes&sort=price_desc&tags=sale,new' +
+    '&ref=https%3A%2F%2Fpartner.io%2Fgo%3Fcid%3D42%26utm%3Demail' +
+    '&debug&tag=a&tag=b#reviews',
+  'https://analytics.example.co.uk:8443/v2/reports/2026/q3/campaign%20roll-up/export' +
+    '?state=eyJ1c2VyIjoiYWx2YXJvIiwicm9sZSI6ImFkbWluIiwic2NvcGUiOlsicmVhZCIsIndyaXRlIl19' +
+    '&filters=country%3Ade%2Ces%7Cdevice%3Amobile%7Cplan%3Apro%2Cteam' +
+    '&from=2026-07-01&to=2026-09-30&granularity=week&currency=EUR' +
+    '&next=https%3A%2F%2Fapp.example.co.uk%2Fdash%3Ftab%3Dspend%26range%3D90d' +
+    '&utm_source=newsletter&utm_medium=email&utm_campaign=q3%20wrap&debug#panel-spend',
 ];
 
 /** tokenize for a URL the test knows is valid. */
@@ -53,12 +53,12 @@ function assertTiles({ text, tokens }: Tokenized) {
     pos = t.end;
   }
   assert.equal(pos, text.length, 'tokens stop short of the end of the text');
-  assert.equal(tokens.map(t => t.raw).join(''), text);
+  assert.equal(tokens.map((t) => t.raw).join(''), text);
 }
 
-const roles = (tokens: Token[]) => tokens.map(t => t.role);
+const roles = (tokens: Token[]) => tokens.map((t) => t.role);
 // Every id looked up below exists; a missing one fails on the property read.
-const byId = (tokens: Token[], id: string) => tokens.find(t => t.id === id)!;
+const byId = (tokens: Token[], id: string) => tokens.find((t) => t.id === id)!;
 
 // --- Tiling ---
 
@@ -98,9 +98,10 @@ test('the origin splits into scheme, host and port', () => {
   assert.deepEqual(roles(tokens), ['scheme', 'host', 'port', 'sep', 'seg', 'qmark', 'key', 'eq', 'val', 'hash']);
   assert.equal(byId(tokens, 'host-1').raw, 'example.com');
   assert.equal(tokens[2]!.raw, ':8443');
-  assert.deepEqual(tokens.map(t => t.group), [
-    'origin', 'origin', 'origin', 'path', 'path', 'query', 'query', 'query', 'query', 'hash',
-  ]);
+  assert.deepEqual(
+    tokens.map((t) => t.group),
+    ['origin', 'origin', 'origin', 'path', 'path', 'query', 'query', 'query', 'query', 'hash'],
+  );
 });
 
 test('user info is its own token', () => {
@@ -126,14 +127,21 @@ test('a trailing slash is a trailing separator', () => {
 
 test('an empty segment is a zero-width token with the right index', () => {
   const { tokens } = tokenizeOk('https://example.com/a//b');
-  const segs = tokens.filter(t => t.role === 'seg');
-  assert.deepEqual(segs.map(t => [t.index, t.raw]), [[0, 'a'], [1, ''], [2, 'b']]);
+  const segs = tokens.filter((t) => t.role === 'seg');
+  assert.deepEqual(
+    segs.map((t) => [t.index, t.raw]),
+    [
+      [0, 'a'],
+      [1, ''],
+      [2, 'b'],
+    ],
+  );
   assert.equal(segs[1]!.start, segs[1]!.end);
 });
 
 test('a bare flag is a key with no = and no value', () => {
   const { tokens } = tokenizeOk('https://example.com/p?debug&a=1');
-  const query = tokens.filter(t => t.group === 'query');
+  const query = tokens.filter((t) => t.group === 'query');
   assert.deepEqual(roles(query), ['qmark', 'key', 'amp', 'key', 'eq', 'val']);
   assert.equal(query[1]!.index, 0);
   assert.equal(query[3]!.index, 1);
@@ -141,8 +149,11 @@ test('a bare flag is a key with no = and no value', () => {
 
 test('duplicate keys keep separate indices', () => {
   const { tokens } = tokenizeOk('https://example.com/p?tag=a&tag=b');
-  const keys = tokens.filter(t => t.role === 'key');
-  assert.deepEqual(keys.map(t => t.id), ['key-0', 'key-1']);
+  const keys = tokens.filter((t) => t.role === 'key');
+  assert.deepEqual(
+    keys.map((t) => t.id),
+    ['key-0', 'key-1'],
+  );
 });
 
 test('raw and text differ only by decoding', () => {
@@ -209,15 +220,21 @@ test('tokenAt finds the part under an offset, and ties go to the token that star
 });
 
 test('tokensIn returns every token a range touches, in order', () => {
-  const q = byId(TYPICAL.tokens, 'val-0');       // running%20shoes
-  const sort = byId(TYPICAL.tokens, 'val-1');    // price_desc
+  const q = byId(TYPICAL.tokens, 'val-0'); // running%20shoes
+  const sort = byId(TYPICAL.tokens, 'val-1'); // price_desc
   const hit = tokensIn(TYPICAL.tokens, q.start + 2, sort.end - 2);
-  assert.deepEqual(hit.map(t => t.id), ['val-0', 'amp-15', 'key-1', 'eq-17', 'val-1']);
+  assert.deepEqual(
+    hit.map((t) => t.id),
+    ['val-0', 'amp-15', 'key-1', 'eq-17', 'val-1'],
+  );
 });
 
 test('a caret on the & after a value still means the value', () => {
   const q = byId(TYPICAL.tokens, 'val-0');
-  assert.deepEqual(tokensIn(TYPICAL.tokens, q.end, q.end).map(t => t.id), ['val-0']);
+  assert.deepEqual(
+    tokensIn(TYPICAL.tokens, q.end, q.end).map((t) => t.id),
+    ['val-0'],
+  );
 });
 
 test('a caret inside a part means that part', () => {
@@ -227,9 +244,11 @@ test('a caret inside a part means that part', () => {
 
 test('groupRange covers a whole section and is null for a missing one', () => {
   const query = groupRange(TYPICAL.tokens, 'query')!;
-  assert.equal(TYPICAL.text.slice(query.start, query.end),
-    '?q=running%20shoes&sort=price_desc&tags=sale,new'
-    + '&ref=https%3A%2F%2Fpartner.io%2Fgo%3Fcid%3D42%26utm%3Demail&debug&tag=a&tag=b');
+  assert.equal(
+    TYPICAL.text.slice(query.start, query.end),
+    '?q=running%20shoes&sort=price_desc&tags=sale,new' +
+      '&ref=https%3A%2F%2Fpartner.io%2Fgo%3Fcid%3D42%26utm%3Demail&debug&tag=a&tag=b',
+  );
   const hash = groupRange(TYPICAL.tokens, 'hash')!;
   assert.equal(TYPICAL.text.slice(hash.start, hash.end), '#reviews');
   assert.equal(groupRange(tokenizeOk('https://example.com/').tokens, 'query'), null);

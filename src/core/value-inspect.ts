@@ -17,7 +17,7 @@ function tryBase64(s: string): string | null {
   try {
     const binary = atob(s.replace(/-/g, '+').replace(/_/g, '/'));
     // Only call it base64 if what comes out is plausible UTF-8 text; fatal throws on anything else.
-    const decoded = new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(binary, c => c.charCodeAt(0)));
+    const decoded = new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(binary, (c) => c.charCodeAt(0)));
     if (decoded.length < 4) return null;
     if (/[^\t\n\r\P{Cc}]/u.test(decoded)) return null;
     return decoded;

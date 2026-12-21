@@ -4,7 +4,9 @@ import { expect, test } from './fixtures';
 const bodySize = (popup: Page) =>
   popup.evaluate(() => ({ width: document.body.offsetWidth, height: document.body.offsetHeight }));
 const storedSize = (popup: Page) =>
-  popup.evaluate(async () => ((await chrome.storage.sync.get('settings')).settings as { popupSize?: unknown })?.popupSize);
+  popup.evaluate(
+    async () => ((await chrome.storage.sync.get('settings')).settings as { popupSize?: unknown })?.popupSize,
+  );
 
 async function drag(popup: Page, dx: number, dy: number) {
   const box = await popup.getByTestId('resize-grip').boundingBox();

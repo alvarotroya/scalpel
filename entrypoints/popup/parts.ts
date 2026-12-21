@@ -5,14 +5,27 @@ import { isPunct, ROLE_LABEL, type Role, type Token, type Tokenized } from '../.
 import { plainText } from '../../src/core/value-inspect';
 
 export const EDITABLE: ReadonlySet<Role> = new Set<Role>([
-  'seg', 'key', 'val', 'host', 'hash', 'hashseg', 'hashkey', 'hashval',
+  'seg',
+  'key',
+  'val',
+  'host',
+  'hash',
+  'hashseg',
+  'hashkey',
+  'hashval',
 ]);
 export const DELETABLE: ReadonlySet<Role> = new Set<Role>(['seg', 'key', 'val', 'hashseg', 'hashkey', 'hashval']);
 // Parts for which "Copy URL until here" is meaningful: parts that have a
 // position in the URL beyond the host. The host, port and user info are at the
 // origin, so a copy ending there is just the origin, which is nothing new.
 export const COPY_UNTIL_HERE: ReadonlySet<Role> = new Set<Role>([
-  'seg', 'key', 'val', 'hash', 'hashseg', 'hashkey', 'hashval',
+  'seg',
+  'key',
+  'val',
+  'hash',
+  'hashseg',
+  'hashkey',
+  'hashval',
 ]);
 export const CANNOT_EDIT = "Can't edit this page.";
 

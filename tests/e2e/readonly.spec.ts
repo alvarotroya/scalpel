@@ -13,7 +13,9 @@ test('a chrome:// page is read-only but copyable', async ({ openPopup }) => {
 
 test('editing a part on a read-only page is refused', async ({ openPopup }) => {
   const { popup, target } = await openPopup('chrome://version/');
-  await urlBar(popup).getByRole('button', { name: /^host: / }).dblclick();
+  await urlBar(popup)
+    .getByRole('button', { name: /^host: / })
+    .dblclick();
   await expect(popup.getByRole('textbox')).toHaveCount(0);
   await expect(target).toHaveURL('chrome://version/');
 });
@@ -21,7 +23,9 @@ test('editing a part on a read-only page is refused', async ({ openPopup }) => {
 test('a hovered part on a read-only page offers only Copy', async ({ openPopup }) => {
   const { popup } = await openPopup('chrome://version/');
   await setTrayStyle(popup, 'menu');
-  await urlBar(popup).getByRole('button', { name: /^host: / }).hover();
+  await urlBar(popup)
+    .getByRole('button', { name: /^host: / })
+    .hover();
   const tray = popup.getByTestId('part-tray');
   await expect(tray).toHaveAttribute('role', 'toolbar');
   await expect(tray.getByRole('button')).toHaveCount(1);

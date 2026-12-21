@@ -3,7 +3,9 @@
 import { THEMES, themeById, type Palette, type Theme } from '../core/themes';
 
 function variables(palette: Palette): string {
-  return Object.entries(palette).map(([k, v]) => `--${k}: ${v};`).join(' ');
+  return Object.entries(palette)
+    .map(([k, v]) => `--${k}: ${v};`)
+    .join(' ');
 }
 
 /** A theme themeCss cannot do without; THEMES always has it. */
@@ -28,14 +30,10 @@ export function themeCss(): string {
   // Fallback: graphite colours on the bare :root.
   rules.push(`:where(:root) { color-scheme: dark; ${variables(graphite.palette)} }`);
   for (const t of THEMES) {
-    rules.push(
-      `:where(:root[data-theme="${t.id}"]) { color-scheme: ${t.kind}; ${variables(t.palette)} }`,
-    );
+    rules.push(`:where(:root[data-theme="${t.id}"]) { color-scheme: ${t.kind}; ${variables(t.palette)} }`);
   }
   // System pseudo-theme: paper by default, graphite under prefers dark.
-  rules.push(
-    `:where(:root[data-theme="system"]) { color-scheme: light; ${variables(paper.palette)} }`,
-  );
+  rules.push(`:where(:root[data-theme="system"]) { color-scheme: light; ${variables(paper.palette)} }`);
   rules.push(
     `@media (prefers-color-scheme: dark) { :where(:root[data-theme="system"]) { color-scheme: dark; ${variables(graphite.palette)} } }`,
   );

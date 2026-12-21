@@ -15,7 +15,16 @@ export default defineConfig({
   manifestVersion: 3,
   zip: {
     // Sources zip for AMO review: everything needed to rebuild, nothing generated.
-    excludeSources: ['.github/**', 'archive/**', 'coverage/**', 'demo/**', 'docs/**', 'store/**', 'tests/**', 'tools/**'],
+    excludeSources: [
+      '.github/**',
+      'archive/**',
+      'coverage/**',
+      'demo/**',
+      'docs/**',
+      'store/**',
+      'tests/**',
+      'tools/**',
+    ],
   },
   hooks: {
     // Ship the licence and third-party notices inside every zip.
@@ -27,12 +36,13 @@ export default defineConfig({
   },
   manifest: ({ browser }) => ({
     name: 'Scalpel',
-    description:
-      "Split the current tab's URL into its parts. Copy, edit, insert, reorder or delete one part and navigate to the result.",
+    description: 'URL surgery: a sharper take on the address bar.',
     // `tabs` only in the end-to-end build: it lets popup.html?tabId=N run in a tab.
     permissions: ['activeTab', 'storage', ...(e2e ? (['tabs'] as const) : [])],
     // A fixed key gives the Chromium end-to-end builds a known extension id (Firefox pins its UUID by pref).
-    ...((e2e || release) && browser !== 'firefox' ? { key: readFileSync('tests/e2e/extension-key.txt', 'utf8').trim() } : {}),
+    ...((e2e || release) && browser !== 'firefox'
+      ? { key: readFileSync('tests/e2e/extension-key.txt', 'utf8').trim() }
+      : {}),
     // No remote loads from extension pages: custom CSS cannot fetch a url() and leak
     // the URL text it can select on. Inline styles are needed for themes and custom CSS.
     content_security_policy: {

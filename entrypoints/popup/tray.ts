@@ -94,11 +94,15 @@ export function createTray(getApp: () => App): Tray {
       const items = [...tray.querySelectorAll<HTMLElement>('button')];
       const at = items.indexOf(document.activeElement as HTMLElement);
       const next =
-        e.key === 'ArrowDown' || e.key === 'ArrowRight' ? (at + 1) % items.length
-        : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? (at - 1 + items.length) % items.length
-        : e.key === 'Home' ? 0
-        : e.key === 'End' ? items.length - 1
-        : -1;
+        e.key === 'ArrowDown' || e.key === 'ArrowRight'
+          ? (at + 1) % items.length
+          : e.key === 'ArrowUp' || e.key === 'ArrowLeft'
+            ? (at - 1 + items.length) % items.length
+            : e.key === 'Home'
+              ? 0
+              : e.key === 'End'
+                ? items.length - 1
+                : -1;
       if (next >= 0) {
         e.preventDefault();
         e.stopPropagation();
