@@ -61,7 +61,9 @@ Do not tick any data category on AMO.
 > button, double-click "2", type 3 and press Enter. On about: pages the popup
 > is read-only.
 
-## After approval
+## Listings
 
-Fill in the AMO and Chrome Web Store links in the README badges (search for
-`<id>` and `<slug>` in [README.md](../README.md)).
+The add-on is live at https://addons.mozilla.org/firefox/addon/scalpel-url/
+(slug `scalpel-url`) and on the Chrome Web Store at
+https://chromewebstore.google.com/detail/scalpel/agpbjpljofccjadigcdhgndlolocohdi;
+the README badges link both.

@@ -13,20 +13,16 @@ so you can copy, edit, insert, reorder or delete one of them.
 [![License: MIT](https://img.shields.io/github/license/alvarotroya/scalpel)](LICENSE)
 [![Latest release](https://img.shields.io/github/v/release/alvarotroya/scalpel)](https://github.com/alvarotroya/scalpel/releases/latest)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/alvarotroya/scalpel/badge)](https://scorecard.dev/viewer/?uri=github.com/alvarotroya/scalpel)
-<!-- Once the Chrome Web Store listing is live:
-[![Chrome Web Store](https://img.shields.io/chrome-web-store/v/<id>)](https://chromewebstore.google.com/detail/<id>)
--->
+[![Chrome Web Store](https://img.shields.io/chrome-web-store/v/agpbjpljofccjadigcdhgndlolocohdi)](https://chromewebstore.google.com/detail/scalpel/agpbjpljofccjadigcdhgndlolocohdi)
+[![Mozilla Add-on](https://img.shields.io/amo/v/scalpel-url)](https://addons.mozilla.org/firefox/addon/scalpel-url/)
 
 [Try it](https://alvarotroya.github.io/scalpel/) · [Install](#install) · [Usage](#quick-start) · [Contributing](#contributing)
 
 <img src="docs/media/demo.gif" width="880" alt="The Scalpel popup: changing the sort parameter, picking a date in the calendar and deleting a path segment">
 
 [![Try it in your browser](https://img.shields.io/badge/Try_it-in_your_browser-8839ef?style=for-the-badge)](https://alvarotroya.github.io/scalpel/)
-[![Install: load unpacked](https://img.shields.io/badge/Install-load_unpacked-1e66f5?style=for-the-badge)](#install)
-<!-- Once the listings are live:
-[![Chrome Web Store](https://img.shields.io/badge/Chrome_Web_Store-install-1e66f5?style=for-the-badge)](https://chromewebstore.google.com/detail/<id>)
-[![Firefox Add-ons](https://img.shields.io/badge/Firefox_Add--ons-install-ff7139?style=for-the-badge)](https://addons.mozilla.org/firefox/addon/<slug>/)
--->
+[![Chrome Web Store](https://img.shields.io/badge/Chrome_Web_Store-install-1e66f5?style=for-the-badge)](https://chromewebstore.google.com/detail/scalpel/agpbjpljofccjadigcdhgndlolocohdi)
+[![Firefox Add-ons](https://img.shields.io/badge/Firefox_Add--ons-install-ff7139?style=for-the-badge)](https://addons.mozilla.org/firefox/addon/scalpel-url/)
 
 </div>
 
@@ -119,7 +115,8 @@ Also:
 
 ## Install
 
-The extension is not yet in the Chrome Web Store or on addons.mozilla.org.
+Install Scalpel from the [Chrome Web Store](https://chromewebstore.google.com/detail/scalpel/agpbjpljofccjadigcdhgndlolocohdi) (Chrome and Edge)
+or from [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/scalpel-url/).
 
 <details>
 <summary><strong>From a GitHub release</strong> (Chrome and Edge)</summary>
@@ -134,8 +131,9 @@ The extension is not yet in the Chrome Web Store or on addons.mozilla.org.
 3. Click **Load unpacked** and select the unzipped folder.
 4. Pin **Scalpel** to the toolbar.
 
-Firefox only keeps signed add-ons, so until the AMO listing exists the
-Firefox zip can only be loaded as a temporary add-on (see *From source*).
+Firefox only keeps signed add-ons, so use the
+[AMO listing](https://addons.mozilla.org/firefox/addon/scalpel-url/); the
+release's Firefox zip can only be loaded as a temporary add-on (see *From source*).
 
 </details>
 
