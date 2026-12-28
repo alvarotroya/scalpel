@@ -50,7 +50,8 @@ export class WebDriverDriver implements ScalpelDriver {
     if (!tabId) throw new Error(`No tab found for ${url}`);
     this.tabId = tabId;
     await b.url(`${origin}/popup.html?tabId=${tabId}`);
-    await b.$(PART).waitForExist();
+    // The bar has a part per URL piece; wdio's $ is strict, so wait on the list.
+    await b.waitUntil(async () => (await b.$$(PART).length) > 0);
     await b.execute(recordClipboard);
   }
 
