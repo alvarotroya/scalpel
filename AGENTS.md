@@ -233,7 +233,7 @@ only `activeTab` and `storage`, no `key`, and the CSP.
 
 ## Store submission
 
-Nothing is published yet. The listing text is in `store/README.md`; the
+Scalpel is listed on the Chrome Web Store and on AMO (slug `scalpel-url`). The listing text is in `store/README.md`; the
 dashboard fields, permission justifications, privacy answers and reviewer
 notes are in `store/chrome-web-store.md` and `store/firefox-amo.md`.
 Screenshots and the promo tile are in `store/`. The privacy policy is served
