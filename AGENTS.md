@@ -237,8 +237,9 @@ Scalpel is listed on the Chrome Web Store and on AMO (slug `scalpel-url`). The l
 dashboard fields, permission justifications, privacy answers and reviewer
 notes are in `store/chrome-web-store.md` and `store/firefox-amo.md`.
 Screenshots and the promo tile are in `store/`. The privacy policy is served
-from GitHub Pages (`privacy.html`). Uploads are done by hand from the release
-zips. The Firefox add-on id `scalpel@alvarotroya.github.io` must never change
+from GitHub Pages (`privacy.html`). The `publish` job in `release.yml` uploads
+the release zips to both stores after an approval on the `store` environment;
+[docs/releasing.md](docs/releasing.md) has the secrets it needs. The Firefox add-on id `scalpel@alvarotroya.github.io` must never change
 once the add-on is on AMO.
 
 ## How the project is run
