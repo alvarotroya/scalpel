@@ -5,6 +5,9 @@ listing text is in [README.md](README.md).
 
 ## Package
 
+The release workflow submits each new version with the files below (see
+[docs/releasing.md](../docs/releasing.md)). By hand:
+
 - Add-on file: `scalpel-<version>-firefox.zip` from the GitHub release (or
   `pnpm zip:firefox`). Check it against the release's `SHA256SUMS`.
 - Distribution: On this site (listed).

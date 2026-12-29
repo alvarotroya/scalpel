@@ -123,5 +123,7 @@ release pull request open that collects the Conventional Commits merged to
 `vX.Y.Z`, bumps `package.json` (WXT copies the version into the manifest),
 updates [CHANGELOG.md](CHANGELOG.md) and creates a GitHub Release. The
 release workflow then attaches the Chrome zip, the Firefox zip, the Firefox
-sources zip, `SHA256SUMS` and build provenance to it. The maintainer uploads
-the zips to the stores by hand.
+sources zip, `SHA256SUMS` and build provenance to it, and, once the
+maintainer approves the `store` environment, submits the new version to the
+Chrome Web Store and addons.mozilla.org (see
+[docs/releasing.md](docs/releasing.md)).

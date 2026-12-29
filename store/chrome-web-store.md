@@ -5,8 +5,10 @@ What to enter in the Chrome Web Store Developer Dashboard. The listing text
 
 ## Package
 
-Upload `scalpel-<version>-chrome.zip` from the GitHub release (or
-`pnpm zip`). Check it against the release's `SHA256SUMS` first.
+The release workflow uploads `scalpel-<version>-chrome.zip` and submits it
+(see [docs/releasing.md](../docs/releasing.md)). To upload by hand, take it
+from the GitHub release (or `pnpm zip`) and check it against the release's
+`SHA256SUMS` first.
 
 ## Store listing tab
 

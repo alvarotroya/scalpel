@@ -4,7 +4,9 @@ name: Release
 # main. Merging it tags vX.Y.Z, bumps package.json (WXT takes the manifest
 # version from there) and updates CHANGELOG.md. The build job then builds
 # the store zips, their SHA-256 sums and build provenance with a read-only
-# token, and the upload job attaches them to the release.
+# token, and the upload job attaches them to the release. The publish job
+# then sends the new version to the Chrome Web Store and addons.mozilla.org;
+# docs/releasing.md lists the one-time setup it needs.
 on:
   push:
     branches: [main]
@@ -93,3 +95,78 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag || needs.release-please.outputs.tag_name }}
         run: gh release upload "$TAG" assets/*.zip assets/SHA256SUMS --repo "$GITHUB_REPOSITORY"
+
+  # Sends a new release to the stores. It runs in the `store` environment, so a
+  # required reviewer there approves each release before anything is uploaded,
+  # and only this job can read the store secrets. A store whose secrets are not
+  # set is skipped with a notice. A manual rebuild (workflow_dispatch) does not
+  # publish.
+  publish:
+    needs: [release-please, build]
+    if: "!cancelled() && github.event_name == 'push' && needs.release-please.outputs.release_created == 'true' && needs.build.result == 'success'"
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: store
+    permissions: {}
+    env:
+      TAG: ${{ needs.release-please.outputs.tag_name }}
+    steps:
+      - name: Check the store secrets
+        id: secrets
+        env:
+          CWS_CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
+          CWS_CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
+          CWS_REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
+          CWS_EXTENSION_ID: ${{ secrets.CWS_EXTENSION_ID }}
+          CWS_PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}
+          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: |
+          # Reports which secrets are missing by name only, never their values.
+          check() {
+            store=$1; output=$2; shift 2
+            missing=()
+            for name in "$@"; do
+              [ -n "${!name}" ] || missing+=("$name")
+            done
+            if [ ${#missing[@]} -eq 0 ]; then
+              echo "$output=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "::notice title=$store skipped::Not publishing $TAG to the $store: ${missing[*]} not set in the store environment (see docs/releasing.md)."
+              echo "$output=false" >> "$GITHUB_OUTPUT"
+            fi
+          }
+          check "Chrome Web Store" chrome CWS_CLIENT_ID CWS_CLIENT_SECRET CWS_REFRESH_TOKEN CWS_EXTENSION_ID CWS_PUBLISHER_ID
+          check "addons.mozilla.org" firefox AMO_JWT_ISSUER AMO_JWT_SECRET
+      - if: steps.secrets.outputs.chrome == 'true' || steps.secrets.outputs.firefox == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-assets
+          path: assets
+      - if: steps.secrets.outputs.chrome == 'true' || steps.secrets.outputs.firefox == 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Upload and submit to the Chrome Web Store
+        if: steps.secrets.outputs.chrome == 'true'
+        env:
+          CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
+          REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
+          EXTENSION_ID: ${{ secrets.CWS_EXTENSION_ID }}
+          PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}
+        run: npx --yes chrome-webstore-upload-cli@4.0.2 --source "assets/scalpel-${TAG#v}-chrome.zip"
+      - name: Submit to addons.mozilla.org
+        # Runs even when the Chrome step failed, so one store's outage does not hold back the other.
+        if: "!cancelled() && steps.secrets.outputs.firefox == 'true'"
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: |
+          # web-ext signs a directory, so unpack the release zip rather than rebuild it.
+          version=${TAG#v}
+          unzip -q "assets/scalpel-$version-firefox.zip" -d firefox
+          # Listed versions are reviewed on AMO; --approval-timeout 0 returns once the upload passes validation.
+          npx --yes web-ext@10.10.0 sign --channel listed --source-dir firefox \
+            --upload-source-code "assets/scalpel-$version-sources.zip" \
+            --approval-timeout 0 --artifacts-dir web-ext-artifacts
